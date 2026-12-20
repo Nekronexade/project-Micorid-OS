@@ -40,6 +40,18 @@ python3 installer/scripts/stage-branding.py --output-root /tmp/micorid-installer
 
 This copies the branding files beneath the directory you provide. It does not install anything or change the running system. If files already exist in that staging directory, the script stops rather than replacing them. Use a fresh temporary directory for a clean preview.
 
+### Build the Debian branding package
+
+The repository also includes a package builder. It creates a standard architecture-independent Debian package (`.deb`) containing only the three Micorid Horizon branding files:
+
+```sh
+python3 installer/scripts/build-branding-package.py --output-dir /tmp/micorid-installer-packages
+dpkg-deb --info /tmp/micorid-installer-packages/micorid-calamares-branding_0.1.0_all.deb
+dpkg-deb --contents /tmp/micorid-installer-packages/micorid-calamares-branding_0.1.0_all.deb
+```
+
+The package depends on the selected Calamares version and places its files under `/etc/calamares/branding/micorid-horizon/`. The builder uses a temporary package directory and writes the finished `.deb` only to the output directory you choose. It does not install the package, run package scripts, enable Calamares, or create an active `settings.conf`. The package must be inspected and previewed in a disposable Debian 13 live VM before it is considered ready for ISO integration.
+
 ## Disk safety rules
 
 - The installer must clearly identify the selected physical drive and its capacity.
