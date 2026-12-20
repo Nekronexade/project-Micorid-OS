@@ -57,7 +57,7 @@ The interface should explain when a software service is missing, a source is not
 
 Milestones are targets, not claims that a feature is complete before its checks pass.
 
-### 6. Update discovery
+### Update discovery implementation
 
 The update discovery controller runs two independent, asynchronous checks:
 
