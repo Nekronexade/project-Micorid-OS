@@ -38,7 +38,8 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Micorid Store 0.3 Flatpak catalogue | Merged into main |
 | Micorid Store 0.4 Debian and Flatpak transactions | Merged; runtime testing still required |
 | Micorid Store 0.5 unified catalogue | Merged into main |
-| Micorid Store 0.6 update discovery | In development; CI and runtime testing pending |
+| Micorid Store 0.6 update discovery | Merged into main; runtime testing still required |
+| Micorid Store 0.7 update management | In development; CI and runtime testing pending |
 | Live software catalogues | Implemented in Store 0.2–0.5; runtime testing still required |
 | Application install and removal | Implemented in Store 0.4; runtime testing still required |
 | Complete Micorid OS installer | Planned |
@@ -58,7 +59,7 @@ Build the base system and establish the Micorid look and feel: the desktop style
 
 Make Micorid useful for everyday computer tasks.
 
-- **Micorid Store:** a friendly graphical place to discover and manage applications. Versions 0.1–0.4 provide the interface, live Debian and Flatpak catalogues, and source-specific installation/removal. Version 0.5 combines both sources into one searchable catalogue. Version 0.6 discovers available Debian and current-user Flatpak updates. Version 0.7 adds explicit per-application update actions. See the [Micorid Store guide](store/README.md).
+- **Micorid Store:** a friendly graphical place to discover and manage applications. Versions 0.1–0.4 provide the interface, live Debian and Flatpak catalogues, and source-specific installation/removal. Version 0.5 combines both sources into one searchable catalogue. Version 0.6 discovers available Debian and current-user Flatpak updates. Version 0.7 adds explicit per-application update actions and is in development. See the [Micorid Store guide](store/README.md).
 - **Software sources:** browse and search Debian applications through PackageKit and optional Flatpak applications through configured Flatpak remotes. Installation and removal are implemented, with runtime testing still required. Update discovery is implemented in 0.6; update installation is planned for a later milestone.
 - **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
 - **Micorid utilities:** add helpful tools that make the system easier to use.
