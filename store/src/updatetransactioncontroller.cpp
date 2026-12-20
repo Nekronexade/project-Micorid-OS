@@ -5,6 +5,7 @@
 
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStringList>
 
 UpdateTransactionController::UpdateTransactionController(QObject *parent)
     : QObject(parent)
@@ -76,7 +77,7 @@ bool UpdateTransactionController::validPackageId(const QString &packageId) const
 bool UpdateTransactionController::validFlatpakRef(const QString &ref) const
 {
     static const QRegularExpression pattern(
-        QStringLiteral("^app/[A-Za-z0-9._-]+/[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$"));
+        QStringLiteral("^app/[A-Za-z0-9._-]+/[A-Za-z0-9_-]+/[A-Za-z0-9._+-]+$"));
     return pattern.match(ref.trimmed()).hasMatch();
 }
 
