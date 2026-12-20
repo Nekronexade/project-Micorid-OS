@@ -52,6 +52,7 @@ private:
 
     QPointer<PackageKit::Transaction> m_transaction;
     QProcess m_flatpakProcess;
+    QString m_flatpakErrorOutput;
     bool m_busy = false;
     bool m_canCancel = false;
     int m_progress = -1;
