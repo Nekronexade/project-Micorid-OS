@@ -2,15 +2,15 @@
 
 Micorid Horizon is the optional KDE Plasma desktop appearance component for Micorid OS. It targets KDE Plasma 6.3.6 on Wayland and uses an original geometric Micorid emblem with a midnight-navy, aurora-teal and warm-pearl visual identity.
 
-This 0.2 package contains editable SVG assets, static wallpaper exports, dark and light KDE colour schemes, a Plasma Global Theme and native layout prototype, an Aurorae window-decoration prototype, icon assets, a Debian package/build helper, and notes for unfinished login and boot integration.
+This 0.2 package contains editable SVG assets, static wallpaper exports, dark and light KDE colour schemes, a user-scoped adaptive palette engine, a Plasma Global Theme and native layout prototype, an Aurorae window-decoration prototype, icon assets, a Debian package/build helper, and notes for unfinished login and boot integration.
 
-**Horizon 0.2 is a theme prototype, not a complete macOS-style desktop shell.** It uses native Plasma widgets and their standard behavior. Custom dock magnification, bespoke app controls, a dedicated Appearance settings app, and live wallpaper-derived colour updates are not implemented in this package.
+**Horizon 0.2 is a theme prototype, not a complete macOS-style desktop shell.** It uses native Plasma widgets and their standard behavior. Custom dock magnification, bespoke app controls, and a dedicated Appearance settings app are not implemented. The local palette engine supports wallpaper-derived, manual, default, and preset palettes; automatic wallpaper-change signal integration remains pending.
 
 Installing or building the theme package does not activate any desktop, SDDM, GRUB, or Plymouth setting. The package does not replace Debian's `apt`/`dpkg` package management or provide an ISO/update system.
 
 ## Source map
 
-- `design/` — identity, palette, type, layout, wallpaper, and adaptive-colour specifications.
+- `design/` — identity, palette, type, layout, wallpaper, and adaptive-colour specifications.\n- `color-engine/` — user-scoped palette generator, KDE colour-scheme writer, CLI documentation, and unit tests.
 - `source/identity/`, `source/wallpapers/`, `source/icons/` — original vector masters and hicolor assets.
 - `source/plasma/` — Plasma 6 Global Theme, native panel layout, and desktop style.
 - `source/aurorae/` — SVG window decoration.
@@ -21,7 +21,7 @@ Installing or building the theme package does not activate any desktop, SDDM, GR
 - `scripts/` — safe local validation, asset rendering, and package build tools.
 - `preview/` — isolated preview instructions; do not run on the active desktop.
 
-## Build and validate
+## Palette engine\n\nSee `color-engine/README.md` for preview, preset, manual-colour, wallpaper extraction, and apply commands. It uses only the current user's configuration and KDE colour-scheme directories.\n\n## Build and validate
 
 From the repository root:
 
