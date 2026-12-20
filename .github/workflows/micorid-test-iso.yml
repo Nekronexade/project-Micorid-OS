@@ -141,11 +141,11 @@ jobs:
           Session=$session
           Relogin=false
           EOF
-            if dpkg-query -W -f="${Status}" calamares 2>/dev/null | grep -q "install ok installed"; then
+            if dpkg-query -W calamares >/dev/null 2>&1; then
               echo "Calamares must not be present in the live-only test image." >&2
               exit 1
             fi
-            if dpkg-query -W -f="${Status}" debian-installer-launcher 2>/dev/null | grep -q "install ok installed"; then
+            if dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
               echo "Debian Installer launcher must not be present in the live-only test image." >&2
               exit 1
             fi
