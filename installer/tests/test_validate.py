@@ -20,6 +20,8 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertFalse(metadata["installerEnabled"])
         self.assertTrue(metadata["configurationPlanImplemented"])
         self.assertTrue(metadata["brandingManifestImplemented"])
+        self.assertTrue(metadata["brandingComponentImplemented"])
+        self.assertFalse(metadata["brandingEnabled"])
         self.assertFalse(metadata["configurationEnabled"])
         self.assertFalse(metadata["diskOperationsImplemented"])
         self.assertTrue(metadata["firmwareModeDetectionImplemented"])
@@ -53,6 +55,15 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertEqual(branding["status"], "design-only")
         self.assertFalse(branding["enabled"])
         self.assertTrue(branding["accessibility"])
+
+    def test_calamares_branding_component_is_present_but_inactive(self):
+        branding_dir = ROOT / "installer/config/branding/micorid-horizon"
+        self.assertTrue((branding_dir / "branding.desc").is_file())
+        self.assertTrue((branding_dir / "micorid-horizon-app-icon.svg").is_file())
+        self.assertTrue((branding_dir / "micorid-horizon-boot-logo.svg").is_file())
+        metadata = json.loads((ROOT / "installer/metadata.json").read_text(encoding="utf-8"))
+        self.assertTrue(metadata["brandingComponentImplemented"])
+        self.assertFalse(metadata["brandingEnabled"])
 
     def test_configuration_is_not_active_yet(self):
         self.assertFalse((ROOT / "installer/config/settings.conf").exists())
