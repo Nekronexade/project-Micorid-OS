@@ -57,7 +57,7 @@ def extract_wallpaper_accent(image):
     if result.returncode: raise RuntimeError(result.stderr.strip() or "ImageMagick could not read this wallpaper.")
     candidates=[]
     for line in result.stdout.splitlines():
-        count=re.search(r"^\s*(\d+):",line); channels=re.search(r"\((\d+),(\d+),(\d+)",line)
+        count=re.search(r"^\s*(\d+):",line); channels=re.search(r"\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)",line)
         if not count or not channels: continue
         color=tuple(int(channels.group(i)) for i in (1,2,3))
         h,s,v=colorsys.rgb_to_hsv(*(c/255 for c in color))
