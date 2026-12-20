@@ -15,6 +15,11 @@ class PaletteTests(unittest.TestCase):
         self.assertGreaterEqual(engine.contrast(engine.rgb(p["accent"]),engine.rgb(p["on_accent"])),4.5)
     def test_presets_are_valid(self):
         for value in engine.PRESETS.values(): self.assertEqual(len(engine.rgb(value)),3)
+    def test_wallpaper_hook_never_overrides_manual_or_default_modes(self):
+        self.assertFalse(engine.wallpaper_update_allowed({"mode":"manual","auto_update":True}))
+        self.assertFalse(engine.wallpaper_update_allowed({"mode":"default","auto_update":True}))
+        self.assertFalse(engine.wallpaper_update_allowed({"mode":"wallpaper","auto_update":False}))
+        self.assertTrue(engine.wallpaper_update_allowed({"mode":"wallpaper","auto_update":True}))
     def test_scheme_template_is_transformed(self):
         source=Path(__file__).resolve().parents[2]/"source/color-schemes/Micorid-Horizon-Dark.colors"
         rendered=engine.make_scheme(engine.derive_palette("#4E91C4"),source)
