@@ -10,12 +10,13 @@ Micorid owns the distribution configuration, branding, package selection, live-i
 
 The eventual Micorid configuration package will deploy approved files under `/etc/calamares/`. It must not patch or replace files owned by the Debian Calamares package.
 
-The current `installer/config/` directory contains planning manifests only:
+The current `installer/config/` directory contains planning manifests and an inactive branding component:
 
 - `module-plan.json` records proposed view and job modules and their intended roles.
 - `branding.json` records the visual direction and artwork/accessibility requirements.
-- Neither file is an active Calamares configuration.
-- No `settings.conf` or module settings are shipped at this stage.
+- `branding/micorid-horizon/` contains a Calamares branding descriptor and Micorid SVG artwork.
+- The branding component is not selected by an active `settings.conf`.
+- No active `settings.conf` or module settings are shipped at this stage.
 
 ## Proposed module workflow
 
@@ -23,9 +24,16 @@ The planning manifest separates the user-facing pages from installation jobs. Th
 
 This list is based on the Debian package inventory, not on a successful module-load test. The actual module names, settings, dependencies, and job order must be confirmed in the future Micorid live image. Do not treat package presence as permission to enable a module.
 
-## Branding direction
+## Branding implementation
 
-The installer should follow Micorid Horizon's midnight graphite, warm pearl, aurora teal, and copper palette. It should use approved Micorid artwork, readable text, clear navigation, and status indicators that do not rely on colour alone. The current branding manifest is a design brief, not a set of active Calamares branding assets.
+The branding component is named `micorid-horizon` and contains:
+
+- A Calamares `branding.desc` descriptor for Micorid OS.
+- The Micorid Horizon geometric app icon.
+- The Micorid Horizon boot logo used as the welcome artwork.
+- A dark graphite and aurora-teal sidebar palette, with warm pearl text and copper retained in the artwork.
+
+The descriptor follows the Calamares branding component format. It is not active because no Micorid `settings.conf` selects it. SVG rendering must be confirmed in the final live image; if the required Qt SVG support is absent, the package should ship raster versions instead. This source-level milestone does not claim a successful Calamares GUI preview.
 
 ## Firmware preflight
 
@@ -57,9 +65,9 @@ All early tests use disposable VM disks. Real hardware testing happens only afte
 
 ## Testing layers
 
-1. **Source validation:** validate Micorid-owned metadata and planning files.
+1. **Source validation:** validate Micorid-owned metadata, manifests, and branding assets.
 2. **Package inspection:** confirm files land in the Micorid-owned configuration directory and do not overwrite Calamares-owned files.
-3. **Framework startup:** launch Calamares in a disposable Debian 13 live VM and check that all configured modules load.
+3. **Framework startup:** launch Calamares in a disposable Debian 13 live VM and check that the branding and configured modules load.
 4. **Non-destructive page review:** test the welcome, locale, keyboard, user, and summary pages without starting an installation.
 5. **Disk workflow:** test only with disposable virtual disks, including cancellation and failure cases.
 6. **Full install:** install to a disposable VM disk, then verify boot, accounts, desktop, networking, and recovery behaviour.

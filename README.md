@@ -44,6 +44,7 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Application install and removal | Implemented in Store 0.4; runtime testing still required |
 | Micorid installer foundation | In development; Calamares selected and module inventory audited |
 | Calamares configuration plan | Implemented as inactive design manifests; not an active installer |
+| Micorid Horizon Calamares branding | Branding descriptor and SVG artwork implemented; inactive pending VM review |
 | Complete Micorid OS installer | Planned; configuration, disk workflow, and VM testing still required |
 | Complete bootable Micorid OS ISO | Planned |
 
@@ -70,7 +71,7 @@ Make Micorid useful for everyday computer tasks.
 
 **In progress.** The installer foundation selects Debian's Calamares framework and defines Micorid's configuration boundary and disk-safety rules. It includes read-only firmware-mode detection and a Debian 13 module inventory audit.
 
-The latest configuration-planning milestone adds inactive manifests for the proposed installer pages, installation jobs, and Micorid Horizon branding. These are design records only: there is no active Calamares `settings.conf`, installer launcher, or disk-writing workflow. The next work is to validate real configuration and branding in a disposable Debian 13 live virtual machine before enabling any installation features.
+The configuration plan now has a real Micorid Horizon Calamares branding component, including its descriptor, geometric application icon, and welcome logo. The branding component is not selected by an active Calamares `settings.conf`; the installer launcher and disk-writing workflow are still absent. The next work is to package and preview the branding in a disposable Debian 13 live virtual machine, then validate the non-destructive installer pages before any installation features are enabled.
 
 See the [installer guide](installer/README.md) and [architecture notes](installer/docs/ARCHITECTURE.md).
 
@@ -138,7 +139,7 @@ python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-These checks validate project metadata and inactive configuration plans. They do not launch Calamares or test disk, account, bootloader, or installation operations. To inspect the current live-session firmware mode, run `python3 installer/scripts/detect-boot-mode.py`. To audit installed Calamares module files, run `python3 installer/scripts/audit-calamares-modules.py` after installing the Debian package.
+These checks validate project metadata, inactive configuration plans, and the Calamares branding descriptor and artwork. The branding tests use PyYAML to read the descriptor. They do not launch Calamares or test disk, account, bootloader, or installation operations. To inspect the current live-session firmware mode, run `python3 installer/scripts/detect-boot-mode.py`. To audit installed Calamares module files, run `python3 installer/scripts/audit-calamares-modules.py` after installing the Debian package.
 
 ### Build the Micorid Store preview
 

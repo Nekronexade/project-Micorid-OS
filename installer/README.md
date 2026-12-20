@@ -4,9 +4,9 @@ The Micorid installer is the part of the project that will guide someone through
 
 ## Current status
 
-**Phase 4 is in configuration planning. The installer is not ready to install an operating system yet.**
+**Phase 4 is building the installer configuration. The installer is not ready to install an operating system yet.**
 
-The project has selected Debian's Calamares framework, added read-only firmware-mode detection, checked the Debian 13 package's module inventory, and created inactive plans for the installer workflow and Micorid branding. These steps do not launch an installer or write to a disk.
+The project has selected Debian's Calamares framework, added read-only firmware-mode detection, checked the Debian 13 package's module inventory, and prepared an inactive workflow plan. The first Micorid Horizon Calamares branding component is now present with a product icon, logo, welcome artwork, and colour palette. Neither the branding component nor an installer workflow is activated.
 
 ## Installer foundation
 
@@ -30,7 +30,7 @@ The exact page and job order must be verified against the actual live image befo
 
 ## Micorid visual identity
 
-The installer will follow the Micorid Horizon visual direction: midnight graphite, warm pearl, aurora teal, and copper accents. The design manifest records artwork and accessibility requirements, but does not contain or activate Calamares branding files yet. See [the branding design manifest](config/branding.json).
+The installer branding component is stored in `config/branding/micorid-horizon/`. It uses the existing Micorid Horizon geometric icon and boot logo, with midnight graphite, warm pearl, aurora teal, and copper accents. The component is a real Calamares branding descriptor, but it is not selected by a live `settings.conf` and has not yet been visually tested inside Calamares.
 
 ## Disk safety rules
 

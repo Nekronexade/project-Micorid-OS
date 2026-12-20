@@ -1,0 +1,39 @@
+# Micorid Horizon branding for Calamares 3.3.x.
+# This component is not activated until the live-image configuration is tested.
+---
+componentName: micorid-horizon
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,680px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+  productName: "Micorid OS"
+  shortProductName: "Micorid"
+  version: "Development build"
+  shortVersion: "Dev"
+  versionedName: "Micorid OS Development"
+  shortVersionedName: "Micorid Dev"
+  bootloaderEntryName: "Micorid OS"
+  productUrl: "https://github.com/Nekronexade/project-Micorid-OS"
+  supportUrl: "https://github.com/Nekronexade/project-Micorid-OS/issues"
+  knownIssuesUrl: "https://github.com/Nekronexade/project-Micorid-OS/issues"
+  releaseNotesUrl: "https://github.com/Nekronexade/project-Micorid-OS/releases"
+
+images:
+  productBanner: "micorid-horizon-boot-logo.svg"
+  productIcon: "micorid-horizon-app-icon.svg"
+  productLogo: "micorid-horizon-app-icon.svg"
+  productWelcome: "micorid-horizon-boot-logo.svg"
+
+style:
+  SidebarBackground: "#0B1420"
+  SidebarText: "#B9C7CC"
+  SidebarTextCurrent: "#0B1420"
+  SidebarBackgroundCurrent: "#55D8C8"
+
+# No installation slideshow is configured in this branding-only milestone.
+# A slideshow will be added after the real installation workflow is reviewed.
