@@ -53,4 +53,4 @@ The top panel is full-width and compact, with launcher and supported global menu
 
 ## Adaptive colour direction
 
-The intended future colour experience is specified in [dynamic-color-system.md](dynamic-color-system.md). It combines Material You-inspired tonal roles with Horizon's desktop styling. Wallpaper extraction, live palette updates, manual colour controls, presets, and a dedicated settings UI are **design targets only** and are not implemented in Horizon 0.2.
+The adaptive colour experience is specified in [dynamic-color-system.md](dynamic-color-system.md). The first user-scoped palette engine now provides local wallpaper sampling, manual accents, curated presets, semantic tonal roles, and KDE colour-scheme application. A graphical settings page, Plasma wallpaper-change adapter, light-mode application, and GTK synchronization remain future work.
