@@ -41,6 +41,7 @@ def main() -> int:
     require(metadata.get("configurationPlanImplemented") is True, "Configuration planning milestone must be recorded.")
     require(metadata.get("brandingManifestImplemented") is True, "Branding design manifest must be recorded.")
     require(metadata.get("brandingComponentImplemented") is True, "Calamares branding component must be recorded.")
+    require(metadata.get("brandingPackageBuildImplemented") is True, "Inactive Calamares branding package builder must be recorded as implemented.")
     require(metadata.get("brandingEnabled") is False, "Calamares branding must remain inactive until live-VM review.")
     require(metadata.get("configurationEnabled") is False, "Calamares configuration must remain inactive.")
     require(metadata.get("diskOperationsImplemented") is False, "Disk operations must not be claimed as implemented.")
@@ -63,8 +64,11 @@ def main() -> int:
         "tests/test_module_audit.py",
         "tests/test_branding.py",
         "package/branding-files.json",
+        "package/control",
         "scripts/stage-branding.py",
+        "scripts/build-branding-package.py",
         "tests/test_branding_staging.py",
+        "tests/test_branding_package.py",
     ):
         require((INSTALLER / relative).is_file(), f"Missing installer file: {relative}")
 
