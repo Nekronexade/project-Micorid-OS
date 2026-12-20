@@ -419,7 +419,7 @@ ApplicationWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                visible: updateTransactionController.busy || updateTransactionController.errorMessage.length > 0
+                visible: updateTransactionController.statusMessage.length > 0 || updateTransactionController.errorMessage.length > 0
                 Label {
                     Layout.fillWidth: true
                     text: updateTransactionController.statusMessage + (updateTransactionController.errorMessage.length > 0 ? "\n" + updateTransactionController.errorMessage : "")
@@ -630,7 +630,7 @@ ApplicationWindow {
         id: updateConfirmation
         modal: true
         anchors.centerIn: Overlay.overlay
-        title: "Install this update?"
+        title: "Apply this update?"
         standardButtons: Dialog.Yes | Dialog.No
         onAccepted: {
             if (window.selectedUpdate) {
