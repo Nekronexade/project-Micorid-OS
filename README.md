@@ -39,7 +39,8 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Micorid Store 0.4 Debian and Flatpak transactions | Merged; runtime testing still required |
 | Micorid Store 0.5 unified catalogue | Merged into main |
 | Micorid Store 0.6 update discovery | In development; CI and runtime testing pending |
-| Live software catalogue and installation | Not connected yet |
+| Live software catalogues | Implemented in Store 0.2–0.5; runtime testing still required |
+| Application install and removal | Implemented in Store 0.4; runtime testing still required |
 | Complete Micorid OS installer | Planned |
 | Complete bootable Micorid OS ISO | Planned |
 
