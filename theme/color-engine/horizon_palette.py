@@ -115,7 +115,7 @@ def wallpaper_update_allowed(state):
 def palette_for(state,wallpaper=None,accent=None):
     mode=state.get("mode","default")
     if accent: source=accent
-    elif mode=="wallpaper":
+    elif wallpaper or mode=="wallpaper":
         wallpaper=wallpaper or state.get("wallpaper")
         if not wallpaper: raise ValueError("Wallpaper mode needs --wallpaper PATH for the first extraction.")
         source=extract_wallpaper_accent(wallpaper)
