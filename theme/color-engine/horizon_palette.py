@@ -80,6 +80,8 @@ def make_scheme(palette,base_path=None):
     base_path=base_path or next((p for p in BASE_SCHEMES if p.is_file()),None)
     if base_path is None: raise FileNotFoundError("Micorid Horizon Dark colour scheme template is missing.")
     replacements={"DecorationFocus":palette["accent"],"DecorationHover":palette["accent_hover"],"ForegroundActive":palette["accent"],"ForegroundLink":palette["accent"],"BackgroundNormal":palette["surface"],"BackgroundAlternate":palette["raised"],"ForegroundNormal":palette["text"],"ForegroundInactive":palette["secondary_text"]}
+    selection_accent=",".join(map(str,rgb(palette["accent"])))
+    selection_pressed=",".join(map(str,rgb(palette["accent_pressed"])))
     lines=[]; section=""
     for line in base_path.read_text(encoding="utf-8").splitlines():
         if line.startswith("["): section=line
