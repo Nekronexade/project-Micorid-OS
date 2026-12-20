@@ -561,7 +561,7 @@ ApplicationWindow {
             }
         }
         contentItem: Label {
-            text: window.selectedApp ? "Remove " + window.selectedApp.name + "? PackageKit will use its normal system permission prompt. Micorid Store will not automatically remove extra dependencies." : ""
+            text: window.selectedApp ? (window.selectedApp.source === "flatpak" ? "Remove " + window.selectedApp.name + " from your user account only? System-wide installations will remain untouched." : "Remove " + window.selectedApp.name + "? PackageKit will use its normal system permission prompt. Micorid Store will not automatically remove extra dependencies.") : ""
             color: "#c3ced8"
             wrapMode: Text.WordWrap
         }
