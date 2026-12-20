@@ -165,6 +165,25 @@ def main() -> int:
         if result.returncode:
             error(f"Plasma layout JavaScript syntax error: {result.stderr.strip()}")
 
+    engine = THEME / "color-engine/horizon_palette.py"
+    if not engine.is_file():
+        error("Missing user-scoped Horizon palette engine.")
+    else:
+        syntax = subprocess.run(
+            [sys.executable, "-c", "from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(engine)],
+            capture_output=True, text=True, check=False,
+        )
+        if syntax.returncode:
+            error(f"Palette engine Python syntax error: {syntax.stderr.strip()}")
+        tests = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover", "-s", str(THEME / "color-engine/tests"), "-v"],
+            capture_output=True, text=True, check=False,
+        )
+        if tests.returncode:
+            error(f"Palette engine unit tests failed: {tests.stderr.strip()} {tests.stdout.strip()}")
+    if not any(line.startswith("color-engine\\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
+        error("Palette engine is missing from the Debian install manifest.")
+
     if ERRORS:
         print("Micorid Horizon validation failed:")
         for item in ERRORS:
