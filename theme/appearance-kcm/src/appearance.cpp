@@ -77,6 +77,40 @@ QString AppearanceModule::runSystemd(const QStringList &arguments) const
     return {};
 }
 
+QVariantMap AppearanceModule::previewAccent(const QString &accent) const
+{
+    static const QRegularExpression hexColour(QStringLiteral("^#?[0-9A-Fa-f]{6}$"));
+    if (!hexColour.match(accent).hasMatch()) {
+        return {{QStringLiteral("error"), i18n("Enter a six-digit hexadecimal colour.")}};
+    }
+    QString output;
+    const QString error = runEngine({QStringLiteral("preview"), QStringLiteral("--accent"), accent}, &output);
+    if (!error.isEmpty()) {
+        return {{QStringLiteral("error"), error}};
+    }
+    const QJsonDocument document = QJsonDocument::fromJson(output.toUtf8());
+    return document.isObject() ? document.object().toVariantMap()
+                               : QVariantMap{{QStringLiteral("error"), i18n("The palette preview was invalid.")}};
+}
+
+QVariantMap AppearanceModule::previewWallpaper(const QString &urlOrPath) const
+{
+    const QUrl url(urlOrPath);
+    const QString path = url.isLocalFile() ? url.toLocalFile() : urlOrPath;
+    const QFileInfo file(path);
+    if (!file.isFile() || !file.isReadable()) {
+        return {{QStringLiteral("error"), i18n("Choose a readable local wallpaper image.")}};
+    }
+    QString output;
+    const QString error = runEngine({QStringLiteral("preview"), QStringLiteral("--wallpaper"), file.absoluteFilePath()}, &output);
+    if (!error.isEmpty()) {
+        return {{QStringLiteral("error"), error}};
+    }
+    const QJsonDocument document = QJsonDocument::fromJson(output.toUtf8());
+    return document.isObject() ? document.object().toVariantMap()
+                               : QVariantMap{{QStringLiteral("error"), i18n("The wallpaper preview was invalid.")}};
+}
+
 QString AppearanceModule::disableWatcherIfActive()
 {
     const QVariantMap state = currentState();
