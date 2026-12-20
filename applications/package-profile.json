@@ -2,8 +2,8 @@
   "schema_version": 1,
   "profile": "micorid-standard",
   "base_distribution": "Debian 13 (Trixie)",
-  "status": "selection-defined-not-yet-consumed-by-installer-or-iso-builder",
-  "description": "Proposed default application package selection for the future Micorid OS installation image. APT resolves package dependencies.",
+  "status": "consumed-by-experimental-live-iso-not-installer",
+  "description": "Default application package selection consumed by the experimental Debian 13 live ISO builder. APT resolves package dependencies. The unfinished installer does not consume this profile yet.",
   "groups": [
     {
       "id": "everyday-desktop",
