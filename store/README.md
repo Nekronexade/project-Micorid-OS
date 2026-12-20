@@ -1,14 +1,14 @@
 # Micorid Store
 
-**Version 0.6 development**
+**Version 0.7 development**
 
 Micorid Store is the app centre being built for Micorid OS. It is designed to give people one friendly place to discover software from Debian and Flatpak sources.
 
 You do not need to know Linux commands to understand the Store.
 
-## What is new in version 0.6?
+## What is new in version 0.7?
 
-Version 0.6 adds update discovery for installed Debian packages and current-user Flatpak applications. The Updates section checks both sources. Debian entries show the available package version; Flatpak entries show the configured remote because Flatpak listings do not provide a reliably distinguishable remote version in all supported versions. It does not install updates. Debian package installation and removal are handled through PackageKit. Flatpak applications can be installed or removed for the current user.
+Version 0.7 adds explicit per-application update actions to the Updates page. Debian package updates run through PackageKit and its normal system permission flow. Flatpak updates are limited to the current user's installation and target the exact application reference discovered by Flatpak. Each update requires a confirmation. The Store does not run automatic bulk updates. Debian package installation and removal are handled through PackageKit. Flatpak applications can be installed or removed for the current user.
 
 - Choose **Debian APT** to browse applications supplied by Debian through PackageKit.
 - Choose **Flatpak** to browse applications from Flatpak software sources already configured on the computer.
@@ -104,7 +104,8 @@ Building the Store does not install applications or modify software sources.
 | Install and remove Debian applications | Implemented in 0.4; runtime testing still required |
 | Install and remove current-user Flatpak applications | Implemented in 0.4.x; runtime testing still required |
 | Update discovery | Implemented in 0.6; runtime testing still required |
-| Update installation and management | Planned for a later milestone |
+| Per-application Debian and current-user Flatpak updates | Implemented in 0.7; runtime testing still required |
+| Automatic bulk update management | Not included by design in 0.7 |
 | Debian transaction progress and error reporting | Implemented in 0.4; runtime testing still required |
 
 ## Safety and design promises
@@ -117,7 +118,8 @@ Building the Store does not install applications or modify software sources.
 - Flatpak transactions are limited to the current user; system-wide Flatpak installations remain untouched.
 - The Store never runs as root and never asks users to type an administrator password into the Store.
 - Commands are started directly with separate arguments. Search text is never assembled into a shell command.
-- Future installation and removal must use the official package-management tools and their normal permission prompts.
+- Updates require explicit confirmation and use the official package-management tools. Debian uses PackageKit authorization; Flatpak updates are restricted to the current user.
+- Store 0.7 does not perform automatic or bulk updates.
 - Development builds must be tested in a disposable Debian 13 virtual machine before being recommended for everyday use.
 
 ## Credits and third-party software
