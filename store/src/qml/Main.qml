@@ -107,12 +107,23 @@ ApplicationWindow {
                         height: 38
                         radius: 12
                         color: "#244b50"
-                        Label {
-                            anchors.centerIn: parent
-                            text: "M"
+                        Rectangle {
+                            width: 16
+                            height: 16
+                            x: 8
+                            y: 8
+                            radius: 4
+                            rotation: 45
                             color: "#a4e0d5"
-                            font.pixelSize: 21
-                            font.bold: true
+                        }
+                        Rectangle {
+                            width: 9
+                            height: 9
+                            x: 20
+                            y: 20
+                            radius: 3
+                            rotation: 45
+                            color: "#d49b72"
                         }
                     }
                     ColumnLayout {
@@ -427,7 +438,7 @@ ApplicationWindow {
                         }
 
                         Label {
-                            Layout.columnSpan: 3
+                            Layout.columnSpan: window.width < 1120 ? 2 : 3
                             Layout.fillWidth: true
                             visible: window.visibleApps().length === 0
                             text: "No applications match that search. Try another name or category."
