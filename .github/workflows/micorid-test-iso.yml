@@ -241,7 +241,5 @@ jobs:
           prerelease: true
           draft: false
           files: |
-            iso/dist/micorid-horizon-test-amd64.iso
-            iso/dist/micorid-horizon-test-amd64.iso.sha256
-            iso/dist/build-info.txt
+            iso/release-assets/*
           body_path: iso/dist/release-notes.md
