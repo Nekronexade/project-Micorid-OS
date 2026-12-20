@@ -20,7 +20,7 @@ def wallpaper_paths(config_path=CONFIG):
         return []
     candidates = []
     for section in parser.sections():
-        if "[Wallpaper][org.kde.image][General]" not in section:
+        if "Wallpaper][org.kde.image][General" not in section:
             continue
         image = parser.get(section, "Image", fallback="").strip()
         if not image:
