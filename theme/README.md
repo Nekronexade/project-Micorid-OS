@@ -35,11 +35,11 @@ The build writes under `build/` and `dist/`, refuses to overwrite existing outpu
 - `source/aurorae/` — SVG window decoration.
 - `source/color-schemes/` — dark and light KDE colour schemes.
 - `source/gtk/` — copyable appearance presets; never installed to active GTK configuration paths.
-- `source/boot/`, `source/sddm/`, `source/lockscreen/` — assets and status notes; activation components are incomplete.
+- `source/boot/` — GRUB and Plymouth visual prototypes; activation remains blocked on recovery and encrypted-volume testing. `source/sddm/` — first standalone login greeter source; runtime testing remains required. `source/splash/` — Plasma splash implementation is still planned.
 - `packaging/` — install manifest, Debian metadata, compatibility and rollback docs.
 - `scripts/` — safe local validation, asset rendering, and package build tools.
 - `preview/` — isolated preview instructions.
 
 ## Known limits
 
-The KCM and package have not yet been compiled or tested in a Debian 13 / Plasma 6.3.6 VM. Wallpaper watching currently uses the first configured local image wallpaper on multi-monitor desktops. Light-mode palette generation, GTK synchronization, custom dock magnification, bespoke app controls, and a complete OS installer/ISO pipeline remain future work. SDDM, GRUB, and Plymouth are not activated by this package.
+The KCM and package have not yet been compiled or tested in a Debian 13 / Plasma 6.3.6 VM. Wallpaper watching currently uses the first configured local image wallpaper on multi-monitor desktops. Light-mode palette generation, GTK synchronization, custom dock magnification, bespoke app controls, and a complete OS installer/ISO pipeline remain future work. SDDM, GRUB, and Plymouth are not activated by this package. The SDDM greeter now has a source implementation but has not been runtime-tested; the Plasma splash remains unimplemented.

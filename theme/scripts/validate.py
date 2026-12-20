@@ -211,6 +211,28 @@ def main() -> int:
     if not any(line.startswith("source/systemd/user/micorid-horizon-wallpaper.service\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
         error("Wallpaper service unit is missing from the Debian install manifest.")
 
+    # Validate the optional SDDM greeter source without activating it.
+    sddm_dir = SOURCE / "sddm"
+    sddm_metadata = ConfigParser(interpolation=None, strict=True)
+    try:
+        sddm_metadata.read(sddm_dir / "metadata.desktop", encoding="utf-8")
+        if sddm_metadata.get("SddmGreeterTheme", "MainScript", fallback="") != "Main.qml":
+            error("SDDM theme metadata must point to Main.qml.")
+        if sddm_metadata.get("SddmGreeterTheme", "Type", fallback="") != "sddm-theme":
+            error("SDDM theme metadata must declare Type=sddm-theme.")
+    except Exception as exc:
+        error(f"Invalid SDDM theme metadata: {exc}")
+    sddm_main = sddm_dir / "Main.qml"
+    if not sddm_main.is_file():
+        error("Missing Micorid SDDM Main.qml.")
+    else:
+        qml = sddm_main.read_text(encoding="utf-8")
+        for required in ("SddmComponents", "sddm.login(", "sessionModel", "passwordField", "onLoginFailed"):
+            if required not in qml:
+                error(f"SDDM greeter is missing required integration: {required}")
+    if not any(line.startswith("source/sddm\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
+        error("SDDM greeter is missing from the Debian install manifest.")
+
     if ERRORS:
         print("Micorid Horizon validation failed:")
         for item in ERRORS:

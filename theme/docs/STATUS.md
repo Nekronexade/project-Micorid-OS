@@ -24,8 +24,9 @@ Micorid Horizon is the desktop appearance component of Micorid OS. It is not a c
 - **Full macOS-like shell behavior:** native Plasma panels and widgets are used. Custom dock magnification, custom app hover animations, and custom menu/button QML are not implemented.
 - **Aurorae runtime appearance:** title alignment, hit targets, state transitions, maximized-window edges, and light-scheme appearance need Plasma review.
 - **Full icon theme:** only the Micorid OS application icon is supplied; other icons fall back to Breeze and hicolor.
-- **Login and lock screen:** no SDDM greeter or custom lock-screen QML is included.
-- **Splash and boot themes:** GRUB and Plymouth remain visual prototypes. Keep them disabled until boot, recovery, encrypted-volume, shutdown, and resume flows are tested.
+- **SDDM login:** a standalone Micorid greeter source and package mapping are now included. It delegates authentication to SDDM and supports username/password entry and session selection. It has not yet been built or runtime-tested against Debian 13's SDDM/Qt combination; do not activate it until the disposable-VM checks pass. A custom lock-screen QML is not included.
+- **Plasma splash:** implementation is still pending.
+- **GRUB and Plymouth:** remain visual prototypes. Keep them disabled until boot, recovery, encrypted-volume, shutdown, and resume flows are tested.
 - **Applications and defaults:** the curated application set and OS defaults are not defined here.
 - **Accessibility/performance:** reduced-motion, screen-reader, multi-display, high-DPI, and 4 GB RAM interaction reviews remain outstanding.
 - **Micorid OS integration:** no installer configuration, image profile, ISO build pipeline, or ISO artifact is included.
