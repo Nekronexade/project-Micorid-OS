@@ -97,7 +97,8 @@ Building the Store does not install applications or modify software sources.
 | Store interface | Initial foundation in 0.1 |
 | Live Debian catalogue | Implemented in 0.2; runtime testing still required |
 | Live Flatpak catalogue | Implemented in 0.3; runtime testing still required |
-| Search and installed/available filters | Unified across both catalogues |\n| Combined Debian and Flatpak catalogue | Implemented in 0.5; runtime testing still required |
+| Search and installed/available filters | Unified across both catalogues |
+| Combined Debian and Flatpak catalogue | Implemented in 0.5; runtime testing still required |
 | Unified search across both sources | Implemented in 0.5; runtime testing still required |
 | Install and remove Debian applications | Implemented in 0.4; runtime testing still required |
 | Install and remove current-user Flatpak applications | Implemented in this milestone; runtime testing still required |
