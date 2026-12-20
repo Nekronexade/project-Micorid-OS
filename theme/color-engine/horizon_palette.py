@@ -138,7 +138,10 @@ def main(argv=None):
         elif args.command=="manual":
             state.update(mode="manual",accent=hx(rgb(args.accent))); save_state(state)
         elif args.command=="wallpaper-changed":
-            state.update(mode="wallpaper",wallpaper=str(args.path))
+            if state.get("mode")!="wallpaper":
+                print("Wallpaper update ignored because the selected palette source is not wallpaper.")
+                return 0
+            state["wallpaper"]=str(args.path)
             if not state.get("auto_update",False):
                 save_state(state); print("Auto-update is off; wallpaper was recorded but the palette was not changed."); return 0
             palette=palette_for(state,wallpaper=args.path); apply_palette(palette); state["accent"]=palette["accent"]; save_state(state)
