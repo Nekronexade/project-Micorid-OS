@@ -419,7 +419,7 @@ ApplicationWindow {
                                 required property string architecture
                                 required property bool installed
                                 required property string initials
-                                required property string origin
+                                property string origin: model.origin || ""
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 166
                                 radius: 16
