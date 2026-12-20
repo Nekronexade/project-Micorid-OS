@@ -17,12 +17,15 @@ UpdateTransactionController::UpdateTransactionController(QObject *parent)
     });
     connect(&m_flatpakProcess, &QProcess::readyReadStandardError, this, [this]() {
         const QString output = QString::fromLocal8Bit(m_flatpakProcess.readAllStandardError()).trimmed();
-        if (!output.isEmpty())
+        if (!output.isEmpty()) {
+            m_flatpakErrorOutput += output + QLatin1Char('\n');
             setStatusMessage(output.split(QLatin1Char('\n')).last().left(240));
+        }
     });
     connect(&m_flatpakProcess, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
             this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
-        const QString details = QString::fromLocal8Bit(m_flatpakProcess.readAllStandardError()).trimmed();
+        const QString details = (m_flatpakErrorOutput + QString::fromLocal8Bit(m_flatpakProcess.readAllStandardError())).trimmed();
+        m_flatpakErrorOutput.clear();
         const bool success = exitStatus == QProcess::NormalExit && exitCode == 0;
         setBusy(false);
         setCanCancel(false);
@@ -113,6 +116,7 @@ void UpdateTransactionController::updateFlatpakApp(const QString &ref)
     setStatusMessage(QStringLiteral("Preparing current-user Flatpak update…"));
     setBusy(true);
     setCanCancel(true);
+    m_flatpakErrorOutput.clear();
     m_flatpakProcess.setProgram(executable);
     m_flatpakProcess.setArguments({
         QStringLiteral("update"),
