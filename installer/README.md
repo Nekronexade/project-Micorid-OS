@@ -6,7 +6,7 @@ The Micorid installer is the part of the project that will guide someone through
 
 **Phase 4 has started. The installer is not ready to install an operating system yet.**
 
-The first implementation milestone establishes the installer framework, project-specific configuration location, safety rules, and validation. It does not scan, format, repartition, or write to any disk.
+The installer foundation establishes the framework, project-specific configuration location, safety rules, and validation. The next milestone adds a read-only check that identifies whether the live environment was started in UEFI or legacy BIOS mode. It does not scan, format, repartition, or write to any disk.
 
 ## Installer foundation
 
@@ -43,13 +43,25 @@ The exact page order may change after the first virtual-machine prototype.
 - Installation testing starts in disposable virtual machines with throwaway virtual disks.
 - Real computers and the maintainer's everyday installation are out of scope for early development tests.
 
-## What this first milestone does not do
+## Firmware boot-mode check
+
+Micorid now includes a small read-only preflight script that checks Linux system information to identify the current boot mode. It reports **UEFI**, **Legacy BIOS**, or **Unknown** when the required system information is unavailable.
+
+Run it from the repository root:
+
+```sh
+python3 installer/scripts/detect-boot-mode.py
+```
+
+This reports how the live environment was started. It does not install GRUB, create or change an EFI System Partition, modify firmware settings, or prove that an installation can boot. Automated tests use temporary folders to simulate the available system information.
+
+## What this milestone does not do
 
 - It does not install Calamares on a computer.
 - It does not enable an installer launcher in a live desktop.
 - It does not partition or format disks.
 - It does not create user accounts.
-- It does not install GRUB or configure UEFI.
+- It does not install GRUB or configure UEFI for an installed system.
 - It does not create a bootable ISO.
 
 Those features will be added in later, separately reviewed milestones.
@@ -62,7 +74,7 @@ Run the foundation validator from the repository root:
 python3 installer/scripts/validate.py
 ```
 
-This checks the project metadata and required documentation. It is a source-structure check, not a test of Calamares, disk operations, or a real installation.
+This checks the project metadata and required files. Unit tests also cover the boot-mode detector. These are source-level checks, not a test of Calamares, disk operations, bootloader installation, or a real installation.
 
 ## References
 

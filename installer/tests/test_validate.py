@@ -19,6 +19,7 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertEqual(metadata["configurationDestination"], "/etc/calamares")
         self.assertFalse(metadata["installerEnabled"])
         self.assertFalse(metadata["diskOperationsImplemented"])
+        self.assertTrue(metadata["firmwareModeDetectionImplemented"])
         self.assertFalse(metadata["uefiInstallationImplemented"])
         self.assertFalse(metadata["userCreationImplemented"])
         self.assertFalse(metadata["isoIntegrationImplemented"])
