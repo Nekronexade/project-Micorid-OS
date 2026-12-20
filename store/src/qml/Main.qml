@@ -495,13 +495,13 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Label {
                                             Layout.fillWidth: true
-                                            text: (source === "flatpak" ? "Flatpak" : "Debian APT") + (window.showingUpdates ? " · Update" : (installed ? " · Installed" : " · Available"))
+                                            text: (source === "flatpak" ? "Flatpak" : "Debian APT") + (window.showingUpdates ? (source === "flatpak" && origin.length > 0 ? " · " + origin : " · Update") : (installed ? " · Installed" : " · Available"))
                                             color: "#718494"
                                             font.pixelSize: 10
                                         }
                                         Label {
                                             visible: window.showingUpdates
-                                            text: "Version " + version
+                                            text: source === "debian" ? "Version " + version : "Version details unavailable"
                                             color: "#9bd6cb"
                                             font.pixelSize: 10
                                         }
