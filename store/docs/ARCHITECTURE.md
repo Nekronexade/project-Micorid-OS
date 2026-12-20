@@ -23,23 +23,23 @@ The 0.2 model uses `PackageKit::Daemon::getPackages()` and `PackageKit::Daemon::
 
 ### 3. Flatpak catalogue
 
-The 0.3 model uses the installed `flatpak` program to read:
+The 0.3 model uses the installed `flatpak` program with `--user` to read the current user's Flatpak scope:
 
 - Applications offered by configured remotes.
-- Applications already installed for the current user or system installation.
+- Applications already installed for the current user.
 - Application ID, display name, description, branch, architecture, and source.
 
 The model runs Flatpak asynchronously through `QProcess`. It supplies a program and a list of individual arguments. It does not start a shell, construct shell command strings, or pass user search text to the process. Search is applied locally to the returned catalogue entries.
 
 Flatpak is optional. If it is not installed, the Store shows a clear message and the Debian catalogue remains available. Micorid Store does not add Flathub or another remote automatically. Users choose and configure their own Flatpak sources.
 
-The Flatpak catalogue is read-only in 0.3. It does not install, remove, update, or change remotes.
+The 0.3 catalogue was read-only. The 0.4.x transaction controller adds per-user install and removal using Flatpak's own CLI with separate arguments and no shell. It never targets system-wide installations. A configured remote and any required trust setup remain the user's responsibility. Operations use `--noninteractive`, so the Store does not silently accept prompts or trust new sources. Cancellation requests terminate the Flatpak process where supported.
 
 ### 4. Permission handling for future transactions
 
 Installing or removing software requires the package tool's normal authorization flow. The Store must never run as root, collect passwords itself, silently make administrator-level changes, or bypass package-manager locks.
 
-Future Flatpak operations must use Flatpak's supported installation mechanism and respect whether the user selected a per-user or system installation.
+Flatpak operations in this milestone are explicitly per-user (`--user`). The catalogue also queries only the current-user scope, preventing system-installed applications from being presented as removable by this controller.
 
 ### 5. Error handling
 
@@ -51,7 +51,7 @@ The interface should explain when a software service is missing, a source is not
 2. **0.2: Debian catalogue.** Implemented in the development branch; CI compilation passed. Real desktop runtime testing is still required.
 3. **0.3: Flatpak catalogue.** Implemented in the current feature branch; CI compilation and real Debian 13 runtime testing are still required.
 4. **0.4: Debian install and remove.** Implemented in this development branch; runtime testing is still required.
-5. **0.4.x: Flatpak transactions.** Planned after installation-scope and authorization handling are designed and tested.
+5. **0.4.x: Flatpak transactions.** Per-user install and removal implemented; runtime testing is still required.
 6. **0.5: Unified catalogue and updates.** Planned. Combine search results, improve source labels, show updates, and polish accessibility and performance.
 
 Milestones are targets, not claims that a feature is complete before its checks pass.
