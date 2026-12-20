@@ -5,6 +5,7 @@
 
 #include <QHash>
 #include <QStandardPaths>
+#include <QStringList>
 #include <algorithm>
 
 UpdateDiscoveryController::UpdateDiscoveryController(QObject *parent)
@@ -88,6 +89,7 @@ void UpdateDiscoveryController::refresh()
 
     beginResetModel();
     m_entries.clear();
+    m_allEntries.clear();
     endResetModel();
     emit countChanged();
 
@@ -109,10 +111,7 @@ void UpdateDiscoveryController::search(const QString &term)
     if (m_searchTerm == cleaned)
         return;
     m_searchTerm = cleaned;
-    if (!m_loading) {
-        // The update list is small; filtering is applied during each refresh.
-        refresh();
-    }
+    rebuildVisibleEntries();
 }
 
 void UpdateDiscoveryController::startDebianQuery()
@@ -235,27 +234,37 @@ void UpdateDiscoveryController::finishFlatpakQuery(int exitCode, QProcess::ExitS
 
 void UpdateDiscoveryController::appendEntry(const UpdateEntry &entry)
 {
-    if (!m_searchTerm.isEmpty()
-        && !entry.name.contains(m_searchTerm, Qt::CaseInsensitive)
-        && !entry.packageId.contains(m_searchTerm, Qt::CaseInsensitive)
-        && !entry.summary.contains(m_searchTerm, Qt::CaseInsensitive))
-        return;
-
-    const auto existing = std::find_if(m_entries.cbegin(), m_entries.cend(),
+    const auto existing = std::find_if(m_allEntries.cbegin(), m_allEntries.cend(),
         [&entry](const UpdateEntry &candidate) {
             return candidate.source == entry.source && candidate.packageId == entry.packageId;
         });
-    if (existing != m_entries.cend())
+    if (existing != m_allEntries.cend())
         return;
 
-    const auto position = std::lower_bound(m_entries.cbegin(), m_entries.cend(), entry,
+    m_allEntries.push_back(entry);
+    rebuildVisibleEntries();
+}
+
+void UpdateDiscoveryController::rebuildVisibleEntries()
+{
+    QVector<UpdateEntry> visible;
+    for (const UpdateEntry &entry : std::as_const(m_allEntries)) {
+        if (!m_searchTerm.isEmpty()
+            && !entry.name.contains(m_searchTerm, Qt::CaseInsensitive)
+            && !entry.packageId.contains(m_searchTerm, Qt::CaseInsensitive)
+            && !entry.summary.contains(m_searchTerm, Qt::CaseInsensitive))
+            continue;
+        visible.push_back(entry);
+    }
+
+    std::sort(visible.begin(), visible.end(),
         [](const UpdateEntry &left, const UpdateEntry &right) {
             return left.name.compare(right.name, Qt::CaseInsensitive) < 0;
         });
-    const int row = static_cast<int>(std::distance(m_entries.cbegin(), position));
-    beginInsertRows(QModelIndex(), row, row);
-    m_entries.insert(row, entry);
-    endInsertRows();
+
+    beginResetModel();
+    m_entries = visible;
+    endResetModel();
     emit countChanged();
 }
 
