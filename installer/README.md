@@ -57,14 +57,14 @@ This reports how the live environment was started. It does not install GRUB, cre
 
 ## Calamares module availability audit
 
-The repository includes a list of module IDs needed for the planned installation journey. The audit script inspects the installed Debian package and reports which plugin files are present:
+The repository includes a list of module IDs needed for the planned installation journey. The audit script inspects the installed Debian package and reports which module folders are present. It recognises both Python modules (identified by their `module.desc` file) and compiled modules (identified by their plugin files):
 
 ```sh
 sudo apt install calamares
 python3 installer/scripts/audit-calamares-modules.py
 ```
 
-The audit checks package files only. It does not load the modules, confirm that their settings are correct, launch the graphical installer, or install an operating system. A module being present does not mean it is safe or ready to use. The list is a planning baseline and must be confirmed again inside the eventual live ISO.
+The audit checks package files only. Calamares includes both Python-based modules and compiled shared-library modules, so the audit uses module descriptors as well as compiled plugin filenames. It does not load the modules, confirm that their settings are correct, launch the graphical installer, or install an operating system. A module being present does not mean it is safe or ready to use. The list is a planning baseline and must be confirmed again inside the eventual live ISO.
 
 ## What this milestone does not do
 
@@ -86,7 +86,7 @@ python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-These checks validate project metadata, required files, and unit-test behaviour. The package audit additionally checks installed Calamares plugin filenames in Debian CI. None of these checks launches the graphical installer or tests disk operations, bootloader installation, or a real installation.
+These checks validate project metadata, required files, and unit-test behaviour. The package audit additionally checks installed Calamares module descriptors and compiled plugin filenames in Debian CI. None of these checks launches the graphical installer or tests disk operations, bootloader installation, or a real installation.
 
 ## References
 
