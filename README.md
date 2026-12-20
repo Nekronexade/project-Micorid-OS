@@ -26,7 +26,7 @@ Micorid uses Debian as its foundation. That means it can build on Debian's estab
 
 ## What can I try today?
 
-The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer, and the first part of **Micorid Store**, the planned application centre.
+The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer, and **Micorid Store**, Micorid's planned application centre.
 
 | Component | Current status |
 |---|---|
