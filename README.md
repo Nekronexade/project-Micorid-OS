@@ -20,7 +20,11 @@ python3 theme/scripts/build-package.py
 
 Rendering requires ImageMagick 7 with SVG support. Packaging requires `dpkg-deb`. The scripts do not install dependencies or change the active desktop configuration.
 
-## Palette engine\n\nSee [the palette engine guide](theme/color-engine/README.md) for user-scoped preview, preset, manual-colour, wallpaper extraction, and apply commands.\n\n## Safe preview
+## Palette engine
+
+See [the palette engine guide](theme/color-engine/README.md) for user-scoped preview, preset, manual-colour, wallpaper extraction, and apply commands.
+
+## Safe preview
 
 Follow [the isolated preview guide](theme/preview/README.md) in a disposable Debian 13 / KDE Plasma 6.3.6 Wayland virtual machine. Do not apply the Global Theme to a daily-use desktop during development.
 
