@@ -329,12 +329,12 @@ ApplicationWindow {
             }
 
             RowLayout {
+                visible: !window.showingUpdates
                 Layout.fillWidth: true
                 spacing: 10
 
                 Label {
-                    visible: !window.showingUpdates
-                text: "SOFTWARE SOURCE"
+                    text: "SOFTWARE SOURCE"
                     color: "#8293a4"
                     font.pixelSize: 10
                     font.bold: true
