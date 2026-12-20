@@ -31,8 +31,11 @@ jobs:
       - name: Check out Micorid OS
         uses: actions/checkout@v4
 
-      - name: Show available disk space
-        run: df -h
+      - name: Reclaim unused hosted-runner space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo rm -rf /usr/local/share/powershell /usr/local/share/chromium
+          df -h
 
       - name: Install Debian live-image build tools
         run: |
