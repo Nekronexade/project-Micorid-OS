@@ -189,8 +189,34 @@ jobs:
             echo "Installer enabled: no"
             echo "Status: experimental; VirtualBox testing required"
           } > iso/dist/build-info.txt
-          sudo chown -R "$USER:$USER" iso/dist
-          ls -lh iso/dist
+          mkdir -p iso/release-assets
+          cp iso/dist/micorid-horizon-test-amd64.iso.sha256 iso/release-assets/
+          cp iso/dist/build-info.txt iso/release-assets/
+          cp iso/dist/release-notes.md iso/release-assets/
+          iso_size="$(stat -c '%s' iso/dist/micorid-horizon-test-amd64.iso)"
+          release_limit="$((1800 * 1024 * 1024))"
+          if [ "$iso_size" -gt "$release_limit" ]; then
+            split -b 1800M -d -a 2 \
+              iso/dist/micorid-horizon-test-amd64.iso \
+              iso/release-assets/micorid-horizon-test-amd64.iso.part.
+            (
+              cd iso/release-assets
+              sha256sum micorid-horizon-test-amd64.iso.part.* \
+                > micorid-horizon-test-amd64.iso.parts.sha256
+            )
+            cat > iso/release-assets/REASSEMBLE.txt <<'EOF'
+          This ISO was split into release assets because GitHub limits each asset to under 2 GiB.
+          Download every file named micorid-horizon-test-amd64.iso.part.* into the same folder.
+          On Debian or another Linux system, run:
+            cat micorid-horizon-test-amd64.iso.part.* > micorid-horizon-test-amd64.iso
+            sha256sum -c micorid-horizon-test-amd64.iso.sha256
+          Do not boot the image until the checksum reports OK.
+          EOF
+          else
+            cp iso/dist/micorid-horizon-test-amd64.iso iso/release-assets/
+          fi
+          sudo chown -R "$USER:$USER" iso/dist iso/release-assets
+          ls -lh iso/dist iso/release-assets
           cat iso/dist/micorid-horizon-test-amd64.iso.sha256
 
       - name: Upload experimental ISO artifact
@@ -204,6 +230,7 @@ jobs:
             iso/dist/release-notes.md
           if-no-files-found: error
           retention-days: 5
+          compression-level: 0
 
       - name: Publish an experimental GitHub pre-release
         if: github.event_name == 'workflow_dispatch' && inputs.publish_prerelease
