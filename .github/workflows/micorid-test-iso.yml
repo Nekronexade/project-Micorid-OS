@@ -1,0 +1,220 @@
+name: Micorid Experimental Live ISO
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "iso/**"
+      - "applications/**"
+      - "theme/**"
+      - "store/**"
+      - "utilities/**"
+      - ".github/workflows/micorid-test-iso.yml"
+  workflow_dispatch:
+    inputs:
+      publish_prerelease:
+        description: Publish the successful ISO as an experimental GitHub pre-release
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-live-iso:
+    name: Build Debian 13 experimental live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out Micorid OS
+        uses: actions/checkout@v4
+
+      - name: Show available disk space
+        run: df -h
+
+      - name: Install Debian live-image build tools
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
+            syslinux-efi grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+      - name: Generate and validate the application package list
+        run: |
+          python3 iso/scripts/generate-package-list.py \
+            --output iso/config/package-lists/micorid-applications.list.chroot
+          python3 -m unittest discover -s iso/tests -v
+          python3 iso/scripts/validate.py
+
+      - name: Build Micorid packages in Debian 13
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            debian:trixie bash -euo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                ca-certificates python3 python3-yaml imagemagick dpkg-dev \
+                build-essential cmake extra-cmake-modules nodejs \
+                qt6-base-dev qt6-declarative-dev libpackagekitqt6-dev \
+                qml6-module-qtquick qml6-module-qtquick-controls \
+                qml6-module-qtquick-layouts qml6-module-qtquick-window \
+                libkf6coreaddons-dev libkf6kcmutils-dev libkf6i18n-dev
+              python3 theme/scripts/validate.py
+              python3 -m unittest discover -s theme/color-engine/tests -v
+              python3 -m unittest discover -s applications/tests -v
+              python3 theme/scripts/build-package.py
+              cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release
+              cmake --build /tmp/micorid-store-build --parallel 2
+              DESTDIR=/workspace/iso/config/includes.chroot \
+                cmake --install /tmp/micorid-store-build
+              cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release
+              cmake --build /tmp/micorid-utilities-build --parallel 2
+              ctest --test-dir /tmp/micorid-utilities-build --output-on-failure
+              DESTDIR=/workspace/iso/config/includes.chroot \
+                cmake --install /tmp/micorid-utilities-build
+              mkdir -p /workspace/iso/config/packages.chroot
+              cp dist/micorid-horizon_0.3.0_amd64.deb \
+                /workspace/iso/config/packages.chroot/
+            '
+
+      - name: Stage application defaults generator
+        run: |
+          install -D -m 0644 applications/defaults.json \
+            iso/config/includes.chroot/usr/lib/micorid/applications/defaults.json
+          install -D -m 0644 applications/scripts/generate-defaults.py \
+            iso/config/includes.chroot/usr/lib/micorid/applications/generate-defaults.py
+
+      - name: Revalidate the completed live-build configuration
+        run: |
+          python3 iso/scripts/generate-package-list.py \
+            --output iso/config/package-lists/micorid-applications.list.chroot
+          python3 iso/scripts/validate.py
+          test -s iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
+          dpkg-deb --info iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
+          test -x iso/config/includes.chroot/usr/bin/micorid-store
+          test -x iso/config/includes.chroot/usr/bin/micorid-system-information
+          test -x iso/config/includes.chroot/usr/bin/micorid-storage-overview
+
+      - name: Configure Debian 13 live-build
+        working-directory: iso
+        run: |
+          sudo lb config \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --archive-areas "main contrib non-free-firmware" \
+            --bootappend-live "boot=live components username=micorid hostname=micorid locales=en_US.UTF-8 keyboard-layouts=us" \
+            --apt-recommends false \
+            --iso-application "Micorid Horizon Experimental Live" \
+            --iso-publisher "Micorid OS Project" \
+            --iso-volume "MICORID_HORIZON_TEST"
+
+      - name: Bootstrap the Debian live system
+        working-directory: iso
+        run: sudo lb bootstrap
+
+      - name: Install the live desktop packages
+        working-directory: iso
+        run: sudo lb chroot
+
+      - name: Configure live-session defaults and verify installer exclusion
+        working-directory: iso
+        run: |
+          sudo chroot chroot /usr/bin/python3 \
+            /usr/lib/micorid/applications/generate-defaults.py \
+            --manifest /usr/lib/micorid/applications/defaults.json \
+            --output /etc/xdg/mimeapps.list
+          sudo chroot chroot /bin/sh -ec '
+            session="$(find /usr/share/wayland-sessions -maxdepth 1 -type f \
+              -name "plasma*.desktop" -printf "%f\\n" | sort | head -n 1)"
+            if [ -z "$session" ]; then
+              echo "No Plasma Wayland session was found." >&2
+              exit 1
+            fi
+            mkdir -p /etc/sddm.conf.d
+            cat > /etc/sddm.conf.d/10-micorid-live-autologin.conf <<EOF
+          [Autologin]
+          User=micorid
+          Session=$session
+          Relogin=false
+          EOF
+            if dpkg-query -W -f="${Status}" calamares 2>/dev/null | grep -q "install ok installed"; then
+              echo "Calamares must not be present in the live-only test image." >&2
+              exit 1
+            fi
+            if dpkg-query -W -f="${Status}" debian-installer-launcher 2>/dev/null | grep -q "install ok installed"; then
+              echo "Debian Installer launcher must not be present in the live-only test image." >&2
+              exit 1
+            fi
+          '
+
+      - name: Build the bootable hybrid ISO
+        working-directory: iso
+        run: sudo lb binary
+
+      - name: Prepare ISO, checksum, and release notes
+        run: |
+          mkdir -p iso/dist
+          test -s iso/live-image-amd64.hybrid.iso
+          cp iso/live-image-amd64.hybrid.iso iso/dist/micorid-horizon-test-amd64.iso
+          (
+            cd iso/dist
+            sha256sum micorid-horizon-test-amd64.iso \
+              > micorid-horizon-test-amd64.iso.sha256
+          )
+          cp iso/RELEASE-NOTES.md iso/dist/release-notes.md
+          {
+            echo
+            echo "## Build details"
+            echo
+            echo "- Build date (UTC): $(date -u +'%Y-%m-%d %H:%M:%S')"
+            echo "- Source commit: `$GITHUB_SHA`"
+            echo "- GitHub Actions run: `$GITHUB_RUN_ID`"
+            echo "- Architecture: `amd64`"
+            echo "- Channel: **EXPERIMENTAL**"
+            echo "- Installer: **not included**"
+          } >> iso/dist/release-notes.md
+          {
+            echo "Micorid Horizon Experimental Live Test"
+            echo "Version: 0.1.0"
+            echo "Distribution: Debian 13 (Trixie)"
+            echo "Architecture: amd64"
+            echo "Source commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Build date UTC: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Image type: live ISO hybrid"
+            echo "Installer enabled: no"
+            echo "Status: experimental; VirtualBox testing required"
+          } > iso/dist/build-info.txt
+          sudo chown -R "$USER:$USER" iso/dist
+          ls -lh iso/dist
+          cat iso/dist/micorid-horizon-test-amd64.iso.sha256
+
+      - name: Upload experimental ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: micorid-horizon-test-iso-${{ github.run_number }}
+          path: |
+            iso/dist/micorid-horizon-test-amd64.iso
+            iso/dist/micorid-horizon-test-amd64.iso.sha256
+            iso/dist/build-info.txt
+            iso/dist/release-notes.md
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Publish an experimental GitHub pre-release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: micorid-horizon-test-${{ github.run_number }}
+          name: Micorid Horizon Test ISO ${{ github.run_number }}
+          prerelease: true
+          draft: false
+          files: |
+            iso/dist/micorid-horizon-test-amd64.iso
+            iso/dist/micorid-horizon-test-amd64.iso.sha256
+            iso/dist/build-info.txt
+          body_path: iso/dist/release-notes.md
