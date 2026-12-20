@@ -10,7 +10,8 @@ Installing or building the theme package does not activate any desktop, SDDM, GR
 
 ## Source map
 
-- `design/` — identity, palette, type, layout, wallpaper, and adaptive-colour specifications.\n- `color-engine/` — user-scoped palette generator, KDE colour-scheme writer, CLI documentation, and unit tests.
+- `design/` — identity, palette, type, layout, wallpaper, and adaptive-colour specifications.
+- `color-engine/` — user-scoped palette generator, KDE colour-scheme writer, CLI documentation, and unit tests.
 - `source/identity/`, `source/wallpapers/`, `source/icons/` — original vector masters and hicolor assets.
 - `source/plasma/` — Plasma 6 Global Theme, native panel layout, and desktop style.
 - `source/aurorae/` — SVG window decoration.
@@ -21,7 +22,11 @@ Installing or building the theme package does not activate any desktop, SDDM, GR
 - `scripts/` — safe local validation, asset rendering, and package build tools.
 - `preview/` — isolated preview instructions; do not run on the active desktop.
 
-## Palette engine\n\nSee `color-engine/README.md` for preview, preset, manual-colour, wallpaper extraction, and apply commands. It uses only the current user's configuration and KDE colour-scheme directories.\n\n## Build and validate
+## Palette engine
+
+See `color-engine/README.md` for preview, preset, manual-colour, wallpaper extraction, and apply commands. It uses only the current user's configuration and KDE colour-scheme directories.
+
+## Build and validate
 
 From the repository root:
 
