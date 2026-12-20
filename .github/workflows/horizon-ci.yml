@@ -42,3 +42,8 @@ jobs:
         run: |
           cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/micorid-store-build --parallel 2
+      - name: Configure, build, and test Micorid Utilities
+        run: |
+          cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/micorid-utilities-build --parallel 2
+          ctest --test-dir /tmp/micorid-utilities-build --output-on-failure

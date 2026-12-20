@@ -1,41 +1,27 @@
 # Micorid Utilities
 
-**Milestone: 0.1 foundation**
+**Current milestone: 0.2 System Information**
 
-Micorid Utilities is the planned collection of small, helpful desktop tools built for Micorid OS. The goal is to make common system information easy to understand without adding heavy background services or changing important system settings.
+Micorid Utilities is a collection of small desktop tools for Micorid OS. The goal is to make useful computer information easy to understand without adding heavy background services or changing important system settings.
 
-The first milestone defines the design and safety rules. It does not yet install applications, change system settings, or include finished utility programs.
+## What is included?
 
-## Planned first utilities
+### Micorid System Information (0.2)
 
-### Micorid System Information
+The first application gives you a local overview of the computer:
 
-A simple overview of the computer and the operating system.
-
-The first version is planned to show:
-
-- Micorid OS and Debian version information.
+- Operating system name and distribution version.
 - Linux kernel version.
-- Desktop environment and current session type when available.
-- Processor model and architecture when available.
-- Installed and currently available memory.
-- Graphics device information when it can be read safely.
+- Desktop environment and session type, when available.
+- Processor model and architecture.
+- Total and currently available memory.
+- Graphics vendor family, when it can be identified safely.
 
-Some hardware details may not be available on every computer. When that happens, the utility should say that the information is unavailable rather than guessing.
+The **Refresh** button reads the information again. If a detail cannot be found, the application says “Not available” rather than guessing.
 
-### Micorid Storage Overview
+### Micorid Storage Overview (planned 0.3)
 
-A simple view of mounted storage devices and filesystems.
-
-The first version is planned to show:
-
-- Storage volume or device label when available.
-- Mount location.
-- Filesystem type.
-- Total capacity.
-- Used and available space.
-
-It will only report information supplied by the operating system. It will not inspect every file or folder to calculate what is using space.
+The next application will show mounted storage volumes, their mount locations, filesystem types, total capacity, and available space. It will calculate used space from filesystem-reported values only. It will not scan files or folders.
 
 ## Design goals
 
@@ -43,36 +29,61 @@ It will only report information supplied by the operating system. It will not in
 - **Lightweight:** target Debian 13 and KDE Plasma 6, including computers with limited memory.
 - **Native desktop feel:** use Qt 6 and QML, following the approach already used by Micorid Store.
 - **Micorid identity:** follow the Micorid Horizon visual language while keeping information readable.
-- **Respect user choice:** do not change system settings or start services without a clear user action.
-- **Honest reporting:** label missing, unavailable, or approximate information clearly.
+- **Respect user choice:** do not change system settings or start services.
+- **Honest reporting:** label missing or unavailable information clearly.
 
-## Safety promises
+## Safety and privacy
 
-- The first utilities are read-only.
-- No root access or administrator password is required.
-- No background daemon or scheduled polling is introduced.
-- No disk formatting, partition editing, mounting, unmounting, cleanup, or repair actions are included.
-- No file contents are read to calculate storage usage.
-- System information is gathered from standard operating-system interfaces and is not uploaded anywhere.
-- The utilities must not silently change host configuration.
+- These applications are read-only.
+- They do not need administrator access.
+- They do not start background services or poll continuously.
+- They do not format, partition, mount, unmount, repair, or clean disks.
+- Storage reporting will not read file contents or recursively scan folders.
+- System details are read locally and are not uploaded.
+- Unique hardware identifiers such as serial numbers are not collected.
+
+## Build a development copy
+
+These instructions build the System Information preview. They do not install it or change your desktop.
+
+### 1. Install the build tools
+
+```sh
+sudo apt update
+sudo apt install build-essential cmake qt6-base-dev qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window
+```
+
+### 2. Build and run
+
+From the repository folder:
+
+```sh
+cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/micorid-utilities-build --parallel 2
+/tmp/micorid-utilities-build/system-information/micorid-system-information
+```
+
+### 3. Run the automated tests
+
+```sh
+ctest --test-dir /tmp/micorid-utilities-build --output-on-failure
+```
+
+The tests use small sample text files. They do not depend on the computer running the tests.
 
 ## Development status
 
-| Area | Status |
+| Feature | Status |
 |---|---|
 | Component design and safety rules | Defined in 0.1 |
-| System Information application | Planned |
-| Storage Overview application | Planned |
-| Build and unit tests | Planned with implementation |
+| System Information application | Implemented in 0.2; CI build and parser tests pending |
+| Storage Overview application | Planned for 0.3 |
 | Debian package integration | Planned |
 | ISO integration | Not started |
+| VM visual and runtime testing | Still required |
 
 A design document is available in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Build instructions
-
-There is no Utilities application to build yet. Build instructions will be added with the first implementation milestone after the project has a working CMake configuration.
-
 ## Testing approach
 
-Implementation will be checked with automated tests and built in CI. Visual and hardware checks must take place in a disposable Debian 13 / KDE Plasma 6 virtual machine before the utilities are recommended for everyday use. CI compilation alone does not prove that every hardware detail is available on real devices.
+CI checks the build and parser tests. That does not prove every hardware detail works on every computer. Visual and runtime checks must take place in a disposable Debian 13 / KDE Plasma 6 virtual machine before the utilities are recommended for everyday use.
