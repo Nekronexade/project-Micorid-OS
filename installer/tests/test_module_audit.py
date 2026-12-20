@@ -18,12 +18,12 @@ class ModuleInventoryTests(unittest.TestCase):
             "/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/module.desc",
             "/usr/lib/x86_64-linux-gnu/calamares/modules/fstab/module.desc",
             "/usr/lib/x86_64-linux-gnu/calamares/modules/users/libcalamares_viewmodule_users.so",
-            "/usr/lib/x86_64-linux-gnu/calamares/modules/unpackfsc/libcalamares_job_unpackfsc.so",
+            "/usr/lib/x86_64-linux-gnu/calamares/modules/unpackfs/libcalamares_jobmodule_unpackfs.so",
             "/usr/share/calamares/example.txt",
         ]
         self.assertEqual(
             AUDIT.parse_module_names(paths),
-            {"welcome", "bootloader", "fstab", "users", "unpackfsc"},
+            {"welcome", "bootloader", "fstab", "users", "unpackfs"},
         )
 
     def test_ignores_unrelated_and_malformed_paths(self):
