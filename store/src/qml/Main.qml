@@ -417,6 +417,23 @@ ApplicationWindow {
                 visible: window.activeCatalogModel.loading || window.activeCatalogModel.count === 0 || window.activeCatalogModel.errorMessage.length > 0
             }
 
+            RowLayout {
+                Layout.fillWidth: true
+                visible: updateTransactionController.busy || updateTransactionController.errorMessage.length > 0
+                Label {
+                    Layout.fillWidth: true
+                    text: updateTransactionController.statusMessage + (updateTransactionController.errorMessage.length > 0 ? "\n" + updateTransactionController.errorMessage : "")
+                    color: updateTransactionController.errorMessage.length > 0 ? "#e5a18c" : "#9bd6cb"
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 11
+                }
+                Button {
+                    visible: updateTransactionController.canCancel
+                    text: "Cancel"
+                    onClicked: updateTransactionController.cancel()
+                }
+            }
+
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -519,7 +536,7 @@ ApplicationWindow {
                                         }
                                         Button {
                                             visible: window.showingUpdates
-                                            enabled: !updateTransactionController.busy
+                                            enabled: !updateTransactionController.busy && !softwareTransactionController.busy && !flatpakTransactionController.busy
                                             text: "Update"
                                             onClicked: {
                                                 window.selectedUpdate = {
