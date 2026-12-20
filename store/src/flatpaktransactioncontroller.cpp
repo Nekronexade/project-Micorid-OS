@@ -1,5 +1,6 @@
 #include "flatpaktransactioncontroller.h"
 
+#include <QRegularExpression>
 #include <QStandardPaths>
 
 FlatpakTransactionController::FlatpakTransactionController(QObject *parent)
