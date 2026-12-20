@@ -4,6 +4,7 @@
 
 #include "softwarecatalogmodel.h"
 #include "flatpakcatalogmodel.h"
+#include "unifiedcatalogmodel.h"
 #include "softwaretransactioncontroller.h"
 #include "flatpaktransactioncontroller.h"
 
@@ -16,12 +17,14 @@ int main(int argc, char *argv[])
 
     SoftwareCatalogModel catalogModel;
     FlatpakCatalogModel flatpakCatalogModel;
+    UnifiedCatalogModel unifiedCatalogModel(&catalogModel, &flatpakCatalogModel);
     SoftwareTransactionController transactionController;
     FlatpakTransactionController flatpakTransactionController;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("catalogModel"), &catalogModel);
     engine.rootContext()->setContextProperty(QStringLiteral("flatpakCatalogModel"), &flatpakCatalogModel);
+    engine.rootContext()->setContextProperty(QStringLiteral("unifiedCatalogModel"), &unifiedCatalogModel);
     engine.rootContext()->setContextProperty(QStringLiteral("softwareTransactionController"), &transactionController);
     engine.rootContext()->setContextProperty(QStringLiteral("flatpakTransactionController"), &flatpakTransactionController);
     engine.loadFromModule(QStringLiteral("Micorid.Store"), QStringLiteral("Main"));
