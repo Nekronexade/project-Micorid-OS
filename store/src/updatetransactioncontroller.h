@@ -41,7 +41,6 @@ signals:
 
 private:
     void startDebianTransaction(PackageKit::Transaction *transaction);
-    void startFlatpakProcess(const QString &ref);
     void setBusy(bool value);
     void setCanCancel(bool value);
     void setProgress(int value);
