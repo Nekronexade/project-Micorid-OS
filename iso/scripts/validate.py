@@ -20,12 +20,13 @@ def read_packages(path: Path) -> set[str]:
     if not path.is_file():
         error(f"Missing package list: {path.relative_to(ROOT)}")
         return set()
-    return {
-        token
-        for raw in path.read_text(encoding="utf-8").splitlines()
-        for token in raw.split()
-        if token and not token.startswith("#")
-    }
+    packages: set[str] = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        packages.update(line.split())
+    return packages
 
 
 def main() -> int:
