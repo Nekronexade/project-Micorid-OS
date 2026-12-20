@@ -52,6 +52,8 @@ dpkg-deb --contents /tmp/micorid-installer-packages/micorid-calamares-branding_0
 
 The package depends on the selected Calamares version and places its files under `/etc/calamares/branding/micorid-horizon/`. The builder uses a temporary package directory and writes the finished `.deb` only to the output directory you choose. It does not install the package, run package scripts, enable Calamares, or create an active `settings.conf`. The package must be inspected and previewed in a disposable Debian 13 live VM before it is considered ready for ISO integration.
 
+For a safe, step-by-step package and artwork inspection, follow the [branding VM preview guide](docs/BRANDING-VM-PREVIEW.md). That guide deliberately distinguishes an SVG artwork check from a real Calamares GUI preview. The latter remains blocked until a temporary configuration has been separately reviewed.
+
 ## Disk safety rules
 
 - The installer must clearly identify the selected physical drive and its capacity.
