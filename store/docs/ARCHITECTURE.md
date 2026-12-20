@@ -64,7 +64,7 @@ The update discovery controller runs two independent, asynchronous checks:
 - Debian updates are requested through `PackageKit::Daemon::getUpdates()`.
 - Current-user Flatpak updates are read with `flatpak remote-ls --updates --user --app` and explicit output columns.
 
-The controller combines the results into one list while retaining the source, package/application ID, available version, architecture, and Flatpak origin where provided. It does not invoke APT, `flatpak update`, or any installation/removal transaction. A failure in one source is reported without discarding successful results from the other source. Checks run on launch and when the user selects Refresh; there is no background polling.
+The controller combines the results into one list while retaining the source, package/application ID, architecture, and Flatpak origin. Debian package versions are taken from PackageKit package IDs. The Flatpak listing does not supply a reliably distinguishable remote version on all supported versions, so the UI shows its remote and update availability instead of presenting a potentially stale installed version as the new version. It does not invoke APT, `flatpak update`, or any installation/removal transaction. A failure in one source is reported without discarding successful results from the other source. Checks run on launch and when the user selects Refresh; there is no background polling.
 
 ## Performance goals
 
