@@ -78,11 +78,15 @@ See the [installer guide](installer/README.md) and [architecture notes](installe
 
 ### Phase 5: Bootable ISO
 
-Bring the pieces together into a bootable image. An ISO is a file that can be written to a USB drive so a computer can start from it. This stage includes boot menus, startup visuals, and testing in a virtual machine and on real hardware.
+Build the first **experimental live test ISO** so the desktop can be started and reviewed in a disposable virtual machine before any stable release. This first image is for testing the live desktop only: it must be clearly labelled experimental and must not claim to provide a working installation process while the Calamares workflow is unfinished. The image build must integrate and verify the selected Debian base, Micorid Horizon, the approved application profile, and any components explicitly marked ready for inclusion. Unfinished login and boot prototypes stay disabled.
 
-### Phase 6: Release
+After the live desktop passes its VM checks, continue with the separate installer-image milestone: a reviewed Calamares configuration, safe installation workflow, bootloader setup, and full installation tests on disposable VM disks. A live test image and an installable image are different milestones.
 
-Prepare Micorid OS 2.0 for a proper release, with clear documentation, release notes, file checksums, and backup and recovery guidance.
+### Phase 6: Releases and testing
+
+Use the GitHub **Releases** page as the official place to publish Micorid OS images. Publish experimental builds before stable releases so testers can try the desktop and report problems without confusing a test build with a finished operating system.
+
+Every test ISO release must include its experimental status, version and build date, supported architecture, what works and what is not included, known issues, VirtualBox testing instructions, and a SHA-256 checksum. Stable releases require successful disposable-VM installation and boot tests, documented hardware testing, release notes, and recovery guidance. See the [release and testing policy](releases/README.md).
 
 *Roadmap items describe the intended work. They should not be read as completed features until their status is updated.*
 
