@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Micorid Horizon
+Description=Micorid OS login experience
+Author=Micorid OS contributors
+Copyright=Copyright 2026 Micorid OS contributors
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1.0
+MainScript=Main.qml
