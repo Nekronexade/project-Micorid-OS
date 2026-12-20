@@ -4,8 +4,6 @@
 
 Micorid Utilities is a small collection of native desktop tools for common, read-only system information. It complements KDE Plasma rather than attempting to replace KDE System Settings, System Monitor, or partition-management software.
 
-The first milestone establishes the design before application code is added.
-
 ## 2. Supported platform
 
 - Base distribution: Debian 13 (Trixie).
@@ -18,27 +16,29 @@ Use Qt facilities where they provide reliable information. Prefer standard Linux
 
 ## 3. Application boundaries
 
-The first milestone contains two independent applications. They may share small presentation components, but neither should require a resident service.
+Each utility is independently launchable. Neither requires a resident service.
 
-### 3.1 Micorid System Information
+### 3.1 Micorid System Information (implemented in 0.2)
 
-Responsibilities:
+The C++ provider reads a limited set of local information:
 
-- Read the distribution identity and version from `/etc/os-release`.
-- Read kernel and machine architecture information through `QSysInfo` or standard system interfaces.
-- Detect the current desktop/session from standard environment information, while treating missing variables as normal.
-- Read processor and memory summaries from standard Linux interfaces such as `/proc/cpuinfo` and `/proc/meminfo`.
-- Read graphics device names on a best-effort basis from appropriate sysfs device metadata when available.
+- Distribution name and version from `/etc/os-release`.
+- Kernel version and CPU architecture through `QSysInfo`.
+- Desktop environment and session type from the standard `XDG_CURRENT_DESKTOP` and `XDG_SESSION_TYPE` environment variables.
+- Processor model from `/proc/cpuinfo`.
+- Total and available memory from `/proc/meminfo`.
+- A broad graphics vendor family from the vendor field in DRM sysfs device metadata, when available.
 
 Rules:
 
-- Do not run privileged commands.
+- Do not run privileged commands or invoke a shell.
 - Do not assume a particular CPU vendor, graphics driver, or desktop session.
-- Do not expose serial numbers, unique hardware identifiers, or other unnecessary device identifiers.
-- Do not claim that a graphics device is actively rendering simply because a device entry exists.
+- Do not expose serial numbers, PCI addresses, unique hardware identifiers, or other unnecessary device identifiers.
+- Do not claim that a graphics device is actively rendering merely because a device entry exists.
 - If a field cannot be read or interpreted, show “Not available” or an equivalent explanation.
+- Read information on launch and on explicit user refresh only.
 
-### 3.2 Micorid Storage Overview
+### 3.2 Micorid Storage Overview (planned in 0.3)
 
 Responsibilities:
 
@@ -59,9 +59,9 @@ Rules:
 
 ## 4. Architecture
 
-Keep each application small and independently launchable.
+Keep data collection separate from QML presentation.
 
-Suggested structure:
+Current structure:
 
 ```text
 utilities/
@@ -69,22 +69,20 @@ utilities/
   README.md
   docs/
     ARCHITECTURE.md
-  common/
-    qml/
-      components/
   system-information/
     CMakeLists.txt
+    data/
+      org.micorid.system-information.desktop
     src/
+      main.cpp
+      SystemInformationProvider.h
+      SystemInformationProvider.cpp
     qml/
+      Main.qml
     tests/
-  storage-overview/
-    CMakeLists.txt
-    src/
-    qml/
-    tests/
+      tst_SystemInformationProvider.cpp
+  storage-overview/             (planned)
 ```
-
-The exact file layout can be adjusted during implementation, but keep each utility's data collection separate from its QML presentation.
 
 ### Data flow
 
@@ -93,7 +91,7 @@ The exact file layout can be adjusted during implementation, but keep each utili
 3. QML presents the result using readable labels and appropriate empty states.
 4. A user-triggered refresh asks the provider to read the information again.
 
-Do not add a service, database, telemetry client, or always-running monitor for this first milestone.
+Do not add a service, database, telemetry client, or always-running monitor.
 
 ## 5. Performance and reliability
 
@@ -108,7 +106,6 @@ Do not add a service, database, telemetry client, or always-running monitor for 
 
 Follow Micorid Horizon's visual language without copying its desktop shell or embedding theme-specific assumptions into data collection.
 
-- Use the active desktop palette where practical.
 - Maintain readable contrast in light and dark modes.
 - Use compact cards or grouped sections rather than oversized dashboards.
 - Keep technical labels available, but explain unfamiliar terms in plain language.
@@ -125,25 +122,20 @@ Avoid displaying unique hardware identifiers. Only collect the information neede
 
 ## 8. Testing plan
 
-Automated tests should cover:
+Automated parser tests use fixture strings so CI does not depend on its actual hardware. The System Information tests cover:
 
-- Parsing distribution metadata, including missing or malformed fields.
-- Parsing processor and memory summaries without assuming fixed formatting.
-- Handling absent or unreadable system information files.
-- Formatting byte counts and unknown capacity values.
-- Filtering or labelling pseudo and network filesystems appropriately.
-- Handling storage volumes that disappear between enumeration and refresh.
-- Stable output for repeated reads of unchanged test fixtures.
+- Quoted and unquoted distribution metadata.
+- Missing distribution fields.
+- Processor model parsing and missing values.
+- Memory values and malformed input.
 
-Use fixture data for parser tests so CI does not depend on the runner's actual hardware.
-
-CI should configure and compile both applications on Debian Trixie. Runtime and visual checks must be performed separately in a disposable Debian 13 / KDE Plasma 6 VM. Hardware-dependent information should also be checked on representative real devices before release.
+CI configures and compiles the application on Debian Trixie and runs the parser tests. Runtime and visual checks must be performed separately in a disposable Debian 13 / KDE Plasma 6 VM. Hardware-dependent information should also be checked on representative real devices before release.
 
 ## 9. Milestones
 
-- **0.1 Foundation:** this architecture and user-facing component guide.
-- **0.2 System Information:** implement the first read-only application, tests, and build integration.
-- **0.3 Storage Overview:** implement mounted-volume reporting, tests, and build integration.
+- **0.1 Foundation:** architecture and user-facing component guide.
+- **0.2 System Information:** first read-only application, parser tests, and CMake build integration.
+- **0.3 Storage Overview:** mounted-volume reporting, tests, and build integration.
 - **0.4 Packaging and polish:** Debian packaging, desktop launchers, accessibility and layout review.
 - **Later OS integration:** add the package to the Micorid standard application profile and ISO build only after runtime testing and review.
 
