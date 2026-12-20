@@ -32,12 +32,13 @@ def main() -> int:
     require(metadata.get("configurationDestination") == "/etc/calamares", "Configuration must be distribution-owned under /etc/calamares.")
     require(metadata.get("installerEnabled") is False, "Installer must remain disabled until live-VM validation.")
     require(metadata.get("diskOperationsImplemented") is False, "Disk operations must not be claimed as implemented.")
+    require(metadata.get("firmwareModeDetectionImplemented") is True, "Read-only firmware mode detection must be recorded as implemented.")
     require(metadata.get("uefiInstallationImplemented") is False, "UEFI installation must not be claimed as implemented.")
     require(metadata.get("userCreationImplemented") is False, "User creation must not be claimed as implemented.")
     require(metadata.get("isoIntegrationImplemented") is False, "ISO integration must not be claimed as implemented.")
     require(metadata.get("testingPolicy") == "disposable-virtual-machine-only", "Early installation tests must use disposable virtual machines.")
 
-    for relative in ("README.md", "docs/ARCHITECTURE.md", "config/README.md"):
+    for relative in ("README.md", "docs/ARCHITECTURE.md", "config/README.md", "scripts/detect-boot-mode.py", "tests/test_detect_boot_mode.py"):
         require((INSTALLER / relative).is_file(), f"Missing installer documentation: {relative}")
 
     # An active settings file would make this foundation look deployable before
