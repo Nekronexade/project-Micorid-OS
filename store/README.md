@@ -1,6 +1,6 @@
 # Micorid Store
 
-**Version 0.3 development**
+**Version 0.4 development**
 
 Micorid Store is the app centre being built for Micorid OS. It is designed to give people one friendly place to discover software from Debian and Flatpak sources.
 
@@ -8,7 +8,7 @@ You do not need to know Linux commands to understand the Store.
 
 ## What is new in version 0.3?
 
-Version 0.3 adds a read-only Flatpak catalogue alongside the Debian catalogue.
+Version 0.4 begins adding real application management. Debian package installation and removal are handled through PackageKit, while the Flatpak catalogue remains available for browsing.
 
 - Choose **Debian APT** to browse applications supplied by Debian through PackageKit.
 - Choose **Flatpak** to browse applications from Flatpak software sources already configured on the computer.
@@ -16,7 +16,7 @@ Version 0.3 adds a read-only Flatpak catalogue alongside the Debian catalogue.
 - Switch between all, installed, and available applications.
 - Open an app's details to see its ID, branch/version information, and architecture.
 
-The Flatpak catalogue reads information using the Flatpak command-line tool in the background. It runs commands with separate arguments, not through a shell, and it never inserts search text into a command. The Store does not install, remove, or update applications in this milestone.
+The Flatpak catalogue reads information using the Flatpak command-line tool in the background. It runs commands with separate arguments, not through a shell, and it never inserts search text into a command. The Store can install and remove Debian packages through PackageKit. Flatpak installation and removal are not enabled in this milestone.
 
 ## What do I need for Flatpak apps to appear?
 
@@ -93,16 +93,19 @@ Building the Store does not install applications or modify software sources.
 | Live Flatpak catalogue | Implemented in 0.3; runtime testing still required |
 | Search and installed/available filters | Available separately for each catalogue |
 | Unified search across both sources | Planned |
-| Install and remove applications | Planned |
+| Install and remove Debian applications | Implemented in 0.4; runtime testing still required |
+| Install and remove Flatpak applications | Planned for a follow-up milestone |
 | Update management | Planned |
-| Progress and error reporting | Planned |
+| Debian transaction progress and error reporting | Implemented in 0.4; runtime testing still required |
 
 ## Safety and design promises
 
 - Debian APT remains the package-management foundation for Debian packages.
 - Flatpak remains an optional, separate software format and source.
 - The Store does not add Flatpak remotes without the user's choice.
-- Catalogue browsing is read-only in version 0.3.
+- Debian package operations use PackageKit's normal system authorization flow.
+- Removal does not automatically allow dependency removal or automatic cleanup.
+- Flatpak remains read-only until its transaction flow is implemented and tested.
 - The Store never runs as root and never asks users to type an administrator password into the Store.
 - Commands are started directly with separate arguments. Search text is never assembled into a shell command.
 - Future installation and removal must use the official package-management tools and their normal permission prompts.
