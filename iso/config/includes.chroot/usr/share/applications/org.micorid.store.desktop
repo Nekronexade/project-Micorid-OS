@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Micorid Store
+Comment=Discover and manage Debian and Flatpak applications
+Exec=micorid-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true

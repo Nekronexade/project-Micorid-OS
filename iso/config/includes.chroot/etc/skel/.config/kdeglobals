@@ -1,0 +1,10 @@
+[General]
+ColorScheme=Micorid-Horizon-Dark
+Name=Micorid Horizon
+shadeSortColumn=true
+
+[Icons]
+Theme=Micorid-Horizon
+
+[KDE]
+SingleClick=false

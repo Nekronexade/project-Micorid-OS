@@ -47,7 +47,7 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Calamares configuration plan | Implemented as inactive design manifests; not an active installer |
 | Micorid Horizon Calamares branding | Branding descriptor and SVG artwork implemented; inactive pending VM review |
 | Complete Micorid OS installer | Planned; configuration, disk workflow, and VM testing still required |
-| Complete bootable Micorid OS ISO | Planned |
+| Experimental live ISO build pipeline | Under development in PR #34; VirtualBox boot test pending |
 
 **Important:** Micorid is not yet a finished, ready-to-install operating system. The Store's first interface preview does not install software, and a theme package or development build is not a complete Micorid OS installer.
 
@@ -78,7 +78,7 @@ See the [installer guide](installer/README.md) and [architecture notes](installe
 
 ### Phase 5: Bootable ISO
 
-Build the first **experimental live test ISO** so the desktop can be started and reviewed in a disposable virtual machine before any stable release. This first image is for testing the live desktop only: it must be clearly labelled experimental and must not claim to provide a working installation process while the Calamares workflow is unfinished. The image build must integrate and verify the selected Debian base, Micorid Horizon, the approved application profile, and any components explicitly marked ready for inclusion. Unfinished login and boot prototypes stay disabled.
+**Experimental live-image build in progress.** PR #34 adds a Debian live-build pipeline for an amd64 live desktop image. It is intended for VirtualBox testing only. The image includes the approved application profile, Micorid Horizon, Store, and Utilities. It does not include an installer. Custom login and boot artwork remain inactive. A successful CI build must still be followed by a real VirtualBox boot and application check.
 
 After the live desktop passes its VM checks, continue with the separate installer-image milestone: a reviewed Calamares configuration, safe installation workflow, bootloader setup, and full installation tests on disposable VM disks. A live test image and an installable image are different milestones.
 
