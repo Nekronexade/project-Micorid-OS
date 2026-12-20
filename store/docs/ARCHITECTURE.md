@@ -20,7 +20,11 @@ The interface must remain responsive while a package operation is running.
 
 Debian's package tools remain the source of truth for installed software and package changes.
 
-The preferred integration is PackageKit through its supported D-Bus interface and Qt 6 library. Debian Trixie provides the Qt 6 development package as `libpackagekitqt6-dev`. PackageKit can provide operations such as searching, installing, removing, and updating software through a system service.
+The Store connects to PackageKit through its supported D-Bus interface and the PackageKit Qt 6 library. Debian Trixie provides the development package as `libpackagekitqt6-dev` and the runtime library as `libpackagekitqt6-1`. The `packagekit` system package provides the service and Debian APT backend. AppStream metadata is used to identify user-facing applications.
+
+The 0.2 catalogue model uses `PackageKit::Daemon::getPackages()` for browsing and `PackageKit::Daemon::searchNames()` for searches. It requests application entries and the newest package version, then uses PackageKit's package information to distinguish installed entries from available entries. The model exposes package name, summary, package ID, version, architecture, and installed state to QML.
+
+The catalogue is read-only in 0.2. No install, remove, update, cache-refresh, or privileged operation is exposed by this milestone.
 
 APT remains the underlying Debian package system. Micorid Store must not create a second package database or directly edit dpkg's internal state.
 
@@ -61,4 +65,4 @@ Milestones are targets, not claims that a feature is already complete.
 
 ## Performance goals
 
-Micorid Store should remain comfortable on entry-level computers. Keep the interface lightweight, avoid background polling, load application details only when needed, and keep package-service work asynchronous.
+Micorid Store should remain comfortable on entry-level computers. Keep the interface lightweight, avoid background polling, load application details only when needed, and keep package-service work asynchronous. Catalogue searches are debounced in the interface, and stale search results are ignored when a newer request has started.
