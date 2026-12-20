@@ -1,6 +1,8 @@
 #include "appearance.h"
 
 #include <KPluginFactory>
+#include <KLocalizedString>
+#include <QMap>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
