@@ -25,7 +25,11 @@ Micorid Horizon is the desktop appearance component of Micorid OS. This package 
 - **Accessibility/performance:** no reduced-motion, screen-reader, multi-display, high-DPI, or 4 GB RAM interaction review has been run.
 - **Micorid OS integration:** this repository contains no OS installer configuration, image profile, ISO build pipeline, or ISO artifact. No ISO integration or new ISO has been produced.
 
-## Palette engine usage\n\nSee `color-engine/README.md`. The engine is packaged under `/usr/share/micorid-horizon/color-engine/`; it writes only to the current user's configuration and KDE colour-scheme directories.\n\n## Required release checks
+## Palette engine usage
+
+See `color-engine/README.md`. The engine is packaged under `/usr/share/micorid-horizon/color-engine/`; it writes only to the current user's configuration and KDE colour-scheme directories.
+
+## Required release checks
 
 1. Run the source validator and package builder from the repository root.
 2. Inspect the resulting `.deb` contents and metadata.
