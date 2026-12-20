@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "installer/module-audit.json"
-PLUGIN_PATTERN = re.compile(r"libcalamares_(?:viewmodule|jobmodule)_([A-Za-z0-9_]+)\\.so$")
+PLUGIN_PATTERN = re.compile(r"libcalamares_(?:viewmodule|jobmodule)_([A-Za-z0-9_]+)\.so$")
 
 
 def parse_module_names(package_paths: list[str]) -> set[str]:
