@@ -33,7 +33,8 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Debian-based project foundation | In place |
 | Micorid Horizon 0.2 adaptive colour engine | Merged into the main branch |
 | Horizon 0.3 graphical appearance controller | Under review; needs a real KDE virtual-machine test |
-| Micorid Store 0.1 interface foundation | Merged into the main branch |\n| Micorid Store 0.2 live Debian catalogue | In development; read-only PackageKit integration |
+| Micorid Store 0.1 interface foundation | Merged into the main branch |
+| Micorid Store 0.2 live Debian catalogue | In development; read-only PackageKit integration |
 | Live software catalogue and installation | Not connected yet |
 | Complete Micorid OS installer | Planned |
 | Complete bootable Micorid OS ISO | Planned |
