@@ -1,6 +1,6 @@
 # Micorid Utilities
 
-**Current milestone: 0.2 System Information**
+**Current milestone: 0.3 Storage Overview**
 
 Micorid Utilities is a collection of small desktop tools for Micorid OS. The goal is to make useful computer information easy to understand without adding heavy background services or changing important system settings.
 
@@ -19,9 +19,18 @@ The first application gives you a local overview of the computer:
 
 The **Refresh** button reads the information again. If a detail cannot be found, the application says “Not available” rather than guessing.
 
-### Micorid Storage Overview (planned 0.3)
+### Micorid Storage Overview (0.3)
 
-The next application will show mounted storage volumes, their mount locations, filesystem types, total capacity, and available space. It will calculate used space from filesystem-reported values only. It will not scan files or folders.
+The second application shows mounted filesystems and their storage usage:
+
+- A readable volume label when one is available.
+- The folder location where the filesystem is mounted.
+- Filesystem type.
+- Total capacity, used space, free space, and space available to your account.
+- A simple usage bar and percentage.
+- A read-only label when the filesystem cannot be changed.
+
+The app lists mounted filesystems, which are not always whole physical drives. For example, a network share or virtual filesystem can also be mounted. It uses the information reported by the filesystem and does not inspect your files.
 
 ## Design goals
 
@@ -38,13 +47,13 @@ The next application will show mounted storage volumes, their mount locations, f
 - They do not need administrator access.
 - They do not start background services or poll continuously.
 - They do not format, partition, mount, unmount, repair, or clean disks.
-- Storage reporting will not read file contents or recursively scan folders.
+- Storage reporting uses mounted-filesystem metadata only. It does not read file contents or recursively scan folders.
 - System details are read locally and are not uploaded.
 - Unique hardware identifiers such as serial numbers are not collected.
 
 ## Build a development copy
 
-These instructions build the System Information preview. They do not install it or change your desktop.
+These instructions build the applications. They do not install them or change your desktop.
 
 ### 1. Install the build tools
 
@@ -61,6 +70,7 @@ From the repository folder:
 cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release
 cmake --build /tmp/micorid-utilities-build --parallel 2
 /tmp/micorid-utilities-build/system-information/micorid-system-information
+/tmp/micorid-utilities-build/storage-overview/micorid-storage-overview
 ```
 
 ### 3. Run the automated tests
@@ -69,15 +79,15 @@ cmake --build /tmp/micorid-utilities-build --parallel 2
 ctest --test-dir /tmp/micorid-utilities-build --output-on-failure
 ```
 
-The tests use small sample text files. They do not depend on the computer running the tests.
+The tests use small sample values. They do not depend on the computer running the tests.
 
 ## Development status
 
 | Feature | Status |
 |---|---|
 | Component design and safety rules | Defined in 0.1 |
-| System Information application | Implemented in 0.2; CI build and parser tests pending |
-| Storage Overview application | Planned for 0.3 |
+| System Information application | Implemented in 0.2; runtime and visual testing still required |
+| Storage Overview application | Implemented in 0.3; CI and VM testing required |
 | Debian package integration | Planned |
 | ISO integration | Not started |
 | VM visual and runtime testing | Still required |
@@ -86,4 +96,4 @@ A design document is available in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Testing approach
 
-CI checks the build and parser tests. That does not prove every hardware detail works on every computer. Visual and runtime checks must take place in a disposable Debian 13 / KDE Plasma 6 virtual machine before the utilities are recommended for everyday use.
+CI checks the build and automated tests. That does not prove every storage device or filesystem behaves identically on every computer. Visual and runtime checks must take place in a disposable Debian 13 / KDE Plasma 6 virtual machine before the utilities are recommended for everyday use.
