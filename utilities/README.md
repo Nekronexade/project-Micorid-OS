@@ -89,7 +89,7 @@ The tests use small sample values. They do not depend on the computer running th
 | System Information application | Implemented in 0.2; runtime and visual testing still required |
 | Storage Overview application | Implemented in 0.3; CI and VM testing required |
 | Debian package integration | Planned |
-| Experimental live ISO integration | Included in PR #34; VM runtime testing still required |
+| ISO integration | Not started |
 | VM visual and runtime testing | Still required |
 
 A design document is available in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

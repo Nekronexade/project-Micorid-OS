@@ -6,7 +6,7 @@ You do not need to know Linux commands to understand the goal: when someone open
 
 ## Standard application package selection
 
-The standard profile is recorded in [package-profile.json](package-profile.json). The experimental live ISO builder now reads this file to select its default applications. The unfinished installer does not consume it yet.
+The proposed standard profile is recorded in [package-profile.json](package-profile.json). It describes which Debian packages the future Micorid installer or ISO builder should include by default.
 
 | Task | Debian package |
 |---|---|
@@ -24,7 +24,7 @@ The standard profile is recorded in [package-profile.json](package-profile.json)
 
 The office selection provides Writer, Calc, and Impress. It deliberately avoids the full `libreoffice` metapackage, which also brings in components such as Base, Draw, and Math. Those can remain available through Micorid Store when someone wants them.
 
-**Important:** this is a package-selection definition, not an installer. The experimental live ISO builder consumes it during image creation. The unfinished Micorid installer does not use it yet, and the profile does not install anything on your everyday computer.
+**Important:** this is a package-selection definition, not an installer yet. The repository does not currently contain the Micorid OS image builder or installer profile that would consume it. The packages are not installed on a computer by this file alone.
 
 ## Initial application choices
 
@@ -84,4 +84,4 @@ python3 -m unittest discover -s applications/tests -v
 
 ## Status
 
-**0.4: standard package selection connected to the experimental live ISO.** The build reads this profile to include the selected applications, including LibreOffice Writer, Calc, and Impress. The XDG generator sets file associations for applications actually present in the live image. Installer integration and VirtualBox runtime testing remain future work.
+**0.3: standard package selection and office associations defined.** The profile describes the intended default applications, including LibreOffice Writer, Calc, and Impress. The XDG generator can set their file associations when present. Connecting this profile to a real installer or ISO build remains future work.
