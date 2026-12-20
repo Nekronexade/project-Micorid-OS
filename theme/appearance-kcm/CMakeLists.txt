@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
-project(kcm_micorid_horizon)
+project(kcm_micorid_horizon LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(QT_MIN_VERSION "6.5.0")
 set(KF6_MIN_VERSION "6.0.0")
