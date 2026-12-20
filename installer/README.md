@@ -30,7 +30,15 @@ The exact page and job order must be verified against the actual live image befo
 
 ## Micorid visual identity
 
-The installer branding component is stored in `config/branding/micorid-horizon/`. It uses the existing Micorid Horizon geometric icon and boot logo, with midnight graphite, warm pearl, aurora teal, and copper accents. The component is a real Calamares branding descriptor, but it is not selected by a live `settings.conf` and has not yet been visually tested inside Calamares.
+The installer branding component is stored in `config/branding/micorid-horizon/`. It uses the existing Micorid Horizon geometric icon and boot logo, with midnight graphite, warm pearl, aurora teal, and copper accents. The component is a real Calamares branding descriptor, but it is not selected by a live `settings.conf` and has not yet been visually tested inside Calamares. A staging manifest now records its intended destination under `/etc/calamares/branding/micorid-horizon/`.
+
+To prepare a disposable package directory, run:
+
+```sh
+python3 installer/scripts/stage-branding.py --output-root /tmp/micorid-installer-root
+```
+
+This copies the branding files beneath the directory you provide. It does not install anything or change the running system. If files already exist in that staging directory, the script stops rather than replacing them. Use a fresh temporary directory for a clean preview.
 
 ## Disk safety rules
 
@@ -82,7 +90,7 @@ python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-These checks validate source files and planning manifests. They do not launch Calamares or test disk operations, account creation, bootloader installation, or a real installation.
+These checks validate source files, planning manifests, and the safe branding staging helper. They do not launch Calamares or test disk operations, account creation, bootloader installation, or a real installation. The staging helper writes only below the output directory you explicitly provide.
 
 ## References
 
