@@ -5,6 +5,7 @@
 #include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
+#include <utility>
 #include <algorithm>
 
 FlatpakCatalogModel::FlatpakCatalogModel(QObject *parent)
@@ -14,6 +15,9 @@ FlatpakCatalogModel::FlatpakCatalogModel(QObject *parent)
             qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
             this,
             [this](int exitCode, QProcess::ExitStatus exitStatus) {
+                if (m_process.property("requestSerial").toULongLong() != m_requestSerial) {
+                    return;
+                }
                 if (exitStatus != QProcess::NormalExit || exitCode != 0) {
                     const QString details = QString::fromLocal8Bit(m_process.readAllStandardError()).trimmed();
                     if (m_process.property("installedPhase").toBool()) {
@@ -173,6 +177,7 @@ void FlatpakCatalogModel::runQuery()
 void FlatpakCatalogModel::startCommand(const QStringList &arguments, bool installedPhase)
 {
     m_process.setProperty("installedPhase", installedPhase);
+    m_process.setProperty("requestSerial", QVariant::fromValue<qulonglong>(m_requestSerial));
     m_process.setArguments(arguments);
     m_process.start();
 }
