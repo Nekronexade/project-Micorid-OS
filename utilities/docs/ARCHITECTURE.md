@@ -12,7 +12,7 @@ Micorid Utilities is a small collection of native desktop tools for common, read
 - Implementation language: C++ for system-data providers, QML for the interface.
 - Packaging target: Debian package integrated into the Micorid OS build later.
 
-Use Qt facilities where they provide reliable information. Prefer standard Linux interfaces for details Qt does not expose. Keep platform-specific reads isolated behind small providers so unavailable information can be reported cleanly.
+Use Qt facilities where they provide reliable information. Keep platform-specific reads isolated behind small providers so unavailable information can be reported cleanly.
 
 ## 3. Application boundaries
 
@@ -38,24 +38,28 @@ Rules:
 - If a field cannot be read or interpreted, show “Not available” or an equivalent explanation.
 - Read information on launch and on explicit user refresh only.
 
-### 3.2 Micorid Storage Overview (planned in 0.3)
+### 3.2 Micorid Storage Overview (implemented in 0.3)
 
-Responsibilities:
+The C++ provider uses Qt's `QStorageInfo` API to enumerate currently mounted filesystems. It reports:
 
-- Enumerate currently mounted storage volumes using `QStorageInfo`.
-- Display a human-readable name or device label when available, mount location, filesystem type, total size, and available space.
-- Calculate used space only from the total and available values supplied by the mounted filesystem.
-- Refresh only on application launch or when the user explicitly requests refresh.
+- A friendly volume label when available, otherwise a useful mount location.
+- Mount location and filesystem type.
+- Total capacity, used bytes, filesystem free bytes, and bytes available to the current user.
+- A usage percentage and read-only state.
+
+Used space is calculated from the filesystem-reported total and free values. “Available to you” is shown separately because filesystem-reserved space can make it smaller than the total free space.
 
 Rules:
 
-- Do not enumerate file contents or recursively scan folders.
-- Do not request root access.
+- Only inspect the mounted-volume list provided by `QStorageInfo`.
+- Do not enumerate file contents, inspect folder sizes, or recursively scan folders.
+- Do not request root access or invoke shell commands.
 - Do not mount or unmount volumes.
 - Do not edit partition tables, format filesystems, repair filesystems, or delete files.
 - Clearly distinguish a mounted filesystem from a physical disk. A mount point is not necessarily a whole disk.
-- Handle removable, network, virtual, and pseudo filesystems without assuming every entry is a physical drive.
-- Hide or clearly label entries for which capacity information is unavailable.
+- Do not label a volume as removable or physical unless the platform provides reliable evidence. This version makes no such assumption.
+- Skip entries that are invalid, not ready, have no mount location, or do not report a usable capacity.
+- Refresh only on application launch or when the user explicitly requests refresh.
 
 ## 4. Architecture
 
@@ -72,16 +76,15 @@ utilities/
   system-information/
     CMakeLists.txt
     data/
-      org.micorid.system-information.desktop
-    src/
-      main.cpp
-      SystemInformationProvider.h
-      SystemInformationProvider.cpp
     qml/
-      Main.qml
+    src/
     tests/
-      tst_SystemInformationProvider.cpp
-  storage-overview/             (planned)
+  storage-overview/
+    CMakeLists.txt
+    data/
+    qml/
+    src/
+    tests/
 ```
 
 ### Data flow
@@ -116,20 +119,15 @@ Follow Micorid Horizon's visual language without copying its desktop shell or em
 
 The utilities are local viewers. They do not upload system details, collect analytics, or need an account.
 
-They must not request administrator privileges. Reading a standard system information file may fail on a restricted system; that is an ordinary unavailable state, not a reason to escalate permissions.
+They must not request administrator privileges. Reading a standard system information source may fail on a restricted system; that is an ordinary unavailable state, not a reason to escalate permissions.
 
 Avoid displaying unique hardware identifiers. Only collect the information needed for the visible feature.
 
 ## 8. Testing plan
 
-Automated parser tests use fixture strings so CI does not depend on its actual hardware. The System Information tests cover:
+Automated tests cover deterministic calculations such as byte formatting, used-space calculation, and percentage boundaries. They do not depend on the host machine's mounted volumes.
 
-- Quoted and unquoted distribution metadata.
-- Missing distribution fields.
-- Processor model parsing and missing values.
-- Memory values and malformed input.
-
-CI configures and compiles the application on Debian Trixie and runs the parser tests. Runtime and visual checks must be performed separately in a disposable Debian 13 / KDE Plasma 6 VM. Hardware-dependent information should also be checked on representative real devices before release.
+CI configures and compiles both applications on Debian Trixie and runs the unit tests. Runtime and visual checks must be performed separately in a disposable Debian 13 / KDE Plasma 6 VM. Filesystem and removable-storage behavior should be checked on representative devices before release.
 
 ## 9. Milestones
 
@@ -137,6 +135,6 @@ CI configures and compiles the application on Debian Trixie and runs the parser 
 - **0.2 System Information:** first read-only application, parser tests, and CMake build integration.
 - **0.3 Storage Overview:** mounted-volume reporting, tests, and build integration.
 - **0.4 Packaging and polish:** Debian packaging, desktop launchers, accessibility and layout review.
-- **Later OS integration:** add the package to the Micorid standard application profile and ISO build only after runtime testing and review.
+- **Later OS integration:** add the package to the Micorid OS build only after runtime testing and review.
 
 A milestone being merged means its source changes are in the repository. It does not by itself mean the application has been tested on every supported computer.
