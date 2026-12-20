@@ -4,9 +4,9 @@ Micorid OS is an independent Debian-based Linux distribution project. This repos
 
 ## Micorid Horizon
 
-Horizon 0.2 is an optional, data-only theme package targeting KDE Plasma 6.3.6 on Wayland. It provides an original Micorid visual identity, dark and light KDE colour schemes, wallpapers, a Plasma Global Theme/layout prototype, an Aurorae window-decoration prototype, and supporting assets.
+Horizon 0.2 is an optional theme package targeting KDE Plasma 6.3.6 on Wayland. It provides an original Micorid visual identity, dark and light KDE colour schemes, wallpapers, a user-scoped adaptive palette engine, a Plasma Global Theme/layout prototype, an Aurorae window-decoration prototype, and supporting assets.
 
-It is a theme component, not a complete operating system image or installer. Installing its package does not activate the theme or change SDDM, GRUB, Plymouth, or initramfs configuration.
+It is a theme component, not a complete operating system image or installer. The palette engine supports local wallpaper-derived, manual, default, and preset palettes. The graphical Appearance page and automatic Plasma wallpaper-change adapter remain pending. Installing its package does not activate the theme or change SDDM, GRUB, Plymouth, or initramfs configuration.
 
 ## Build
 
@@ -20,7 +20,7 @@ python3 theme/scripts/build-package.py
 
 Rendering requires ImageMagick 7 with SVG support. Packaging requires `dpkg-deb`. The scripts do not install dependencies or change the active desktop configuration.
 
-## Safe preview
+## Palette engine\n\nSee [the palette engine guide](theme/color-engine/README.md) for user-scoped preview, preset, manual-colour, wallpaper extraction, and apply commands.\n\n## Safe preview
 
 Follow [the isolated preview guide](theme/preview/README.md) in a disposable Debian 13 / KDE Plasma 6.3.6 Wayland virtual machine. Do not apply the Global Theme to a daily-use desktop during development.
 
