@@ -26,14 +26,15 @@ Micorid uses Debian as its foundation. That means it can build on Debian's estab
 
 ## What can I try today?
 
-The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer, and the first part of **Micorid Store**, the planned application centre.
+The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer, and **Micorid Store**, Micorid's planned application centre.
 
 | Component | Current status |
 |---|---|
 | Debian-based project foundation | In place |
 | Micorid Horizon 0.2 adaptive colour engine | Merged into the main branch |
 | Horizon 0.3 graphical appearance controller | Under review; needs a real KDE virtual-machine test |
-| Micorid Store 0.1 interface foundation | In development; uses sample application entries |
+| Micorid Store 0.1 interface foundation | Merged into the main branch |
+| Micorid Store 0.2 live Debian catalogue | In development; read-only PackageKit integration |
 | Live software catalogue and installation | Not connected yet |
 | Complete Micorid OS installer | Planned |
 | Complete bootable Micorid OS ISO | Planned |
@@ -52,7 +53,7 @@ Build the base system and establish the Micorid look and feel: the desktop style
 
 Make Micorid useful for everyday computer tasks.
 
-- **Micorid Store:** a friendly graphical place to discover and manage applications. The first interface foundation is now in development. See the [Micorid Store guide](store/README.md).
+- **Micorid Store:** a friendly graphical place to discover and manage applications. Version 0.1's interface foundation is merged; version 0.2 is connecting the live Debian catalogue. See the [Micorid Store guide](store/README.md).
 - **Debian APT integration:** use Debian's trusted package system behind the scenes to install, update, and remove software.
 - **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
 - **Micorid utilities:** add helpful tools that make the system easier to use.

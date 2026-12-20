@@ -19,38 +19,17 @@ ApplicationWindow {
     property var selectedApp: null
 
     property var categories: [
-        { name: "Discover", icon: "✦" },
-        { name: "Internet", icon: "◎" },
-        { name: "Productivity", icon: "▤" },
-        { name: "Multimedia", icon: "♫" },
-        { name: "Graphics", icon: "◈" },
-        { name: "Utilities", icon: "⌘" }
+        { name: "Discover", icon: "✦", mode: "all" },
+        { name: "Installed", icon: "✓", mode: "installed" },
+        { name: "Available", icon: "＋", mode: "available" }
     ]
 
-    // Sample entries are used until the live Debian software catalogue is connected.
-    property var catalog: [
-        { name: "Firefox", subtitle: "Browse the web", category: "Internet", initials: "F", color: "#e87945", description: "A web browser for exploring websites, watching videos, and using web apps." },
-        { name: "Thunderbird", subtitle: "Email and calendars", category: "Internet", initials: "T", color: "#668ee8", description: "An email application for managing your inbox and messages." },
-        { name: "LibreOffice", subtitle: "Documents and spreadsheets", category: "Productivity", initials: "L", color: "#3988b8", description: "A productivity suite for writing documents, working with spreadsheets, and creating presentations." },
-        { name: "KWrite", subtitle: "Simple text editing", category: "Productivity", initials: "K", color: "#6b9b84", description: "A lightweight text editor for notes and plain-text files." },
-        { name: "VLC", subtitle: "Play audio and video", category: "Multimedia", initials: "V", color: "#e6a33d", description: "A media player that supports many common audio and video formats." },
-        { name: "Kdenlive", subtitle: "Video editing", category: "Multimedia", initials: "K", color: "#8069bd", description: "A video editor for arranging clips, adding transitions, and creating projects." },
-        { name: "GIMP", subtitle: "Image editing", category: "Graphics", initials: "G", color: "#8c9b4c", description: "An image editor for photo adjustments, image composition, and artwork." },
-        { name: "Krita", subtitle: "Digital painting", category: "Graphics", initials: "K", color: "#4f8e83", description: "A digital painting application for illustrations and creative artwork." },
-        { name: "Dolphin", subtitle: "Manage your files", category: "Utilities", initials: "D", color: "#4e91c4", description: "The KDE file manager for browsing folders and organising files." }
-    ]
-
-    function visibleApps() {
-        const query = searchText.trim().toLowerCase()
-        return catalog.filter(function(app) {
-            const categoryMatches = selectedCategory === "Discover" || app.category === selectedCategory
-            const searchMatches = query.length === 0
-                || app.name.toLowerCase().includes(query)
-                || app.subtitle.toLowerCase().includes(query)
-                || app.category.toLowerCase().includes(query)
-            return categoryMatches && searchMatches
-        })
+    function setCategory(category) {
+        selectedCategory = category.name
+        catalogModel.setViewMode(category.mode)
     }
+
+    Component.onCompleted: catalogModel.refresh()
 
     component StoreButton: Button {
         property bool selected: false
@@ -164,7 +143,7 @@ ApplicationWindow {
                         text: modelData.name
                         iconText: modelData.icon
                         selected: window.selectedCategory === modelData.name
-                        onClicked: window.selectedCategory = modelData.name
+                        onClicked: window.setCategory(modelData)
                     }
                 }
 
@@ -243,7 +222,10 @@ ApplicationWindow {
                         color: "#1a2430"
                         border.color: searchField.activeFocus ? "#5c9e9b" : "#2a3948"
                     }
-                    onTextChanged: window.searchText = text
+                    onTextChanged: {
+                        window.searchText = text
+                        searchTimer.restart()
+                    }
                     Label {
                         anchors.left: parent.left
                         anchors.leftMargin: 15
@@ -316,16 +298,41 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Label {
                     Layout.fillWidth: true
-                    text: window.selectedCategory === "Discover" ? "Popular picks" : window.selectedCategory
+                    text: window.selectedCategory === "Discover" ? "Applications" : window.selectedCategory
                     color: "#edf2f6"
                     font.pixelSize: 18
                     font.weight: Font.DemiBold
                 }
+                Button {
+                    text: "Refresh"
+                    enabled: !catalogModel.loading
+                    onClicked: catalogModel.refresh()
+                    background: Rectangle {
+                        radius: 9
+                        color: parent.hovered ? "#31515b" : "#263d49"
+                    }
+                    contentItem: Label {
+                        text: parent.text
+                        color: "#c4e8e1"
+                        font.pixelSize: 11
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
                 Label {
-                    text: window.visibleApps().length + " apps"
+                    text: catalogModel.count + " apps"
                     color: "#8394a5"
                     font.pixelSize: 12
                 }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: catalogModel.statusMessage
+                color: catalogModel.errorMessage.length > 0 ? "#e5a18c" : "#8394a5"
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+                visible: catalogModel.loading || catalogModel.count === 0 || catalogModel.errorMessage.length > 0
             }
 
             Rectangle {
@@ -347,9 +354,15 @@ ApplicationWindow {
                         rowSpacing: 13
 
                         Repeater {
-                            model: window.visibleApps()
+                            model: catalogModel
                             delegate: Rectangle {
-                                required property var modelData
+                                required property string name
+                                required property string summary
+                                required property string packageId
+                                required property string version
+                                required property string architecture
+                                required property bool installed
+                                required property string initials
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 166
                                 radius: 16
@@ -368,10 +381,10 @@ ApplicationWindow {
                                             width: 43
                                             height: 43
                                             radius: 13
-                                            color: modelData.color
+                                            color: installed ? "#4e8d79" : "#416d86"
                                             Label {
                                                 anchors.centerIn: parent
-                                                text: modelData.initials
+                                                text: initials
                                                 color: "#ffffff"
                                                 font.pixelSize: 20
                                                 font.bold: true
@@ -382,7 +395,7 @@ ApplicationWindow {
                                             spacing: 2
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: modelData.name
+                                                text: name
                                                 color: "#eef3f6"
                                                 font.pixelSize: 14
                                                 font.weight: Font.DemiBold
@@ -390,7 +403,7 @@ ApplicationWindow {
                                             }
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: modelData.category
+                                                text: installed ? "Installed" : "Available"
                                                 color: "#8294a5"
                                                 font.pixelSize: 11
                                             }
@@ -400,7 +413,7 @@ ApplicationWindow {
                                     Label {
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
-                                        text: modelData.subtitle
+                                        text: summary
                                         color: "#aab8c5"
                                         font.pixelSize: 12
                                         wrapMode: Text.WordWrap
@@ -410,14 +423,21 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Label {
                                             Layout.fillWidth: true
-                                            text: "Catalogue preview"
+                                            text: installed ? "Installed on this computer" : "Available from Debian"
                                             color: "#718494"
                                             font.pixelSize: 10
                                         }
                                         Button {
                                             text: "Details"
                                             onClicked: {
-                                                window.selectedApp = modelData
+                                                window.selectedApp = {
+                                                    name: name,
+                                                    summary: summary,
+                                                    packageId: packageId,
+                                                    version: version,
+                                                    architecture: architecture,
+                                                    installed: installed
+                                                }
                                                 detailsDialog.open()
                                             }
                                             background: Rectangle {
@@ -440,7 +460,7 @@ ApplicationWindow {
                         Label {
                             Layout.columnSpan: window.width < 1120 ? 2 : 3
                             Layout.fillWidth: true
-                            visible: window.visibleApps().length === 0
+                            visible: catalogModel.count === 0 && !catalogModel.loading
                             text: "No applications match that search. Try another name or category."
                             color: "#9aabba"
                             horizontalAlignment: Text.AlignHCenter
@@ -452,12 +472,19 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: "Preview catalogue only · App installation is not connected in this version"
+                text: "Live Debian catalogue · Installation controls arrive in the next milestone"
                 color: "#728394"
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
             }
         }
+    }
+
+    Timer {
+        id: searchTimer
+        interval: 400
+        repeat: false
+        onTriggered: catalogModel.search(window.searchText)
     }
 
     Dialog {
@@ -478,7 +505,7 @@ ApplicationWindow {
             spacing: 12
             Label {
                 Layout.fillWidth: true
-                text: window.selectedApp ? window.selectedApp.description : ""
+                text: window.selectedApp ? window.selectedApp.summary : ""
                 color: "#c3ced8"
                 wrapMode: Text.WordWrap
                 font.pixelSize: 13
@@ -491,7 +518,7 @@ ApplicationWindow {
                 Label {
                     anchors.fill: parent
                     anchors.margins: 12
-                    text: "This is a sample catalogue entry. Micorid Store will connect to Debian's software catalogue and package installer in a later milestone."
+                    text: window.selectedApp ? "Package: " + window.selectedApp.packageId + "\nVersion: " + window.selectedApp.version + "\nArchitecture: " + window.selectedApp.architecture + "\nStatus: " + (window.selectedApp.installed ? "Installed" : "Available") : ""
                     color: "#9eafbd"
                     wrapMode: Text.WordWrap
                     font.pixelSize: 11
