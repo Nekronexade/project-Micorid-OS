@@ -201,7 +201,7 @@ void UpdateDiscoveryController::startFlatpakQuery()
         QStringLiteral("--updates"),
         QStringLiteral("--user"),
         QStringLiteral("--app"),
-        QStringLiteral("--columns=application,name,description,arch,origin")
+        QStringLiteral("--columns=ref,name,description,arch,origin")
     });
     m_flatpakProcess.setProperty("requestSerial", QVariant::fromValue<qulonglong>(m_requestSerial));
     m_flatpakProcess.start();

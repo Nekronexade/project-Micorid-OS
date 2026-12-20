@@ -24,6 +24,8 @@ qt_add_executable(micorid-store
     src/flatpaktransactioncontroller.h
     src/updatediscoverycontroller.cpp
     src/updatediscoverycontroller.h
+    src/updatetransactioncontroller.cpp
+    src/updatetransactioncontroller.h
 )
 
 set_source_files_properties(src/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
