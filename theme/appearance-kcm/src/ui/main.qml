@@ -10,18 +10,28 @@ KCMUtils.SimpleKCM {
 
     property var paletteState: ({})
     property var presetMap: ({})
+    property var previewPalette: ({})
     property string selectedWallpaper: ""
+    property string selectedPreset: "midnight-aurora"
     property string notice: ""
     property bool busy: false
+
+    function colorToHex(value) {
+        function channel(component) {
+            return Math.round(component * 255).toString(16).padStart(2, "0")
+        }
+        return "#" + channel(value.r) + channel(value.g) + channel(value.b)
+    }
 
     function refreshState() {
         paletteState = kcm.currentState()
         presetMap = kcm.presets()
-    }
-
-    function colorToHex(value) {
-        function channel(component) { return Math.round(component * 255).toString(16).padStart(2, "0") }
-        return "#" + channel(value.r) + channel(value.g) + channel(value.b)
+        if (paletteState.accent) {
+            previewPalette = kcm.previewAccent(paletteState.accent)
+        }
+        if (paletteState.preset) {
+            selectedPreset = paletteState.preset
+        }
     }
 
     function finish(message) {
@@ -30,18 +40,32 @@ KCMUtils.SimpleKCM {
         refreshState()
     }
 
+    function previewAccent(value) {
+        if (/^#?[0-9A-Fa-f]{6}$/.test(value)) {
+            previewPalette = kcm.previewAccent(value)
+            notice = previewPalette.error || qsTr("Preview only. Apply to change your desktop.")
+        }
+    }
+
+    function previewWallpaper() {
+        if (selectedWallpaper.length > 0) {
+            previewPalette = kcm.previewWallpaper(selectedWallpaper)
+            notice = previewPalette.error || qsTr("Wallpaper preview ready. Apply when satisfied.")
+        }
+    }
+
     Component.onCompleted: refreshState()
 
     KirigamiLayouts.FormLayout {
         Controls.Label {
             KirigamiLayouts.FormData.label: qsTr("Colour source")
-            text: qsTr("Choose how Micorid Horizon creates its accent palette.")
+            text: qsTr("Choose a palette source. Previews do not change your desktop.")
             wrapMode: Text.WordWrap
         }
 
         Controls.Button {
             KirigamiLayouts.FormData.label: qsTr("Default")
-            text: qsTr("Midnight Aurora")
+            text: qsTr("Use Midnight Aurora")
             icon.name: "preferences-desktop-theme"
             enabled: !root.busy
             onClicked: {
@@ -64,8 +88,18 @@ KCMUtils.SimpleKCM {
             valueRole: "value"
             enabled: !root.busy
             onActivated: function(index) {
+                root.selectedPreset = currentValue
+                root.previewAccent(root.presetMap[currentValue])
+            }
+        }
+
+        Controls.Button {
+            KirigamiLayouts.FormData.label: qsTr("Apply preset")
+            text: qsTr("Apply selected preset")
+            enabled: !root.busy && root.selectedPreset.length > 0
+            onClicked: {
                 root.busy = true
-                root.finish(kcm.applyPreset(currentValue))
+                root.finish(kcm.applyPreset(root.selectedPreset))
             }
         }
 
@@ -76,36 +110,63 @@ KCMUtils.SimpleKCM {
             text: root.paletteState.accent || ""
             enabled: !root.busy
             maximumLength: 7
+            onTextEdited: root.previewAccent(text)
         }
 
         Row {
-            KirigamiLayouts.FormData.label: qsTr("Accent preview")
+            KirigamiLayouts.FormData.label: qsTr("Accent colour")
             spacing: Kirigami.Units.smallSpacing
 
             Rectangle {
                 width: 48
                 height: 30
                 radius: 8
-                color: /^#?[0-9A-Fa-f]{6}$/.test(accentField.text)
-                    ? (accentField.text.charAt(0) === "#" ? accentField.text : "#" + accentField.text)
-                    : (root.paletteState.accent || "#4E91C4")
+                color: root.previewPalette.accent || root.paletteState.accent || "#4E91C4"
                 border.color: Kirigami.Theme.disabledTextColor
             }
 
             Controls.Button {
-                text: qsTr("Choose colour…")
+                text: qsTr("Choose…")
                 enabled: !root.busy
                 onClicked: colourDialog.open()
             }
         }
 
         Controls.Button {
-            KirigamiLayouts.FormData.label: qsTr("Apply colour")
+            KirigamiLayouts.FormData.label: qsTr("Manual colour")
             text: qsTr("Apply manual accent")
-            enabled: !root.busy && accentField.text.length >= 6
+            enabled: !root.busy && /^#?[0-9A-Fa-f]{6}$/.test(accentField.text)
             onClicked: {
                 root.busy = true
                 root.finish(kcm.applyManual(accentField.text))
+            }
+        }
+
+        Row {
+            KirigamiLayouts.FormData.label: qsTr("Palette preview")
+            spacing: Kirigami.Units.smallSpacing
+
+            Repeater {
+                model: [
+                    { role: "canvas", label: qsTr("Canvas") },
+                    { role: "surface", label: qsTr("Surface") },
+                    { role: "accent", label: qsTr("Accent") },
+                    { role: "on_accent", label: qsTr("Text") }
+                ]
+                delegate: Column {
+                    spacing: 3
+                    Rectangle {
+                        width: 42
+                        height: 28
+                        radius: 6
+                        color: root.previewPalette[modelData.role] || Kirigami.Theme.backgroundColor
+                        border.color: Kirigami.Theme.disabledTextColor
+                    }
+                    Controls.Label {
+                        text: modelData.label
+                        font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+                    }
+                }
             }
         }
 
@@ -118,9 +179,16 @@ KCMUtils.SimpleKCM {
         }
 
         Controls.Button {
-            KirigamiLayouts.FormData.label: qsTr("Wallpaper colours")
-            text: qsTr("Extract and apply")
+            KirigamiLayouts.FormData.label: qsTr("Preview wallpaper")
+            text: qsTr("Extract preview colours")
             enabled: !root.busy && root.selectedWallpaper.length > 0
+            onClicked: root.previewWallpaper()
+        }
+
+        Controls.Button {
+            KirigamiLayouts.FormData.label: qsTr("Apply wallpaper")
+            text: qsTr("Apply wallpaper palette")
+            enabled: !root.busy && root.selectedWallpaper.length > 0 && !root.previewPalette.error
             onClicked: {
                 root.busy = true
                 root.finish(kcm.applyWallpaper(root.selectedWallpaper))
@@ -145,9 +213,9 @@ KCMUtils.SimpleKCM {
 
         Controls.Label {
             KirigamiLayouts.FormData.label: qsTr("Status")
-            visible: root.notice.length > 0 || !!root.paletteState.error
-            text: root.paletteState.error || root.notice
-            color: root.paletteState.error ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+            visible: root.notice.length > 0 || !!root.paletteState.error || !!root.previewPalette.error
+            text: root.paletteState.error || root.previewPalette.error || root.notice
+            color: root.paletteState.error || root.previewPalette.error ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
             wrapMode: Text.WordWrap
         }
     }
@@ -155,7 +223,10 @@ KCMUtils.SimpleKCM {
     ColorDialog {
         id: colourDialog
         title: qsTr("Choose a Horizon accent colour")
-        onAccepted: accentField.text = root.colorToHex(selectedColor).toUpperCase()
+        onAccepted: {
+            accentField.text = root.colorToHex(selectedColor).toUpperCase()
+            root.previewAccent(accentField.text)
+        }
     }
 
     FileDialog {
@@ -163,6 +234,9 @@ KCMUtils.SimpleKCM {
         title: qsTr("Choose a wallpaper image")
         nameFilters: [qsTr("Images") + " (*.png *.jpg *.jpeg *.webp *.bmp)"]
         fileMode: FileDialog.OpenFile
-        onAccepted: root.selectedWallpaper = selectedFile.toString()
+        onAccepted: {
+            root.selectedWallpaper = selectedFile.toString()
+            root.previewWallpaper()
+        }
     }
 }
