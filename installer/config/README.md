@@ -9,6 +9,7 @@ The eventual configuration package is intended to install approved files under `
 - **`module-plan.json`** describes the proposed installer pages and installation jobs. It is a planning record only.
 - **`branding.json`** records the Micorid Horizon visual direction and artwork/accessibility requirements.
 - **`branding/micorid-horizon/`** contains a Calamares branding descriptor and Micorid SVG artwork. The component is not selected or enabled by an active installer configuration.
+- **`../package/branding-files.json`** lists the artwork files and their intended package destination. `../scripts/stage-branding.py` copies them only into a supplied build directory; it never writes to the running system.
 - **`README.md`** explains the boundary between planning and an active installer configuration.
 
 ## Why there is no settings.conf yet
@@ -21,10 +22,11 @@ This milestone deliberately does **not** include an active `settings.conf`, modu
 
 1. Confirm module names and settings against Debian 13's exact Calamares package inside the Micorid live image.
 2. Render and review the branding artwork at the actual installer window size and on HiDPI displays.
-3. Confirm SVG image support in the live image or provide packaged raster artwork.
-4. Review the page and job sequence against the actual live filesystem layout.
-5. Validate the configuration by starting Calamares in a disposable Debian 13 live virtual machine.
-6. Test non-destructive pages before any disk-writing workflow is introduced.
-7. Test every disk-writing path only with disposable virtual disks and explicit confirmation.
+3. Stage the branding files into a disposable package root and inspect the resulting file layout.
+4. Confirm SVG image support in the live image or provide packaged raster artwork.
+5. Review the page and job sequence against the actual live filesystem layout.
+6. Validate the configuration by starting Calamares in a disposable Debian 13 live virtual machine.
+7. Test non-destructive pages before any disk-writing workflow is introduced.
+8. Test every disk-writing path only with disposable virtual disks and explicit confirmation.
 
 A module appearing in the package inventory does not mean it is configured, safe, or ready to use.
