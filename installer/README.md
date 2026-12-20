@@ -6,7 +6,7 @@ The Micorid installer is the part of the project that will guide someone through
 
 **Phase 4 has started. The installer is not ready to install an operating system yet.**
 
-The installer foundation establishes the framework, project-specific configuration location, safety rules, and validation. The next milestone adds a read-only check that identifies whether the live environment was started in UEFI or legacy BIOS mode. It does not scan, format, repartition, or write to any disk.
+The installer foundation establishes the framework, project-specific configuration location, safety rules, and validation. It now includes a read-only firmware-mode check and a package audit that inventories the Calamares modules supplied by Debian 13. Neither feature scans, formats, repartitions, or writes to any disk.
 
 ## Installer foundation
 
@@ -86,7 +86,7 @@ python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-This checks the project metadata and required files. Unit tests also cover the boot-mode detector. These are source-level checks, not a test of Calamares, disk operations, bootloader installation, or a real installation.
+These checks validate project metadata, required files, and unit-test behaviour. The package audit additionally checks installed Calamares plugin filenames in Debian CI. None of these checks launches the graphical installer or tests disk operations, bootloader installation, or a real installation.
 
 ## References
 
