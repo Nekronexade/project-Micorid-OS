@@ -164,7 +164,6 @@ KCMUtils.SimpleKCM {
                     }
                     Controls.Label {
                         text: modelData.label
-                        font.pixelSize: Kirigami.Theme.smallFont.pixelSize
                     }
                 }
             }
