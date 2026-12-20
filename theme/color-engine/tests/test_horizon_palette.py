@@ -1,4 +1,5 @@
 import importlib.util, unittest
+from unittest.mock import patch
 from pathlib import Path
 MODULE=Path(__file__).resolve().parents[1]/"horizon_palette.py"
 spec=importlib.util.spec_from_file_location("horizon_palette",MODULE)
@@ -15,6 +16,11 @@ class PaletteTests(unittest.TestCase):
         self.assertGreaterEqual(engine.contrast(engine.rgb(p["accent"]),engine.rgb(p["on_accent"])),4.5)
     def test_presets_are_valid(self):
         for value in engine.PRESETS.values(): self.assertEqual(len(engine.rgb(value)),3)
+    def test_explicit_wallpaper_preview_works_in_default_mode(self):
+        with patch.object(engine, "extract_wallpaper_accent", return_value="#55D8C8") as extract:
+            palette = engine.palette_for({"mode": "default"}, wallpaper=Path("/tmp/preview-wallpaper.png"))
+        extract.assert_called_once()
+        self.assertEqual(palette["accent"], engine.derive_palette("#55D8C8")["accent"])
     def test_wallpaper_hook_never_overrides_manual_or_default_modes(self):
         self.assertFalse(engine.wallpaper_update_allowed({"mode":"manual","auto_update":True}))
         self.assertFalse(engine.wallpaper_update_allowed({"mode":"default","auto_update":True}))
