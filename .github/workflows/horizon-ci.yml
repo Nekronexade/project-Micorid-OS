@@ -35,6 +35,16 @@ jobs:
           python3 installer/scripts/validate.py
           python3 -m unittest discover -s installer/tests -v
           python3 installer/scripts/audit-calamares-modules.py
+      - name: Build and inspect inactive Calamares branding package
+        run: |
+          python3 installer/scripts/build-branding-package.py --output-dir /tmp/micorid-installer-packages
+          package=/tmp/micorid-installer-packages/micorid-calamares-branding_0.1.0_all.deb
+          test -s "$package"
+          dpkg-deb --info "$package"
+          test "$(dpkg-deb -f "$package" Package)" = "micorid-calamares-branding"
+          test "$(dpkg-deb -f "$package" Architecture)" = "all"
+          test "$(dpkg-deb -f "$package" Depends)" = "calamares (>= 3.3.14-1)"
+          dpkg-deb --contents "$package"
       - name: Build Horizon Debian package
         run: python3 theme/scripts/build-package.py
       - name: Inspect Horizon package metadata
