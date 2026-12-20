@@ -63,13 +63,7 @@ Rectangle {
             Layout.fillWidth: true
             model: userModel
             textRole: "name"
-            currentIndex: {
-                for (var i = 0; i < userModel.count; ++i) {
-                    if (userModel.data(userModel.index(i, 0), Qt.UserRole + 1) === userModel.lastUser)
-                        return i
-                }
-                return userModel.count > 0 ? 0 : -1
-            }
+            currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : (userModel.count > 0 ? 0 : -1)
             editable: true
             enabled: !root.authenticating
             Accessible.name: "User name"
