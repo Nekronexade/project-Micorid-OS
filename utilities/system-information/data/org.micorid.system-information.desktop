@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Micorid System Information
+Comment=View information about this computer
+Exec=micorid-system-information
+Icon=computer
+Terminal=false
+Categories=System;Settings;
