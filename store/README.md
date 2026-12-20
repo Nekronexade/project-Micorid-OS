@@ -16,7 +16,7 @@ Version 0.4 begins adding real application management. Debian package installati
 - Switch between all, installed, and available applications.
 - Open an app's details to see its ID, branch/version information, and architecture.
 
-The Flatpak catalogue reads information using the Flatpak command-line tool in the background. It runs commands with separate arguments, not through a shell, and it never inserts search text into a command. The Store can install and remove Debian packages through PackageKit. Flatpak installation and removal are not enabled in this milestone.
+The Flatpak catalogue reads information using the Flatpak command-line tool in the background. It runs commands with separate arguments, not through a shell, and it never inserts search text into a command. The Store can install and remove Debian packages through PackageKit. It can also install and remove Flatpak applications for the current user. System-wide Flatpak installations are not changed.
 
 ## What do I need for Flatpak apps to appear?
 
@@ -32,6 +32,12 @@ sudo apt install flatpak
 A Flatpak remote is a software source. Flathub is a popular community catalogue, but users should choose whether to add it. To add Flathub manually, use its official setup instructions: [Flathub Setup](https://flathub.org/setup).
 
 If Flatpak is installed but no remote is configured, the Store will explain that no Flatpak applications were found. Micorid Store does not silently add a software source or change the computer's Flatpak settings.
+
+## Flatpak installation and removal
+
+Flatpak actions in this milestone are limited to the current user. The Store uses Flatpak's own command-line tool with separate arguments and its normal user-scope behaviour. It does not request administrator access, change system-wide Flatpak apps, add remotes, or accept remote trust prompts automatically. A remote must already be configured by the user. If Flatpak cannot proceed without an interactive confirmation, the operation stops and the Store reports the result.
+
+The installed Flatpak list and available remote catalogue are both read in the current-user scope so the Store does not offer to remove a system-wide app by mistake.
 
 ## What was ready before version 0.3?
 
@@ -94,7 +100,7 @@ Building the Store does not install applications or modify software sources.
 | Search and installed/available filters | Available separately for each catalogue |
 | Unified search across both sources | Planned |
 | Install and remove Debian applications | Implemented in 0.4; runtime testing still required |
-| Install and remove Flatpak applications | Planned for a follow-up milestone |
+| Install and remove current-user Flatpak applications | Implemented in this milestone; runtime testing still required |
 | Update management | Planned |
 | Debian transaction progress and error reporting | Implemented in 0.4; runtime testing still required |
 
@@ -105,7 +111,7 @@ Building the Store does not install applications or modify software sources.
 - The Store does not add Flatpak remotes without the user's choice.
 - Debian package operations use PackageKit's normal system authorization flow.
 - Removal does not automatically allow dependency removal or automatic cleanup.
-- Flatpak remains read-only until its transaction flow is implemented and tested.
+- Flatpak transactions are limited to the current user; system-wide Flatpak installations remain untouched.
 - The Store never runs as root and never asks users to type an administrator password into the Store.
 - Commands are started directly with separate arguments. Search text is never assembled into a shell command.
 - Future installation and removal must use the official package-management tools and their normal permission prompts.
