@@ -104,6 +104,10 @@ def apply_palette(palette):
     if not command: raise RuntimeError(f"Palette was saved to {path}, but plasma-apply-colorscheme is unavailable.")
     result=subprocess.run([command,"--scheme",SCHEME_NAME],capture_output=True,text=True,check=False)
     if result.returncode: raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "KDE did not apply the generated colour scheme.")
+def wallpaper_update_allowed(state):
+    """Only wallpaper mode with the explicit toggle may react to wallpaper changes."""
+    return state.get("mode")=="wallpaper" and bool(state.get("auto_update",False))
+
 def palette_for(state,wallpaper=None,accent=None):
     mode=state.get("mode","default")
     if accent: source=accent
@@ -142,7 +146,7 @@ def main(argv=None):
                 print("Wallpaper update ignored because the selected palette source is not wallpaper.")
                 return 0
             state["wallpaper"]=str(args.path)
-            if not state.get("auto_update",False):
+            if not wallpaper_update_allowed(state):
                 save_state(state); print("Auto-update is off; wallpaper was recorded but the palette was not changed."); return 0
             palette=palette_for(state,wallpaper=args.path); apply_palette(palette); state["accent"]=palette["accent"]; save_state(state)
             print("Wallpaper-derived palette applied."); return 0
