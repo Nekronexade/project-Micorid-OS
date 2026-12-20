@@ -8,7 +8,7 @@ You do not need to know Linux commands to understand the Store.
 
 ## What is new in version 0.6?
 
-Version 0.6 adds update discovery for installed Debian packages and current-user Flatpak applications. The Updates section checks both sources and displays the available version. It does not install updates. Debian package installation and removal are handled through PackageKit, while the Flatpak catalogue remains available for browsing.
+Version 0.6 adds update discovery for installed Debian packages and current-user Flatpak applications. The Updates section checks both sources. Debian entries show the available package version; Flatpak entries show the configured remote because Flatpak listings do not provide a reliably distinguishable remote version in all supported versions. It does not install updates. Debian package installation and removal are handled through PackageKit, while the Flatpak catalogue remains available for browsing.
 
 - Choose **Debian APT** to browse applications supplied by Debian through PackageKit.
 - Choose **Flatpak** to browse applications from Flatpak software sources already configured on the computer.
