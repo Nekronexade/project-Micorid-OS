@@ -57,6 +57,8 @@ ApplicationWindow {
         } else {
             activeCatalogModel = unifiedCatalogModel
             unifiedCatalogModel.setViewMode(category.mode)
+            if (searchText.length > 0)
+                unifiedCatalogModel.search(searchText)
         }
     }
 
@@ -312,7 +314,7 @@ ApplicationWindow {
                         font.letterSpacing: 1.7
                     }
                     Label {
-                        text: "Find your next favourite app."
+                        text: window.showingUpdates ? "Your apps, up to date." : "Find your next favourite app."
                         color: "#f4f7f7"
                         font.pixelSize: 24
                         font.weight: Font.DemiBold
@@ -388,7 +390,7 @@ ApplicationWindow {
                     }
                 }
                 Label {
-                    text: window.activeCatalogModel.count + " apps"
+                    text: window.activeCatalogModel.count + (window.showingUpdates ? " updates" : " apps")
                     color: "#8394a5"
                     font.pixelSize: 12
                 }
