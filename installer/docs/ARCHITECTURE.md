@@ -45,7 +45,7 @@ This check is informational only. It is not a bootloader installer and does not 
 
 ## Debian package module audit
 
-`installer/module-audit.json` records the module IDs required by the proposed flow. `installer/scripts/audit-calamares-modules.py` reads the installed package file list with `dpkg-query` and extracts the module IDs from Calamares plugin filenames. CI installs the Debian Trixie Calamares package and runs this inventory check.
+`installer/module-audit.json` records the module IDs required by the proposed flow. `installer/scripts/audit-calamares-modules.py` reads the installed package file list with `dpkg-query` and extracts module IDs from Calamares `module.desc` files and compiled plugin filenames. This matters because several Debian modules, including bootloader, fstab, mount, and unpackfs, are Python modules rather than compiled plugins. CI installs the Debian Trixie Calamares package and runs this inventory check.
 
 This is a package-content check only. It does not prove that a module loads, that its configuration is valid, or that the installation workflow is safe. Module presence is not permission to enable a module. The final configuration must be checked in a disposable Debian 13 live VM before use. No active `settings.conf` is created by this milestone.
 
