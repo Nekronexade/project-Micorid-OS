@@ -52,12 +52,8 @@ jobs:
           sudo rm -rf /usr/local/share/powershell /usr/local/share/chromium
           df -h
 
-      - name: Install Debian live-image build tools
-        run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            live-build debootstrap debian-archive-keyring squashfs-tools xorriso isolinux syslinux-common \
-            syslinux-efi grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+      - name: Verify Docker is available for the Debian live-image build
+        run: docker version
 
       - name: Generate and validate the application package list
         run: |
@@ -116,52 +112,51 @@ jobs:
           test -x iso/config/includes.chroot/usr/bin/micorid-system-information
           test -x iso/config/includes.chroot/usr/bin/micorid-storage-overview
 
-      - name: Configure Debian 13 live-build
-        working-directory: iso
+      - name: Build Debian 13 live system and hybrid ISO in a Debian container
         run: |
-          sudo lb config \
-            --ignore-system-defaults \
-            --mode debian \
-            --distribution trixie \
-            --mirror-bootstrap https://deb.debian.org/debian/ \
-            --mirror-chroot https://deb.debian.org/debian/ \
-            --mirror-binary https://deb.debian.org/debian/ \
-            --architectures amd64 \
-            --binary-images iso-hybrid \
-            --archive-areas "main contrib non-free-firmware" \
-            --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us" \
-            --apt-recommends false \
-            --iso-application "Micorid Horizon Experimental Live" \
-            --iso-publisher "Micorid OS Project" \
-            --iso-volume "MICORID_HORIZON_TEST"
-
-      - name: Bootstrap the Debian live system
-        working-directory: iso
-        run: sudo lb bootstrap
-
-      - name: Install the live desktop packages
-        working-directory: iso
-        run: sudo lb chroot
-
-      - name: Configure live-session defaults and verify installer exclusion
-        working-directory: iso
-        run: |
-          sudo chroot chroot /usr/bin/python3 \
-            /usr/lib/micorid/applications/generate-defaults.py \
-            --manifest /usr/lib/micorid/applications/defaults.json \
-            --output /etc/xdg/mimeapps.list
-          if sudo chroot chroot dpkg-query -W calamares >/dev/null 2>&1; then
-            echo "Calamares must not be present in the live-only test image." >&2
-            exit 1
-          fi
-          if sudo chroot chroot dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
-            echo "Debian Installer launcher must not be present in the live-only test image." >&2
-            exit 1
-          fi
-
-      - name: Build the bootable hybrid ISO
-        working-directory: iso
-        run: sudo lb binary
+          docker run --rm --privileged \
+            --volume "$GITHUB_WORKSPACE/iso:/workspace" \
+            --workdir /workspace \
+            debian:trixie bash -euo pipefail -c '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap debian-archive-keyring \
+                squashfs-tools xorriso isolinux syslinux-common syslinux-efi \
+                grub-pc-bin grub-efi-amd64-bin mtools dosfstools python3
+              lb config \
+                --ignore-system-defaults \
+                --mode debian \
+                --distribution trixie \
+                --mirror-bootstrap https://deb.debian.org/debian/ \
+                --mirror-chroot https://deb.debian.org/debian/ \
+                --mirror-chroot-security https://security.debian.org/debian-security/ \
+                --mirror-binary https://deb.debian.org/debian/ \
+                --mirror-binary-security https://security.debian.org/debian-security/ \
+                --architectures amd64 \
+                --binary-images iso-hybrid \
+                --archive-areas "main contrib non-free-firmware" \
+                --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us" \
+                --apt-recommends false \
+                --iso-application "Micorid Horizon Experimental Live" \
+                --iso-publisher "Micorid OS Project" \
+                --iso-volume "MICORID_HORIZON_TEST"
+              lb bootstrap
+              lb chroot
+              chroot chroot /usr/bin/python3 \
+                /usr/lib/micorid/applications/generate-defaults.py \
+                --manifest /usr/lib/micorid/applications/defaults.json \
+                --output /etc/xdg/mimeapps.list
+              if chroot chroot dpkg-query -W calamares >/dev/null 2>&1; then
+                echo "Calamares must not be present in the live-only test image." >&2
+                exit 1
+              fi
+              if chroot chroot dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
+                echo "Debian Installer launcher must not be present in the live-only test image." >&2
+                exit 1
+              fi
+              lb binary
+            '
 
       - name: Prepare ISO, checksum, and release notes
         run: |
