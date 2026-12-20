@@ -38,8 +38,21 @@ def main() -> int:
     require(metadata.get("isoIntegrationImplemented") is False, "ISO integration must not be claimed as implemented.")
     require(metadata.get("testingPolicy") == "disposable-virtual-machine-only", "Early installation tests must use disposable virtual machines.")
 
-    for relative in ("README.md", "docs/ARCHITECTURE.md", "config/README.md", "scripts/detect-boot-mode.py", "tests/test_detect_boot_mode.py"):
+    for relative in ("README.md", "docs/ARCHITECTURE.md", "config/README.md", "scripts/detect-boot-mode.py", "tests/test_detect_boot_mode.py", "module-audit.json", "scripts/audit-calamares-modules.py", "tests/test_module_audit.py"):
         require((INSTALLER / relative).is_file(), f"Missing installer documentation: {relative}")
+
+    audit_path = INSTALLER / "module-audit.json"
+    try:
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        require(audit.get("framework") == "Calamares", "Module audit must target Calamares.")
+        require(audit.get("targetDistribution") == "Debian 13 (Trixie)", "Module audit must target Debian 13 Trixie.")
+        require(bool(audit.get("requiredModules")), "Module audit must list required module IDs.")
+        policy = audit.get("modulePolicy", {})
+        require(policy.get("configurationEnabled") is False, "Module audit must not enable installer configuration.")
+        require(policy.get("diskOperationsEnabled") is False, "Module audit must not enable disk operations.")
+        require(policy.get("bootloaderInstallationEnabled") is False, "Module audit must not enable bootloader installation.")
+    except (OSError, json.JSONDecodeError) as exc:
+        require(False, f"Cannot read Calamares module audit manifest: {exc}")
 
     # An active settings file would make this foundation look deployable before
     # its module sequence and destructive operations have been reviewed.

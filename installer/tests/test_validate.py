@@ -24,6 +24,14 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertFalse(metadata["userCreationImplemented"])
         self.assertFalse(metadata["isoIntegrationImplemented"])
 
+    def test_module_audit_is_inventory_only(self):
+        audit = json.loads((ROOT / "installer/module-audit.json").read_text(encoding="utf-8"))
+        self.assertEqual(audit["framework"], "Calamares")
+        self.assertTrue(audit["requiredModules"])
+        self.assertFalse(audit["modulePolicy"]["configurationEnabled"])
+        self.assertFalse(audit["modulePolicy"]["diskOperationsEnabled"])
+        self.assertFalse(audit["modulePolicy"]["bootloaderInstallationEnabled"])
+
     def test_configuration_is_not_active_yet(self):
         self.assertFalse((ROOT / "installer/config/settings.conf").exists())
 
