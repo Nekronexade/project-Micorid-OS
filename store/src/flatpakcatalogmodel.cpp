@@ -37,7 +37,7 @@ FlatpakCatalogModel::FlatpakCatalogModel(QObject *parent)
                     startCommand({
                         QStringLiteral("list"),
                         QStringLiteral("--app"),
-                        QStringLiteral("--columns=application,name,description,branch,arch,origin")
+                        QStringLiteral("--columns=application,name,description,version,arch,origin")
                     }, true);
                 } else {
                     finishQuery();
@@ -110,7 +110,11 @@ void FlatpakCatalogModel::search(const QString &term)
         return;
     }
     m_searchTerm = cleaned;
-    runQuery();
+    if (m_hasLoadedCatalogue) {
+        rebuildVisibleEntries();
+    } else {
+        runQuery();
+    }
 }
 
 void FlatpakCatalogModel::setViewMode(const QString &mode)
@@ -125,7 +129,11 @@ void FlatpakCatalogModel::setViewMode(const QString &mode)
         return;
     }
     m_viewMode = normalized;
-    runQuery();
+    if (m_hasLoadedCatalogue) {
+        rebuildVisibleEntries();
+    } else {
+        runQuery();
+    }
 }
 
 void FlatpakCatalogModel::runQuery()
@@ -136,6 +144,7 @@ void FlatpakCatalogModel::runQuery()
         m_process.waitForFinished(1000);
     }
 
+    m_hasLoadedCatalogue = false;
     m_remoteEntries.clear();
     m_installedEntries.clear();
     m_remoteQueryFailed = false;
@@ -220,6 +229,7 @@ void FlatpakCatalogModel::finishQuery()
 {
     setLoading(false);
     setBackendAvailable(true);
+    m_hasLoadedCatalogue = true;
     rebuildVisibleEntries();
 
     if (m_remoteQueryFailed && m_installedQueryFailed) {
