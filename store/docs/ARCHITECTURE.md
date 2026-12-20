@@ -13,7 +13,7 @@ The user can choose a software source:
 - **Debian APT:** queried through PackageKit's Qt 6 interface.
 - **Flatpak:** queried through the Flatpak command-line tool.
 
-The catalogues currently appear as separate source views. They are not merged into one combined list yet.
+The 0.5 unified model combines both catalogues into one list. Users can filter the combined list to all sources, Debian only, or Flatpak only. Each entry retains its source identity so actions are routed to the correct transaction controller.
 
 ### 2. Debian catalogue
 
@@ -52,7 +52,8 @@ The interface should explain when a software service is missing, a source is not
 3. **0.3: Flatpak catalogue.** Implemented in the current feature branch; CI compilation and real Debian 13 runtime testing are still required.
 4. **0.4: Debian install and remove.** Implemented in this development branch; runtime testing is still required.
 5. **0.4.x: Flatpak transactions.** Per-user install and removal implemented; runtime testing is still required.
-6. **0.5: Unified catalogue and updates.** Planned. Combine search results, improve source labels, show updates, and polish accessibility and performance.
+6. **0.5: Unified catalogue.** Combined Debian and Flatpak results, shared search and category filters, source labels, and source-aware app details are implemented. Runtime testing is still required.
+7. **0.6: Update discovery.** Planned. Identify available updates from each source before adding update actions.
 
 Milestones are targets, not claims that a feature is complete before its checks pass.
 

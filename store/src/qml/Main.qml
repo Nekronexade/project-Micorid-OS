@@ -15,8 +15,8 @@ ApplicationWindow {
     color: "#10151d"
 
     property string selectedCategory: "Discover"
-    property string selectedSource: "debian"
-    property var activeCatalogModel: selectedSource === "flatpak" ? flatpakCatalogModel : catalogModel
+    property string sourceFilter: unifiedCatalogModel.sourceFilter
+    property var activeCatalogModel: unifiedCatalogModel
     property string searchText: ""
     property var selectedApp: null
 
@@ -45,10 +45,10 @@ ApplicationWindow {
 
     function setCategory(category) {
         selectedCategory = category.name
-        window.activeCatalogModel.setViewMode(category.mode)
+        unifiedCatalogModel.setViewMode(category.mode)
     }
 
-    Component.onCompleted: window.activeCatalogModel.refresh()
+    Component.onCompleted: unifiedCatalogModel.refresh()
 
     component StoreButton: Button {
         property bool selected: false
@@ -186,7 +186,7 @@ ApplicationWindow {
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: "Debian applications can now be installed and removed through the system package service. Flatpak transactions are being prepared separately."
+                            text: "Browse and manage applications from Debian and Flatpak in one place. Each source keeps its own safe installation rules."
                             color: "#9aaab7"
                             wrapMode: Text.WordWrap
                             font.pixelSize: 11
@@ -195,7 +195,7 @@ ApplicationWindow {
                 }
 
                 Label {
-                    text: "MICORID STORE 0.4"
+                    text: "MICORID STORE 0.5"
                     color: "#647486"
                     font.pixelSize: 9
                     font.letterSpacing: 1
@@ -326,25 +326,21 @@ ApplicationWindow {
                 }
 
                 Button {
+                    text: "All sources"
+                    highlighted: window.sourceFilter === "all"
+                    onClicked: unifiedCatalogModel.setSourceFilter("all")
+                }
+
+                Button {
                     text: "Debian APT"
-                    highlighted: window.selectedSource === "debian"
-                    onClicked: {
-                        window.selectedSource = "debian"
-                        window.activeCatalogModel.setViewMode(window.categories.find(item => item.name === window.selectedCategory).mode)
-                        window.activeCatalogModel.search(window.searchText)
-                        window.activeCatalogModel.refresh()
-                    }
+                    highlighted: window.sourceFilter === "debian"
+                    onClicked: unifiedCatalogModel.setSourceFilter("debian")
                 }
 
                 Button {
                     text: "Flatpak"
-                    highlighted: window.selectedSource === "flatpak"
-                    onClicked: {
-                        window.selectedSource = "flatpak"
-                        window.activeCatalogModel.setViewMode(window.categories.find(item => item.name === window.selectedCategory).mode)
-                        window.activeCatalogModel.search(window.searchText)
-                        window.activeCatalogModel.refresh()
-                    }
+                    highlighted: window.sourceFilter === "flatpak"
+                    onClicked: unifiedCatalogModel.setSourceFilter("flatpak")
                 }
 
                 Item { Layout.fillWidth: true }
@@ -419,6 +415,7 @@ ApplicationWindow {
                                 required property string architecture
                                 required property bool installed
                                 required property string initials
+                                required property string source
                                 property string origin: model.origin || ""
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 166
@@ -480,7 +477,7 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Label {
                                             Layout.fillWidth: true
-                                            text: installed ? "Installed on this computer" : (window.selectedSource === "flatpak" ? "Available from Flatpak" : "Available from Debian")
+                                            text: (source === "flatpak" ? "Flatpak" : "Debian APT") + (installed ? " · Installed" : " · Available")
                                             color: "#718494"
                                             font.pixelSize: 10
                                         }
@@ -495,7 +492,7 @@ ApplicationWindow {
                                                     architecture: architecture,
                                                     origin: origin,
                                                     installed: installed,
-                                                    source: window.selectedSource
+                                                    source: source
                                                 }
                                                 detailsDialog.open()
                                             }
@@ -531,7 +528,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: window.selectedSource === "flatpak" ? "Flatpak · Current-user apps only" : "Debian catalogue · PackageKit handles installation and removal"
+                text: "Combined catalogue · Debian APT and Flatpak"
                 color: "#728394"
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
@@ -543,7 +540,7 @@ ApplicationWindow {
         id: searchTimer
         interval: 400
         repeat: false
-        onTriggered: window.activeCatalogModel.search(window.searchText)
+        onTriggered: unifiedCatalogModel.search(window.searchText)
     }
 
     Dialog {

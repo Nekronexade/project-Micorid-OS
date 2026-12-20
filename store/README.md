@@ -1,6 +1,6 @@
 # Micorid Store
 
-**Version 0.4 development**
+**Version 0.5 development**
 
 Micorid Store is the app centre being built for Micorid OS. It is designed to give people one friendly place to discover software from Debian and Flatpak sources.
 
@@ -45,7 +45,7 @@ The installed Flatpak list and available remote catalogue are both read in the c
 - **0.2:** a live, read-only Debian catalogue through PackageKit.
 - **0.3:** a live, read-only Flatpak catalogue alongside Debian.
 
-The Debian and Flatpak catalogues are separate views at this stage. A later milestone can combine them into a unified search and add installation and removal.
+The unified catalogue combines Debian and Flatpak results in one searchable list. Use the source filter to show all applications or only one software source. Application details retain the correct source so installation and removal continue through the appropriate package-management tool.
 
 ## Build a development copy
 
@@ -97,11 +97,12 @@ Building the Store does not install applications or modify software sources.
 | Store interface | Initial foundation in 0.1 |
 | Live Debian catalogue | Implemented in 0.2; runtime testing still required |
 | Live Flatpak catalogue | Implemented in 0.3; runtime testing still required |
-| Search and installed/available filters | Available separately for each catalogue |
-| Unified search across both sources | Planned |
+| Search and installed/available filters | Unified across both catalogues |
+| Combined Debian and Flatpak catalogue | Implemented in 0.5; runtime testing still required |
+| Unified search across both sources | Implemented in 0.5; runtime testing still required |
 | Install and remove Debian applications | Implemented in 0.4; runtime testing still required |
 | Install and remove current-user Flatpak applications | Implemented in this milestone; runtime testing still required |
-| Update management | Planned |
+| Update discovery and management | Planned for a follow-up milestone |
 | Debian transaction progress and error reporting | Implemented in 0.4; runtime testing still required |
 
 ## Safety and design promises

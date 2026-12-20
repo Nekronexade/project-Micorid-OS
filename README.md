@@ -54,8 +54,8 @@ Build the base system and establish the Micorid look and feel: the desktop style
 
 Make Micorid useful for everyday computer tasks.
 
-- **Micorid Store:** a friendly graphical place to discover and manage applications. Version 0.1's interface foundation is merged; version 0.2 connects the live Debian catalogue, and version 0.3 adds optional Flatpak catalogue browsing. See the [Micorid Store guide](store/README.md).
-- **Software sources:** browse Debian applications through PackageKit and optional Flatpak applications through configured Flatpak remotes. Installation, removal, and updates are planned for later milestones.
+- **Micorid Store:** a friendly graphical place to discover and manage applications. Versions 0.1–0.4 provide the interface, live Debian and Flatpak catalogues, and source-specific installation/removal. Version 0.5 combines both sources into one searchable catalogue. See the [Micorid Store guide](store/README.md).
+- **Software sources:** browse and search Debian applications through PackageKit and optional Flatpak applications through configured Flatpak remotes. Installation and removal are implemented, with runtime testing still required. Update discovery is the next Store milestone.
 - **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
 - **Micorid utilities:** add helpful tools that make the system easier to use.
 
