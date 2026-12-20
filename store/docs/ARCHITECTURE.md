@@ -56,10 +56,10 @@ Technical details may be available in an expandable section for troubleshooting.
 
 ## Development milestones
 
-1. **0.1: Interface foundation.** Create the application window, category navigation, sample cards, search filtering, and detail view. The current source is this milestone.
-2. **0.2: Catalogue connection.** Query the Debian software service and show real package results and installed status.
-3. **0.3: Package transactions.** Add install and remove operations, permission prompts, progress, cancellation where supported, and clear errors.
-4. **0.4: Updates and polish.** Show available updates, refresh status, improve accessibility, and complete visual and virtual-machine testing.
+1. **0.1: Interface foundation.** Completed and merged. The first interface used sample entries to establish layout and navigation.
+2. **0.2: Catalogue connection.** Implemented in the current development branch. It queries PackageKit and displays live package information. A real Debian 13 runtime test is still required.
+3. **0.3: Package transactions.** Planned. Add install and remove operations, permission prompts, progress, cancellation where supported, and clear errors.
+4. **0.4: Updates and polish.** Planned. Show available updates, refresh status, improve accessibility, and complete visual and virtual-machine testing.
 
 Milestones are targets, not claims that a feature is already complete.
 
