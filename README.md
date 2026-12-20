@@ -1,18 +1,108 @@
 # Micorid OS
 
-Micorid OS is an independent Debian-based Linux distribution project. This repository contains the distribution's project material and **Micorid Horizon**, its KDE Plasma desktop experience.
+<p align="center">
+  <strong>A Debian-based Linux operating system project with a desktop experience of its own.</strong>
+</p>
 
-## Micorid Horizon 0.3
+Micorid OS is an independent operating system project built on **Debian Linux**. The goal is to create a polished, friendly, customizable desktop that brings together the clean feel of macOS, the flexibility of Linux, and Micorid's own identity.
 
-Horizon 0.3 builds on the original visual identity and user-scoped adaptive palette engine with a native KDE System Settings module. The controller provides Micorid Default, five curated presets, manual accent colours, wallpaper-derived colours, and an opt-in user-level wallpaper watcher.
+This repository is where Micorid is being built. The project is still under development, so some parts are ready to explore while others are planned or being tested.
 
-The wallpaper watcher is a systemd **user** path/service pair. It monitors Plasma's wallpaper configuration and invokes the existing palette engine only when wallpaper mode and the explicit auto-update preference are both active. It does not run as root or upload wallpaper data. On multi-monitor desktops, the current prototype uses the first configured local image wallpaper.
+> **New here?** You do not need to know programming or Linux to understand this page. Start with [What is Micorid OS?](#what-is-micorid-os) and [Project progress](#project-progress).
 
-Horizon remains a desktop component, not a complete OS installer or ISO. SDDM, GRUB, and Plymouth assets are not automatically activated.
+## What is Micorid OS?
 
-## Build
+Think of an operating system as the main software that makes a computer usable. Windows, macOS, and Linux distributions such as Debian are examples.
 
-From the repository root:
+Micorid OS is being created as its own Debian-based Linux distribution. It is intended to have:
+
+- **A familiar desktop:** a carefully designed KDE Plasma experience with a modern, Mac-inspired look.
+- **Its own visual identity:** Micorid colours, icons, wallpapers, and interface details.
+- **Personalisation:** options to choose a colour style yourself or, where supported, let the desktop take colours from your wallpaper.
+- **Everyday tools:** a simple way to find and install applications, plus useful built-in utilities.
+- **A complete installation experience:** an installer and a bootable USB image when the project reaches that stage.
+
+Micorid uses Debian as its foundation. That means it can build on Debian's established software ecosystem instead of trying to reinvent all the underlying parts of Linux.
+
+## What can I try today?
+
+The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer.
+
+| Component | Current status |
+|---|---|
+| Debian-based project foundation | In place |
+| Micorid Horizon 0.2 adaptive colour engine | Merged into the main branch |
+| Horizon 0.3 graphical appearance controller | Under review; needs a real KDE virtual-machine test |
+| Complete Micorid OS installer | Planned |
+| Complete bootable Micorid OS ISO | Planned |
+
+**Important:** Micorid is not yet a finished, ready-to-install operating system. The repository currently contains development components and instructions. Do not treat a theme package or development build as a complete Micorid OS installer.
+
+## Project progress
+
+Micorid is being developed in stages. Here is the roadmap in everyday language.
+
+### Phase 1 and 2: Foundations and desktop identity
+
+Build the base system and establish the Micorid look and feel: the desktop style, colours, icons, wallpapers, and core design.
+
+### Phase 3: Software and everyday experience
+
+Make Micorid useful for everyday computer tasks.
+
+- **Micorid Store:** a friendly graphical place to discover and manage applications.
+- **Debian APT integration:** use Debian's trusted package system behind the scenes to install, update, and remove software.
+- **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
+- **Micorid utilities:** add helpful tools that make the system easier to use.
+
+### Phase 4: Installation system
+
+Create the installer that guides someone through setting up Micorid on a computer. This includes support for modern UEFI computers, disk setup, user accounts, and first-start setup.
+
+### Phase 5: Bootable ISO
+
+Bring the pieces together into a bootable image. An ISO is a file that can be written to a USB drive so a computer can start from it. This stage includes boot menus, startup visuals, and testing in a virtual machine and on real hardware.
+
+### Phase 6: Release
+
+Prepare Micorid OS 2.0 for a proper release, with clear documentation, release notes, file checksums, and backup and recovery guidance.
+
+*Roadmap items describe the intended work. They should not be read as completed features until their status is updated.*
+
+## Who is Micorid for?
+
+The aim is to make Micorid approachable for people who simply want to use their computer, while still allowing Linux enthusiasts and developers to explore and improve it.
+
+You can follow the project without being a programmer. If you are a developer, the technical guides and scripts in this repository provide the deeper details.
+
+## Try the current Horizon development work
+
+Horizon is a desktop component, not the full operating system installer.
+
+Before trying development builds:
+
+1. Read the [isolated preview guide](theme/preview/README.md).
+2. Use a disposable Debian 13 virtual machine with KDE Plasma 6.3.6 Wayland for testing.
+3. Keep experiments separate from your everyday computer installation.
+
+The Horizon palette engine has a [dedicated guide](theme/color-engine/README.md) explaining its colour modes and how to preview or apply them.
+
+The current Horizon 0.3 appearance controller is still awaiting a real Plasma virtual-machine review. Some behaviours may differ from what is shown in development previews.
+
+## Technical information for developers
+
+This section is intentionally kept separate from the introduction. You can skip it if you are here to learn what Micorid is.
+
+### Current development environment
+
+- Base distribution: Debian 13 (Trixie)
+- Desktop: KDE Plasma 6
+- Display session: Wayland
+- Main language/tooling: Python, shell scripts, CMake, Qt 6, and KDE Frameworks 6 where needed
+
+### Build the Horizon package
+
+Run these commands from the repository's top-level folder:
 
 ```sh
 python3 theme/scripts/render-assets.py
@@ -20,16 +110,29 @@ python3 theme/scripts/validate.py
 python3 theme/scripts/build-package.py
 ```
 
-Asset rendering requires ImageMagick 7 with SVG support. Package building requires `dpkg-deb`, CMake, Extra CMake Modules, Qt 6 development files, and KDE Frameworks 6 development files including KCMUtils and I18n. The build script compiles the native settings module into the package staging tree; it does not install the package or alter the active desktop.
+Asset rendering requires ImageMagick 7 with SVG support. Package building requires `dpkg-deb`, CMake, Extra CMake Modules, Qt 6 development files, and KDE Frameworks 6 development files, including KCMUtils and I18n.
 
-## Palette engine
+The build script creates a Debian package in the build output. It does **not** install the package or change the active desktop.
 
-See [the palette engine guide](theme/color-engine/README.md) for CLI preview, presets, manual colour, wallpaper extraction, and application.
+### Horizon documentation
 
-## Safe preview
+- [Horizon implementation status](theme/docs/STATUS.md)
+- [Visual design specification](theme/design/visual-spec.md)
+- [Adaptive colour system design](theme/design/dynamic-color-system.md)
+- [Palette engine guide](theme/color-engine/README.md)
+- [Safe, isolated preview guide](theme/preview/README.md)
 
-Follow [the isolated preview guide](theme/preview/README.md) in a disposable Debian 13 / KDE Plasma 6.3.6 Wayland virtual machine. Do not apply the Global Theme to a daily-use desktop during development.
+## A few Linux words, explained
 
-## Project status
+- **Debian:** the Linux distribution Micorid is built on. It provides the core system and a large collection of software.
+- **KDE Plasma:** the desktop environment. It provides the panels, app launcher, windows, settings, and much of what you see on screen.
+- **APT:** Debian's package manager. It handles installing, updating, and removing software.
+- **Package:** an application or system component bundled in a format that Linux can install and manage.
+- **Virtual machine (VM):** a computer simulated inside another computer. It lets developers test changes without experimenting on their everyday system.
+- **ISO:** a disk-image file that can be used to create a bootable USB installer.
 
-See [Horizon implementation status](theme/docs/STATUS.md), [the visual specification](theme/design/visual-spec.md), and [the adaptive colour design](theme/design/dynamic-color-system.md). Features marked unverified still require a real KF6 build and Plasma VM review.
+## Following development
+
+Micorid is a work in progress. Features, screenshots, and instructions may change as development continues. Check the project discussions and pull requests to see what is being worked on, and read the status notes before trying experimental components.
+
+Thanks for taking an interest in Micorid OS. Whether you are here to explore, test, learn, or contribute, welcome!
