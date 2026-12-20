@@ -36,6 +36,7 @@ FlatpakCatalogModel::FlatpakCatalogModel(QObject *parent)
                     && m_viewMode != QStringLiteral("installed")) {
                     startCommand({
                         QStringLiteral("list"),
+                        QStringLiteral("--user"),
                         QStringLiteral("--app"),
                         QStringLiteral("--columns=application,name,description,version,arch,origin")
                     }, true);
@@ -75,6 +76,7 @@ QVariant FlatpakCatalogModel::data(const QModelIndex &index, int role) const
     case ArchitectureRole: return entry.architecture;
     case InstalledRole: return entry.installed;
     case InitialsRole: return entry.initials;
+    case OriginRole: return entry.origin;
     default: return {};
     }
 }
@@ -88,7 +90,8 @@ QHash<int, QByteArray> FlatpakCatalogModel::roleNames() const
         {VersionRole, "version"},
         {ArchitectureRole, "architecture"},
         {InstalledRole, "installed"},
-        {InitialsRole, "initials"}
+        {InitialsRole, "initials"},
+        {OriginRole, "origin"}
     };
 }
 
@@ -171,12 +174,14 @@ void FlatpakCatalogModel::runQuery()
     if (m_viewMode == QStringLiteral("installed")) {
         startCommand({
             QStringLiteral("list"),
+            QStringLiteral("--user"),
             QStringLiteral("--app"),
             QStringLiteral("--columns=application,name,description,branch,arch,origin")
         }, true);
     } else {
         startCommand({
             QStringLiteral("remote-ls"),
+            QStringLiteral("--user"),
             QStringLiteral("--app"),
             QStringLiteral("--columns=application,name,description,branch,arch,origin")
         }, false);

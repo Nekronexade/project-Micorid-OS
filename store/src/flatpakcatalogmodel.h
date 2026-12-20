@@ -22,7 +22,8 @@ public:
         VersionRole,
         ArchitectureRole,
         InstalledRole,
-        InitialsRole
+        InitialsRole,
+        OriginRole
     };
     Q_ENUM(Roles)
 
