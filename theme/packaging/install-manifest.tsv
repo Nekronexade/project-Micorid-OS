@@ -1,4 +1,6 @@
 # source path (relative to theme/) <TAB> absolute package destination
+source/systemd/user/micorid-horizon-wallpaper.path	/usr/lib/systemd/user/micorid-horizon-wallpaper.path
+source/systemd/user/micorid-horizon-wallpaper.service	/usr/lib/systemd/user/micorid-horizon-wallpaper.service
 source/color-schemes/Micorid-Horizon-Dark.colors	/usr/share/color-schemes/Micorid-Horizon-Dark.colors
 source/color-schemes/Micorid-Horizon-Light.colors	/usr/share/color-schemes/Micorid-Horizon-Light.colors
 color-engine	/usr/share/micorid-horizon/color-engine
