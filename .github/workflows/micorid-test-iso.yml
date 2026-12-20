@@ -106,7 +106,7 @@ jobs:
             --architectures amd64 \
             --binary-images iso-hybrid \
             --archive-areas "main contrib non-free-firmware" \
-            --bootappend-live "boot=live components username=micorid hostname=micorid locales=en_US.UTF-8 keyboard-layouts=us" \
+            --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us" \
             --apt-recommends false \
             --iso-application "Micorid Horizon Experimental Live" \
             --iso-publisher "Micorid OS Project" \
@@ -127,29 +127,14 @@ jobs:
             /usr/lib/micorid/applications/generate-defaults.py \
             --manifest /usr/lib/micorid/applications/defaults.json \
             --output /etc/xdg/mimeapps.list
-          sudo chroot chroot /bin/sh -ec '
-            session="$(find /usr/share/wayland-sessions -maxdepth 1 -type f \
-              -name "plasma*.desktop" -printf "%f\\n" | sort | head -n 1)"
-            if [ -z "$session" ]; then
-              echo "No Plasma Wayland session was found." >&2
-              exit 1
-            fi
-            mkdir -p /etc/sddm.conf.d
-            cat > /etc/sddm.conf.d/10-micorid-live-autologin.conf <<EOF
-          [Autologin]
-          User=micorid
-          Session=$session
-          Relogin=false
-          EOF
-            if dpkg-query -W calamares >/dev/null 2>&1; then
-              echo "Calamares must not be present in the live-only test image." >&2
-              exit 1
-            fi
-            if dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
-              echo "Debian Installer launcher must not be present in the live-only test image." >&2
-              exit 1
-            fi
-          '
+          if sudo chroot chroot dpkg-query -W calamares >/dev/null 2>&1; then
+            echo "Calamares must not be present in the live-only test image." >&2
+            exit 1
+          fi
+          if sudo chroot chroot dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
+            echo "Debian Installer launcher must not be present in the live-only test image." >&2
+            exit 1
+          fi
 
       - name: Build the bootable hybrid ISO
         working-directory: iso
