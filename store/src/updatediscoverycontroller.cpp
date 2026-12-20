@@ -201,7 +201,7 @@ void UpdateDiscoveryController::startFlatpakQuery()
         QStringLiteral("--updates"),
         QStringLiteral("--user"),
         QStringLiteral("--app"),
-        QStringLiteral("--columns=application,name,description,version,arch,origin")
+        QStringLiteral("--columns=application,name,description,arch,origin")
     });
     m_flatpakProcess.setProperty("requestSerial", QVariant::fromValue<qulonglong>(m_requestSerial));
     m_flatpakProcess.start();
@@ -224,7 +224,7 @@ void UpdateDiscoveryController::finishFlatpakQuery(int exitCode, QProcess::ExitS
         const QString output = QString::fromLocal8Bit(m_flatpakProcess.readAllStandardOutput());
         for (const QString &line : output.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
             const QStringList fields = line.split(QLatin1Char('\t'));
-            if (fields.size() < 6)
+            if (fields.size() < 5)
                 continue;
 
             UpdateEntry entry;
@@ -233,9 +233,11 @@ void UpdateDiscoveryController::finishFlatpakQuery(int exitCode, QProcess::ExitS
             entry.summary = fields.at(2).trimmed().isEmpty()
                 ? QStringLiteral("An updated Flatpak application is available.")
                 : fields.at(2).trimmed();
-            entry.version = fields.at(3).trimmed();
-            entry.architecture = fields.at(4).trimmed();
-            entry.origin = fields.at(5).trimmed();
+            // Flatpak remote-ls can report the installed version rather than the remote version.
+            // Do not present that value as an available update version.
+            entry.version.clear();
+            entry.architecture = fields.at(3).trimmed();
+            entry.origin = fields.at(4).trimmed();
             entry.initials = entry.name.left(1).toUpper();
             entry.source = QStringLiteral("flatpak");
             if (!entry.packageId.isEmpty())
