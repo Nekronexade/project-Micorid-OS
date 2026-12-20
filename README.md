@@ -35,7 +35,10 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Horizon 0.3 graphical appearance controller | Under review; needs a real KDE virtual-machine test |
 | Micorid Store 0.1 interface foundation | Merged into the main branch |
 | Micorid Store 0.2 live Debian catalogue | Implemented in review branch; CI build passed |
-| Micorid Store 0.3 Flatpak catalogue | In development; read-only Flatpak integration |
+| Micorid Store 0.3 Flatpak catalogue | Merged into main |
+| Micorid Store 0.4 Debian and Flatpak transactions | Merged; runtime testing still required |
+| Micorid Store 0.5 unified catalogue | Merged into main |
+| Micorid Store 0.6 update discovery | In development; CI and runtime testing pending |
 | Live software catalogue and installation | Not connected yet |
 | Complete Micorid OS installer | Planned |
 | Complete bootable Micorid OS ISO | Planned |
@@ -54,8 +57,8 @@ Build the base system and establish the Micorid look and feel: the desktop style
 
 Make Micorid useful for everyday computer tasks.
 
-- **Micorid Store:** a friendly graphical place to discover and manage applications. Versions 0.1–0.4 provide the interface, live Debian and Flatpak catalogues, and source-specific installation/removal. Version 0.5 combines both sources into one searchable catalogue. See the [Micorid Store guide](store/README.md).
-- **Software sources:** browse and search Debian applications through PackageKit and optional Flatpak applications through configured Flatpak remotes. Installation and removal are implemented, with runtime testing still required. Update discovery is the next Store milestone.
+- **Micorid Store:** a friendly graphical place to discover and manage applications. Versions 0.1–0.4 provide the interface, live Debian and Flatpak catalogues, and source-specific installation/removal. Version 0.5 combines both sources into one searchable catalogue. Version 0.6 discovers available Debian and current-user Flatpak updates without installing them. See the [Micorid Store guide](store/README.md).
+- **Software sources:** browse and search Debian applications through PackageKit and optional Flatpak applications through configured Flatpak remotes. Installation and removal are implemented, with runtime testing still required. Update discovery is implemented in 0.6; update installation is planned for a later milestone.
 - **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
 - **Micorid utilities:** add helpful tools that make the system easier to use.
 
