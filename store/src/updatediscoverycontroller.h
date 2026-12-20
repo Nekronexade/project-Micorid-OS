@@ -69,6 +69,7 @@ private:
     void finishDebianQuery();
     void finishFlatpakQuery(int exitCode, QProcess::ExitStatus exitStatus);
     void appendEntry(const UpdateEntry &entry);
+    void rebuildVisibleEntries();
     void finishIfComplete();
     void setLoading(bool value);
     void setStatusMessage(const QString &value);
