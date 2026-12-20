@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QPointer>
 #include <QString>
+#include <QVector>
 
 class SoftwareCatalogModel;
 class FlatpakCatalogModel;
