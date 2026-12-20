@@ -12,6 +12,8 @@ public:
 
     Q_INVOKABLE QVariantMap currentState() const;
     Q_INVOKABLE QVariantMap presets() const;
+    Q_INVOKABLE QVariantMap previewAccent(const QString &accent) const;
+    Q_INVOKABLE QVariantMap previewWallpaper(const QString &urlOrPath) const;
     Q_INVOKABLE QString applyDefault();
     Q_INVOKABLE QString applyPreset(const QString &name);
     Q_INVOKABLE QString applyManual(const QString &accent);
