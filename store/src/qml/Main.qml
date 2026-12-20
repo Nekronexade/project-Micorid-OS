@@ -15,7 +15,7 @@ ApplicationWindow {
     color: "#10151d"
 
     property string selectedCategory: "Discover"
-    property string sourceFilter: "all"
+    property string sourceFilter: unifiedCatalogModel.sourceFilter
     property var activeCatalogModel: unifiedCatalogModel
     property string searchText: ""
     property var selectedApp: null
