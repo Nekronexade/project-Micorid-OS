@@ -20,6 +20,16 @@ ApplicationWindow {
     property string searchText: ""
     property var selectedApp: null
 
+    Connections {
+        target: softwareTransactionController
+        function onOperationFinished(success) {
+            if (success) {
+                catalogModel.refresh()
+                flatpakCatalogModel.refresh()
+            }
+        }
+    }
+
     property var categories: [
         { name: "Discover", icon: "✦", mode: "all" },
         { name: "Installed", icon: "✓", mode: "installed" },
@@ -169,7 +179,7 @@ ApplicationWindow {
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: "The Store is taking shape. Live software listings and installation are coming next."
+                            text: "Debian applications can now be installed and removed through the system package service. Flatpak transactions are being prepared separately."
                             color: "#9aaab7"
                             wrapMode: Text.WordWrap
                             font.pixelSize: 11
@@ -178,7 +188,7 @@ ApplicationWindow {
                 }
 
                 Label {
-                    text: "MICORID STORE 0.1"
+                    text: "MICORID STORE 0.4"
                     color: "#647486"
                     font.pixelSize: 9
                     font.letterSpacing: 1
@@ -475,7 +485,8 @@ ApplicationWindow {
                                                     packageId: packageId,
                                                     version: version,
                                                     architecture: architecture,
-                                                    installed: installed
+                                                    installed: installed,
+                                                    source: window.selectedSource
                                                 }
                                                 detailsDialog.open()
                                             }
@@ -511,7 +522,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: window.selectedSource === "flatpak" ? "Flatpak catalogue · Installation controls arrive in a later milestone" : "Live Debian catalogue · Installation controls arrive in a later milestone"
+                text: window.selectedSource === "flatpak" ? "Flatpak catalogue · Transaction support is not enabled in 0.4 yet" : "Debian catalogue · PackageKit handles installation and removal"
                 color: "#728394"
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
@@ -524,6 +535,23 @@ ApplicationWindow {
         interval: 400
         repeat: false
         onTriggered: window.activeCatalogModel.search(window.searchText)
+    }
+
+    Dialog {
+        id: removeConfirmation
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        title: "Remove application?"
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: {
+            if (window.selectedApp)
+                softwareTransactionController.removeDebianPackage(window.selectedApp.packageId)
+        }
+        contentItem: Label {
+            text: window.selectedApp ? "Remove " + window.selectedApp.name + "? PackageKit will use its normal system permission prompt. Micorid Store will not automatically remove extra dependencies." : ""
+            color: "#c3ced8"
+            wrapMode: Text.WordWrap
+        }
     }
 
     Dialog {
@@ -563,6 +591,56 @@ ApplicationWindow {
                     font.pixelSize: 11
                     verticalAlignment: Text.AlignVCenter
                 }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "flatpak"
+                text: "Flatpak installation and removal are not enabled yet. This release only changes Debian packages through PackageKit."
+                color: "#d4b18b"
+                wrapMode: Text.WordWrap
+                font.pixelSize: 11
+            }
+            Button {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "debian"
+                enabled: !softwareTransactionController.busy
+                text: window.selectedApp && window.selectedApp.installed ? "Remove application" : "Install application"
+                onClicked: {
+                    if (!window.selectedApp) return
+                    if (window.selectedApp.installed)
+                        removeConfirmation.open()
+                    else
+                        softwareTransactionController.installDebianPackage(window.selectedApp.packageId)
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: softwareTransactionController.busy || softwareTransactionController.statusMessage.length > 0
+                text: softwareTransactionController.statusMessage
+                color: softwareTransactionController.errorMessage.length > 0 ? "#e5a18c" : "#9bd6cb"
+                wrapMode: Text.WordWrap
+                font.pixelSize: 11
+            }
+            ProgressBar {
+                Layout.fillWidth: true
+                visible: softwareTransactionController.busy && softwareTransactionController.progress >= 0
+                from: 0
+                to: 100
+                value: Math.max(0, softwareTransactionController.progress)
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: softwareTransactionController.errorMessage.length > 0
+                text: softwareTransactionController.errorMessage
+                color: "#e5a18c"
+                wrapMode: Text.WordWrap
+                font.pixelSize: 11
+            }
+            Button {
+                Layout.fillWidth: true
+                visible: softwareTransactionController.busy && softwareTransactionController.canCancel
+                text: "Cancel operation"
+                onClicked: softwareTransactionController.cancel()
             }
         }
     }
