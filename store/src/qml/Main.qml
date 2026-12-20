@@ -15,6 +15,8 @@ ApplicationWindow {
     color: "#10151d"
 
     property string selectedCategory: "Discover"
+    property string selectedSource: "debian"
+    property var activeCatalogModel: selectedSource === "flatpak" ? flatpakCatalogModel : catalogModel
     property string searchText: ""
     property var selectedApp: null
 
@@ -26,10 +28,10 @@ ApplicationWindow {
 
     function setCategory(category) {
         selectedCategory = category.name
-        catalogModel.setViewMode(category.mode)
+        window.activeCatalogModel.setViewMode(category.mode)
     }
 
-    Component.onCompleted: catalogModel.refresh()
+    Component.onCompleted: window.activeCatalogModel.refresh()
 
     component StoreButton: Button {
         property bool selected: false
@@ -296,6 +298,43 @@ ApplicationWindow {
 
             RowLayout {
                 Layout.fillWidth: true
+                spacing: 10
+
+                Label {
+                    text: "SOFTWARE SOURCE"
+                    color: "#8293a4"
+                    font.pixelSize: 10
+                    font.bold: true
+                    font.letterSpacing: 1.1
+                }
+
+                Button {
+                    text: "Debian APT"
+                    highlighted: window.selectedSource === "debian"
+                    onClicked: {
+                        window.selectedSource = "debian"
+                        window.activeCatalogModel.setViewMode(window.categories.find(item => item.name === window.selectedCategory).mode)
+                        window.activeCatalogModel.search(window.searchText)
+                        window.activeCatalogModel.refresh()
+                    }
+                }
+
+                Button {
+                    text: "Flatpak"
+                    highlighted: window.selectedSource === "flatpak"
+                    onClicked: {
+                        window.selectedSource = "flatpak"
+                        window.activeCatalogModel.setViewMode(window.categories.find(item => item.name === window.selectedCategory).mode)
+                        window.activeCatalogModel.search(window.searchText)
+                        window.activeCatalogModel.refresh()
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
                 Label {
                     Layout.fillWidth: true
                     text: window.selectedCategory === "Discover" ? "Applications" : window.selectedCategory
@@ -305,8 +344,8 @@ ApplicationWindow {
                 }
                 Button {
                     text: "Refresh"
-                    enabled: !catalogModel.loading
-                    onClicked: catalogModel.refresh()
+                    enabled: !window.activeCatalogModel.loading
+                    onClicked: window.activeCatalogModel.refresh()
                     background: Rectangle {
                         radius: 9
                         color: parent.hovered ? "#31515b" : "#263d49"
@@ -320,7 +359,7 @@ ApplicationWindow {
                     }
                 }
                 Label {
-                    text: catalogModel.count + " apps"
+                    text: window.activeCatalogModel.count + " apps"
                     color: "#8394a5"
                     font.pixelSize: 12
                 }
@@ -328,11 +367,11 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: catalogModel.statusMessage
-                color: catalogModel.errorMessage.length > 0 ? "#e5a18c" : "#8394a5"
+                text: window.activeCatalogModel.statusMessage
+                color: window.activeCatalogModel.errorMessage.length > 0 ? "#e5a18c" : "#8394a5"
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
-                visible: catalogModel.loading || catalogModel.count === 0 || catalogModel.errorMessage.length > 0
+                visible: window.activeCatalogModel.loading || window.activeCatalogModel.count === 0 || window.activeCatalogModel.errorMessage.length > 0
             }
 
             Rectangle {
@@ -354,7 +393,7 @@ ApplicationWindow {
                         rowSpacing: 13
 
                         Repeater {
-                            model: catalogModel
+                            model: window.activeCatalogModel
                             delegate: Rectangle {
                                 required property string name
                                 required property string summary
@@ -423,7 +462,7 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Label {
                                             Layout.fillWidth: true
-                                            text: installed ? "Installed on this computer" : "Available from Debian"
+                                            text: installed ? "Installed on this computer" : (window.selectedSource === "flatpak" ? "Available from Flatpak" : "Available from Debian")
                                             color: "#718494"
                                             font.pixelSize: 10
                                         }
@@ -460,7 +499,7 @@ ApplicationWindow {
                         Label {
                             Layout.columnSpan: window.width < 1120 ? 2 : 3
                             Layout.fillWidth: true
-                            visible: catalogModel.count === 0 && !catalogModel.loading
+                            visible: window.activeCatalogModel.count === 0 && !window.activeCatalogModel.loading
                             text: "No applications match that search. Try another name or category."
                             color: "#9aabba"
                             horizontalAlignment: Text.AlignHCenter
@@ -472,7 +511,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: "Live Debian catalogue · Installation controls arrive in the next milestone"
+                text: window.selectedSource === "flatpak" ? "Flatpak catalogue · Installation controls arrive in a later milestone" : "Live Debian catalogue · Installation controls arrive in a later milestone"
                 color: "#728394"
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
@@ -484,7 +523,7 @@ ApplicationWindow {
         id: searchTimer
         interval: 400
         repeat: false
-        onTriggered: catalogModel.search(window.searchText)
+        onTriggered: window.activeCatalogModel.search(window.searchText)
     }
 
     Dialog {
