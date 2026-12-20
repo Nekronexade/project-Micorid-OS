@@ -37,7 +37,9 @@ The descriptor follows the Calamares branding component format. It is not active
 
 ## Branding package staging
 
-`installer/package/branding-files.json` records the component files and their intended destination under `/etc/calamares/branding/micorid-horizon/`. Debian Trixie Calamares 3.3.14 documents `/etc/calamares/branding` as a supported branding lookup location, taking precedence over the shared location. The `stage-branding.py` helper copies the listed files only beneath a caller-supplied build root. It refuses path traversal and existing-file overwrites unless `--force` is supplied. It does not install files, write to `/etc`, select the component, or activate Calamares. The `build-branding-package.py` helper now wraps that staging step in a Debian package build. The resulting architecture-independent package contains only the three branding files and a control record; it has no maintainer scripts, service hooks, or installer launcher. Its dependency records the selected Calamares version. The package is built into a caller-selected output directory and is never installed by the build helper. CI inspects its metadata and payload. A package build is not a GUI test: the branding still requires a disposable Debian 13 live-VM preview before ISO integration.
+`installer/package/branding-files.json` records the component files and their intended destination under `/etc/calamares/branding/micorid-horizon/`. Debian Trixie Calamares 3.3.14 documents `/etc/calamares/branding` as a supported branding lookup location, taking precedence over the shared location. The `stage-branding.py` helper copies the listed files only beneath a caller-supplied build root. It refuses path traversal and existing-file overwrites unless `--force` is supplied. It does not install files, write to `/etc`, select the component, or activate Calamares. The `build-branding-package.py` helper wraps that staging step in a Debian package build. The resulting architecture-independent package contains only the three branding files and a control record; it has no maintainer scripts, service hooks, or installer launcher. Its dependency records the selected Calamares version. The package is built into a caller-selected output directory and is never installed by the build helper. CI inspects its metadata and payload.
+
+The [branding VM preview guide](BRANDING-VM-PREVIEW.md) describes how to install and inspect the package only inside a disposable Debian 13 VM, check the SVG artwork, and remove the package afterward. Opening the SVGs verifies the artwork files only. It is not a Calamares GUI preview. A real framework preview still requires a separately reviewed temporary configuration that selects the branding component; no active configuration is shipped now.
 
 ## Firmware preflight
 
@@ -71,9 +73,10 @@ All early tests use disposable VM disks. Real hardware testing happens only afte
 
 1. **Source validation:** validate Micorid-owned metadata, manifests, and branding assets.
 2. **Package inspection:** confirm files land in the Micorid-owned configuration directory and do not overwrite Calamares-owned files.
-3. **Framework startup:** launch Calamares in a disposable Debian 13 live VM and check that the branding and configured modules load.
-4. **Non-destructive page review:** test the welcome, locale, keyboard, user, and summary pages without starting an installation.
-5. **Disk workflow:** test only with disposable virtual disks, including cancellation and failure cases.
-6. **Full install:** install to a disposable VM disk, then verify boot, accounts, desktop, networking, and recovery behaviour.
+3. **Artwork preview:** install the branding package in a disposable Debian 13 VM and inspect both SVG files. Follow `BRANDING-VM-PREVIEW.md`.
+4. **Framework startup:** after a temporary configuration has been separately reviewed, launch Calamares in a disposable Debian 13 live VM and check that the branding and configured modules load.
+5. **Non-destructive page review:** test the welcome, locale, keyboard, user, and summary pages without starting an installation.
+6. **Disk workflow:** test only with disposable virtual disks, including cancellation and failure cases.
+7. **Full install:** install to a disposable VM disk, then verify boot, accounts, desktop, networking, and recovery behaviour.
 
 Passing an earlier layer does not imply that later layers passed.
