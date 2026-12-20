@@ -7,7 +7,7 @@ live-config-systemd
 systemd-sysv
 sudo
 plasma-desktop
-plasma-workspace-wayland
+plasma-workspace
 kwin-wayland
 sddm
 sddm-theme-breeze
