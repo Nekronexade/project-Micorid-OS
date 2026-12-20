@@ -11,6 +11,7 @@
   "configurationPlanImplemented": true,
   "brandingManifestImplemented": true,
   "brandingComponentImplemented": true,
+  "brandingPackagingPlanImplemented": true,
   "brandingEnabled": false,
   "configurationEnabled": false,
   "diskOperationsImplemented": false,

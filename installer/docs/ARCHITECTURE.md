@@ -35,6 +35,10 @@ The branding component is named `micorid-horizon` and contains:
 
 The descriptor follows the Calamares branding component format. It is not active because no Micorid `settings.conf` selects it. SVG rendering must be confirmed in the final live image; if the required Qt SVG support is absent, the package should ship raster versions instead. This source-level milestone does not claim a successful Calamares GUI preview.
 
+## Branding package staging
+
+`installer/package/branding-files.json` records the component files and their intended destination under `/etc/calamares/branding/micorid-horizon/`. Debian Trixie Calamares 3.3.14 documents `/etc/calamares/branding` as a supported branding lookup location, taking precedence over the shared location. The `stage-branding.py` helper copies the listed files only beneath a caller-supplied build root. It refuses path traversal and existing-file overwrites unless `--force` is supplied. It does not install files, write to `/etc`, select the component, or activate Calamares. The resulting staged directory still requires package inspection and a disposable live-VM preview.
+
 ## Firmware preflight
 
 `installer/scripts/detect-boot-mode.py` reports whether the live environment was booted in UEFI or legacy BIOS mode by reading `/sys/firmware/efi`. It does not change firmware, boot entries, partitions, or disks. If the relevant system information is unavailable, it reports an unknown state rather than guessing.

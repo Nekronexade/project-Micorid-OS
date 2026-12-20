@@ -62,6 +62,9 @@ def main() -> int:
         "scripts/audit-calamares-modules.py",
         "tests/test_module_audit.py",
         "tests/test_branding.py",
+        "package/branding-files.json",
+        "scripts/stage-branding.py",
+        "tests/test_branding_staging.py",
     ):
         require((INSTALLER / relative).is_file(), f"Missing installer file: {relative}")
 
@@ -113,6 +116,14 @@ def main() -> int:
     require(isinstance(branding.get("visualDirection"), dict), "Branding manifest must describe the visual direction.")
     require(isinstance(branding.get("assetRequirements"), dict), "Branding manifest must list artwork requirements.")
     require(bool(branding.get("accessibility")), "Branding manifest must include accessibility requirements.")
+
+    staging = read_json(INSTALLER / "package/branding-files.json", "branding staging manifest")
+    require(staging.get("component") == "micorid-horizon", "Branding staging manifest must name the Horizon component.")
+    require(staging.get("status") == "staging-only", "Branding staging manifest must remain staging-only.")
+    require(staging.get("destinationRoot") == "etc/calamares/branding/micorid-horizon", "Branding staging destination must use the Micorid-owned Calamares branding path.")
+    activation = staging.get("activation", {})
+    require(activation.get("enabled") is False, "Branding staging must not enable the component.")
+    require(activation.get("installerEnabled") is False, "Branding staging must not enable the installer.")
 
     # This milestone may contain a branding component, but no active installer
     # settings file or launcher. The component is not selected by Calamares yet.
