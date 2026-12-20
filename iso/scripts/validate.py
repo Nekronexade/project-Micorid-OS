@@ -34,7 +34,7 @@ def main() -> int:
     apps = read_packages(ISO / "config/package-lists/micorid-applications.list.chroot")
     required = {
         "live-boot", "live-config", "live-config-systemd", "plasma-desktop",
-        "plasma-workspace-wayland", "kwin-wayland", "sddm", "network-manager",
+        "plasma-workspace", "kwin-wayland", "sddm", "network-manager",
         "firefox-esr", "dolphin", "packagekit", "libpackagekitqt6-1",
     }
     missing = sorted(required - base - apps)
