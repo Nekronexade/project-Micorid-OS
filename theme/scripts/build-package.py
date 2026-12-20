@@ -49,7 +49,8 @@ def main() -> int:
     architecture_result = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True, check=False)
     if architecture_result.returncode:
         return fail("dpkg could not determine the package architecture.")
-    output = args.output.expanduser() if args.output else ROOT / "dist" / f"micorid-horizon_{VERSION}_{architecture_result.stdout.strip()}.deb"
+    architecture = architecture_result.stdout.strip()
+    output = args.output.expanduser() if args.output else ROOT / "dist" / f"micorid-horizon_{VERSION}_{architecture}.deb"
     if not output.is_absolute():
         output = ROOT / output
     output = output.resolve()
@@ -74,7 +75,9 @@ def main() -> int:
 
     stage.mkdir()
     (stage / "DEBIAN").mkdir()
-    shutil.copyfile(control_template, stage / "DEBIAN/control")
+    control_data = control_template.read_text(encoding="utf-8")
+    control_data = control_data.replace("Architecture: any", f"Architecture: {architecture}")
+    (stage / "DEBIAN/control").write_text(control_data, encoding="utf-8")
     for line_number, raw_line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), 1):
         line = raw_line.strip()
         if not line or line.startswith("#"):
