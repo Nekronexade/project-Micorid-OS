@@ -1,4 +1,4 @@
-# Micorid Horizon 0.1 Visual Specification
+# Micorid Horizon 0.2 Visual Specification
 
 ## Identity and reference use
 
@@ -50,3 +50,7 @@ Pair text on filled accent surfaces with `Text on accent`. Never encode status o
 Dark and light themes share layout and icon geometry. Dark is the showcase default, but applying a package must not choose a variant automatically. Use Breeze Qt widget style and Breeze GTK theme as the stable application-style baseline, then synchronize the Horizon color scheme and icon theme. App-specific custom styling is optional and must not reduce contrast or usability.
 
 The top panel is full-width and compact, with launcher and supported global menu at left, system tray and calendar clock at right. The bottom dock is centered, floating, and built from Plasma's Icons-Only Task Manager with four pinned Micorid defaults (Dolphin, Firefox ESR, Konsole, Discover). It stays visible in the prototype; auto-hide/dodge-windows is an optional user choice. Keep KWin effects restrained and do not add a background daemon.
+
+## Adaptive colour direction
+
+The intended future colour experience is specified in [dynamic-color-system.md](dynamic-color-system.md). It combines Material You-inspired tonal roles with Horizon's desktop styling. Wallpaper extraction, live palette updates, manual colour controls, presets, and a dedicated settings UI are **design targets only** and are not implemented in Horizon 0.2.
