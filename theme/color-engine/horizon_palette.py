@@ -80,20 +80,20 @@ def make_scheme(palette,base_path=None):
     base_path=base_path or next((p for p in BASE_SCHEMES if p.is_file()),None)
     if base_path is None: raise FileNotFoundError("Micorid Horizon Dark colour scheme template is missing.")
     replacements={"DecorationFocus":palette["accent"],"DecorationHover":palette["accent_hover"],"ForegroundActive":palette["accent"],"ForegroundLink":palette["accent"],"BackgroundNormal":palette["surface"],"BackgroundAlternate":palette["raised"],"ForegroundNormal":palette["text"],"ForegroundInactive":palette["secondary_text"]}
-    lines=[]
+    lines=[]; section=""
     for line in base_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("["): section=line
         if "=" in line and not line.lstrip().startswith("#"):
             key,value=line.split("=",1)
             if key in replacements: line=f"{key}={','.join(map(str,rgb(replacements[key])))}"
+            if section=="[General]" and key=="ColorScheme": line=f"ColorScheme={SCHEME_NAME}"
+            if section=="[General]" and key=="Name": line="Name=Micorid Horizon User Palette"
         lines.append(line)
     selected=rgb(palette["accent"]); on=','.join(map(str,readable_foreground(selected)))
     inside=False
     for i,line in enumerate(lines):
         if line.startswith("["): inside=line=="[Colors:Selection]"
         elif inside and line.startswith("Foreground"): lines[i]=line.split("=",1)[0]+"="+on
-    for i,line in enumerate(lines):
-        if line=="[General]":
-            lines[i+1:i+1]=[f"ColorScheme={SCHEME_NAME}","Name=Micorid Horizon User Palette"]; break
     return "\n".join(lines)+"\n"
 def write_scheme(palette):
     USER_SCHEMES.mkdir(parents=True,exist_ok=True)
