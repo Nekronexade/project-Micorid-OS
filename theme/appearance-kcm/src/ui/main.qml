@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
+import org.kde.kirigami.layouts as KirigamiLayouts
 import org.kde.kcmutils as KCMUtils
 
 KCMUtils.SimpleKCM {
@@ -26,15 +27,15 @@ KCMUtils.SimpleKCM {
 
     Component.onCompleted: refreshState()
 
-    Kirigami.FormLayout {
+    KirigamiLayouts.FormLayout {
         Controls.Label {
-            Kirigami.FormData.label: qsTr("Colour source")
+            KirigamiLayouts.FormData.label: qsTr("Colour source")
             text: qsTr("Choose how Micorid Horizon creates its accent palette.")
             wrapMode: Text.WordWrap
         }
 
         Controls.Button {
-            Kirigami.FormData.label: qsTr("Default")
+            KirigamiLayouts.FormData.label: qsTr("Default")
             text: qsTr("Midnight Aurora")
             icon.name: "preferences-desktop-theme"
             enabled: !root.busy
@@ -46,7 +47,7 @@ KCMUtils.SimpleKCM {
 
         Controls.ComboBox {
             id: presetPicker
-            Kirigami.FormData.label: qsTr("Presets")
+            KirigamiLayouts.FormData.label: qsTr("Presets")
             model: [
                 { text: qsTr("Midnight Aurora"), value: "midnight-aurora" },
                 { text: qsTr("Warm Pearl"), value: "warm-pearl" },
@@ -65,15 +66,36 @@ KCMUtils.SimpleKCM {
 
         Controls.TextField {
             id: accentField
-            Kirigami.FormData.label: qsTr("Manual accent")
+            KirigamiLayouts.FormData.label: qsTr("Manual accent")
             placeholderText: "#4E91C4"
             text: root.paletteState.accent || ""
             enabled: !root.busy
             maximumLength: 7
         }
 
+        Row {
+            KirigamiLayouts.FormData.label: qsTr("Accent preview")
+            spacing: Kirigami.Units.smallSpacing
+
+            Rectangle {
+                width: 48
+                height: 30
+                radius: 8
+                color: /^#?[0-9A-Fa-f]{6}$/.test(accentField.text)
+                    ? (accentField.text.charAt(0) === "#" ? accentField.text : "#" + accentField.text)
+                    : (root.paletteState.accent || "#4E91C4")
+                border.color: Kirigami.Theme.disabledTextColor
+            }
+
+            Controls.Button {
+                text: qsTr("Choose colour…")
+                enabled: !root.busy
+                onClicked: colourDialog.open()
+            }
+        }
+
         Controls.Button {
-            Kirigami.FormData.label: qsTr("Apply colour")
+            KirigamiLayouts.FormData.label: qsTr("Apply colour")
             text: qsTr("Apply manual accent")
             enabled: !root.busy && accentField.text.length >= 6
             onClicked: {
@@ -83,7 +105,7 @@ KCMUtils.SimpleKCM {
         }
 
         Controls.Button {
-            Kirigami.FormData.label: qsTr("Wallpaper")
+            KirigamiLayouts.FormData.label: qsTr("Wallpaper")
             text: root.selectedWallpaper ? root.selectedWallpaper.split("/").pop() : qsTr("Choose wallpaper…")
             icon.name: "image-x-generic"
             enabled: !root.busy
@@ -91,7 +113,7 @@ KCMUtils.SimpleKCM {
         }
 
         Controls.Button {
-            Kirigami.FormData.label: qsTr("Wallpaper colours")
+            KirigamiLayouts.FormData.label: qsTr("Wallpaper colours")
             text: qsTr("Extract and apply")
             enabled: !root.busy && root.selectedWallpaper.length > 0
             onClicked: {
@@ -101,10 +123,10 @@ KCMUtils.SimpleKCM {
         }
 
         Controls.Switch {
-            Kirigami.FormData.label: qsTr("Automatic updates")
+            KirigamiLayouts.FormData.label: qsTr("Automatic updates")
             text: qsTr("Adapt when the desktop wallpaper changes (wallpaper mode only)")
             checked: !!root.paletteState.auto_update
-            enabled: !root.busy
+            enabled: !root.busy && root.paletteState.mode === "wallpaper"
             onToggled: {
                 root.busy = true
                 root.finish(kcm.setAutoUpdate(checked))
@@ -112,17 +134,23 @@ KCMUtils.SimpleKCM {
         }
 
         Controls.Label {
-            Kirigami.FormData.label: qsTr("Current mode")
+            KirigamiLayouts.FormData.label: qsTr("Current mode")
             text: (root.paletteState.mode || "default") + (root.paletteState.auto_update ? qsTr(" · automatic") : "")
         }
 
         Controls.Label {
-            Kirigami.FormData.label: qsTr("Status")
+            KirigamiLayouts.FormData.label: qsTr("Status")
             visible: root.notice.length > 0 || !!root.paletteState.error
             text: root.paletteState.error || root.notice
             color: root.paletteState.error ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
             wrapMode: Text.WordWrap
         }
+    }
+
+    ColorDialog {
+        id: colourDialog
+        title: qsTr("Choose a Horizon accent colour")
+        onAccepted: accentField.text = selectedColor.toString().toUpperCase()
     }
 
     FileDialog {
