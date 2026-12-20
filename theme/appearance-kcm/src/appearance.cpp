@@ -77,6 +77,18 @@ QString AppearanceModule::runSystemd(const QStringList &arguments) const
     return {};
 }
 
+QString AppearanceModule::disableWatcherIfActive()
+{
+    const QVariantMap state = currentState();
+    if (state.contains(QStringLiteral("error"))) {
+        return state.value(QStringLiteral("error")).toString();
+    }
+    if (state.value(QStringLiteral("auto_update")).toBool()) {
+        return setAutoUpdate(false);
+    }
+    return {};
+}
+
 QVariantMap AppearanceModule::currentState() const
 {
     QString output;
@@ -103,6 +115,9 @@ QVariantMap AppearanceModule::presets() const
 
 QString AppearanceModule::applyDefault()
 {
+    if (const QString error = disableWatcherIfActive(); !error.isEmpty()) {
+        return error;
+    }
     if (const QString error = runEngine({QStringLiteral("mode"), QStringLiteral("default")}); !error.isEmpty()) {
         return error;
     }
@@ -113,6 +128,9 @@ QString AppearanceModule::applyPreset(const QString &name)
 {
     if (!presetColours.contains(name)) {
         return i18n("Unknown Horizon colour preset.");
+    }
+    if (const QString error = disableWatcherIfActive(); !error.isEmpty()) {
+        return error;
     }
     if (const QString error = runEngine({QStringLiteral("preset"), name}); !error.isEmpty()) {
         return error;
@@ -125,6 +143,9 @@ QString AppearanceModule::applyManual(const QString &accent)
     static const QRegularExpression hexColour(QStringLiteral("^#?[0-9A-Fa-f]{6}$"));
     if (!hexColour.match(accent).hasMatch()) {
         return i18n("Enter a six-digit hexadecimal colour, such as #4E91C4.");
+    }
+    if (const QString error = disableWatcherIfActive(); !error.isEmpty()) {
+        return error;
     }
     if (const QString error = runEngine({QStringLiteral("manual"), accent}); !error.isEmpty()) {
         return error;
@@ -148,6 +169,9 @@ QString AppearanceModule::applyWallpaper(const QString &urlOrPath)
 
 QString AppearanceModule::setAutoUpdate(bool enabled)
 {
+    if (enabled && currentState().value(QStringLiteral("mode")).toString() != QStringLiteral("wallpaper")) {
+        return i18n("Apply wallpaper colours before enabling automatic wallpaper updates.");
+    }
     const QStringList action = enabled
         ? QStringList{QStringLiteral("enable"), QStringLiteral("--now"), QStringLiteral("micorid-horizon-wallpaper.path")}
         : QStringList{QStringLiteral("disable"), QStringLiteral("--now"), QStringLiteral("micorid-horizon-wallpaper.path")};
