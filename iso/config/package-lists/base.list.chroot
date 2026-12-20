@@ -17,13 +17,7 @@ sddm
 sddm-theme-breeze
 systemsettings
 kde-cli-tools
-dolphin
 konsole
-kate
-okular
-gwenview
-vlc
-firefox-esr
 network-manager
 plasma-nm
 wpasupplicant
