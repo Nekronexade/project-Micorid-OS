@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Micorid OS contributors" }],
+    "Category": "Landscape",
+    "Description": "Original flowing navy and aurora landscape artwork for Micorid OS",
+    "Id": "MicoridHorizon",
+    "License": "CC-BY-4.0",
+    "Name": "Micorid Horizon",
+    "Version": "0.2.0"
+  },
+  "X-KDE-PluginInfo-Name": "MicoridHorizon"
+}

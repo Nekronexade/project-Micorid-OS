@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 144 48" width="144" height="48">
+  <g id="topleft"><path d="M0 16Q0 0 16 0h2v24H0Z" fill="#121E2B"/><path d="M1 16Q1 1 16 1" fill="none" stroke="#344A55"/></g>
+  <path id="top" d="M18 0h108v24H18z" fill="#121E2B"/><path d="M18 1h108" stroke="#344A55"/>
+  <g id="topright"><path d="M126 0h2q16 0 16 16v8h-18Z" fill="#121E2B"/><path d="M128 1q15 0 15 15" fill="none" stroke="#344A55"/></g>
+  <path id="left" d="M0 24h20v8H0z" fill="#121E2B"/><path id="center" d="M20 24h104v8H20z" fill="#121E2B"/><path id="right" d="M124 24h20v8h-20z" fill="#121E2B"/>
+  <g id="bottomleft"><path d="M0 32h20v16h-4Q0 48 0 32Z" fill="#121E2B"/><path d="M1 33q0 14 15 14" fill="none" stroke="#344A55"/></g>
+  <path id="bottom" d="M20 32h104v16H20z" fill="#121E2B"/><path d="M20 47h104" stroke="#344A55"/>
+  <g id="bottomright"><path d="M124 32h20q0 16-16 16h-4Z" fill="#121E2B"/><path d="M143 33q0 14-15 14" fill="none" stroke="#344A55"/></g>
+  <rect id="floating-center" x="0" y="0" width="144" height="48" rx="16" fill="#121E2B" stroke="#344A55"/>
+  <rect id="hint-stretch-borders" x="0" y="0" width="1" height="1"/>
+</svg>

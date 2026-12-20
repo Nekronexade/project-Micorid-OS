@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+ <g id="center"><circle cx="12" cy="12" r="8" fill="#263A45" stroke="#55D8C8"/><path d="m9 9 6 6m0-6-6 6" stroke="#F4F2EA" stroke-width="1.6" stroke-linecap="round"/></g>
+ <g id="hover-center"><circle cx="12" cy="12" r="8" fill="#55D8C8"/><path d="m9 9 6 6m0-6-6 6" stroke="#092126" stroke-width="1.6" stroke-linecap="round"/></g>
+ <g id="pressed-center"><circle cx="12" cy="12" r="8" fill="#36BFAF"/><path d="m9 9 6 6m0-6-6 6" stroke="#092126" stroke-width="1.6" stroke-linecap="round"/></g>
+</svg>

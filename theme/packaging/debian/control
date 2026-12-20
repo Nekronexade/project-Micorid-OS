@@ -1,0 +1,11 @@
+Package: micorid-horizon
+Version: 0.2.0
+Section: kde
+Priority: optional
+Architecture: all
+Maintainer: Micorid OS contributors <packages@micorid.invalid>
+Depends: plasma-workspace (>= 4:6.3.6)
+Description: Micorid Horizon desktop identity and theme assets
+ A lightweight KDE Plasma 6.3.6 theme prototype for Micorid OS. The package
+ provides optional visual assets and does not activate the theme or change
+ desktop, login, bootloader, or initramfs configuration.

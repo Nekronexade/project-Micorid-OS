@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+ <g id="active-center"><circle cx="12" cy="12" r="8" fill="#8AD2A0"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="#285D3A" stroke-width="1.4" opacity=".12"/></g>
+ <g id="inactive-center"><circle cx="12" cy="12" r="8" fill="#72B486"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="#285D3A" stroke-width="1.4" opacity=".08"/></g>
+ <g id="hover-center"><circle cx="12" cy="12" r="8" fill="#8FE7A3"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="#285D3A" stroke-width="1.4"/></g>
+ <g id="pressed-center"><circle cx="12" cy="12" r="8" fill="#6FB981"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="#214B32" stroke-width="1.4"/></g>
+ <g id="deactivated-center"><circle cx="12" cy="12" r="8" fill="#526E59" opacity=".55"/></g>
+</svg>

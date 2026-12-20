@@ -1,0 +1,34 @@
+# Lightweight static mark with a boot-progress accent. This theme is not
+# selected by package installation. LUKS/password-prompt behavior still needs
+# implementation and validation before any system uses this script.
+Window.SetBackgroundTopColor(0.043, 0.078, 0.125);
+Window.SetBackgroundBottomColor(0.043, 0.078, 0.125);
+
+logo_image = Image("micorid-horizon-boot.png");
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetPosition(Window.GetWidth() / 2 - logo_image.GetWidth() / 2,
+                        Window.GetHeight() / 2 - logo_image.GetHeight() / 2 - 28, 10);
+
+track_image = Image("progress-track.png");
+track_sprite = Sprite(track_image);
+track_sprite.SetPosition(Window.GetWidth() / 2 - track_image.GetWidth() / 2,
+                         Window.GetHeight() / 2 + 54, 10);
+
+fill_image = Image("progress-fill.png");
+fill_sprite = Sprite();
+fill_sprite.SetOpacity(0);
+
+fun progress_callback(duration, progress) {
+    progress = Math.Clamp(progress, 0, 1);
+    fill_width = Math.Int(fill_image.GetWidth() * progress);
+    if (fill_width > 0) {
+        fill_sprite.SetImage(fill_image.Scale(fill_width, fill_image.GetHeight()));
+        fill_sprite.SetPosition(Window.GetWidth() / 2 - fill_image.GetWidth() / 2,
+                                Window.GetHeight() / 2 + 54, 11);
+        fill_sprite.SetOpacity(1);
+    } else {
+        fill_sprite.SetOpacity(0);
+    }
+}
+
+Plymouth.SetBootProgressFunction(progress_callback);

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Micorid Horizon desktop concept</title>
+  <desc id="desc">A static concept image of a Micorid Plasma top panel, file browser, and floating bottom dock.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#091421"/><stop offset=".62" stop-color="#102536"/><stop offset="1" stop-color="#0B1723"/></linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#152B40"/><stop offset=".55" stop-color="#176879"/><stop offset=".78" stop-color="#3BCDBD"/><stop offset="1" stop-color="#102331"/></linearGradient>
+    <linearGradient id="win" x2="0" y2="1"><stop stop-color="#172431"/><stop offset="1" stop-color="#111C28"/></linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <path d="M0 0h790C700 180 570 290 390 372 242 440 110 472 0 516Z" fill="url(#wave)" opacity=".78"/>
+  <path d="M1920 90v350c-202-50-355-74-510-4-177 80-278 230-412 405 101-269 238-487 420-629 147-115 312-145 502-122Z" fill="url(#wave)" opacity=".75"/>
+  <path d="M0 730c310-160 590-180 874-90 257 82 415 168 660 145 160-15 260-59 386-94v389H0Z" fill="#162637"/>
+  <path d="M0 843c325-82 617-76 872-30 304 54 488 99 727 61 118-18 225-49 321-66v272H0Z" fill="#0E1B28"/>
+  <path d="M0 875c468-18 788 46 1120 43 262-2 520-45 800-74" fill="none" stroke="#55D8C8" stroke-width="4" opacity=".55"/>
+  <!-- top panel mockup -->
+  <rect width="1920" height="42" fill="#101D29" opacity=".94"/>
+  <path d="M0 41h1920" stroke="#344A55"/>
+  <g transform="translate(18 8) scale(.21)" fill="#F4F2EA"><path d="M20 39c0-11 8-19 19-19h18l8 10-13 12H34l-6 9c-5-2-8-6-8-12Z"/><path d="M108 39c0-11-8-19-19-19H71l-8 10 13 12h18l6 9c5-2 8-6 8-12Z"/><path d="M20 89c0 11 8 19 19 19h18l8-10-13-12H34l-6-9c-5 2-8 6-8 12Z"/><path d="M108 89c0 11-8 19-19 19H71l-8-10 13-12h18l6-9c5 2 8 6 8 12Z"/></g>
+  <path d="m31 15 2 2-2 2-2-2z" fill="#55D8C8"/>
+  <text x="48" y="27" fill="#F4F2EA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="15" font-weight="600">Micorid</text>
+  <text x="128" y="27" fill="#C1CDD0" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="14">File   Edit   View   Go   Window   Help</text>
+  <g fill="none" stroke="#C1CDD0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1688 15h18v14h-18zM1692 11h10"/><path d="M1730 13v14m-5-5h10m-10 0 5-7 5 7"/><path d="M1772 18a8 8 0 1 0 0 1m5-1h7m-4-4v8"/><path d="M1818 15v12m-5-7h10m-10 5h10"/>
+  </g>
+  <text x="1842" y="27" fill="#F4F2EA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="14">Mon, 9:41</text>
+  <!-- example window -->
+  <rect x="520" y="202" width="880" height="578" rx="16" fill="#07111B" opacity=".42"/>
+  <rect x="520" y="190" width="880" height="580" rx="16" fill="url(#win)" stroke="#344A55"/>
+  <path d="M520 206q0-16 16-16h848q16 0 16 16v48H520Z" fill="#1B2A38"/>
+  <path d="M520 254h880" stroke="#344A55"/>
+  <text x="960" y="226" text-anchor="middle" fill="#F4F2EA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="15" font-weight="500">Home — Micorid Files</text>
+  <g fill="#C1CDD0" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="14">
+    <text x="550" y="294">Home</text><text x="550" y="334">Recent</text><text x="550" y="374">Documents</text><text x="550" y="414">Downloads</text><text x="550" y="454">Pictures</text>
+  </g>
+  <path d="M710 254v516" stroke="#344A55"/>
+  <g fill="#55D8C8"><rect x="750" y="286" width="80" height="58" rx="12"/><rect x="930" y="286" width="80" height="58" rx="12"/><rect x="1110" y="286" width="80" height="58" rx="12"/></g>
+  <g fill="#F4F2EA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="14" text-anchor="middle"><text x="790" y="366">Documents</text><text x="970" y="366">Downloads</text><text x="1150" y="366">Pictures</text></g>
+  <g fill="#1B2A38"><path d="M769 303h42v27h-42z"/><path d="M949 303h42v27h-42z"/><path d="M1129 303h42v27h-42z"/></g>
+  <text x="550" y="744" fill="#8FA4AA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="12">12 items</text>
+  <!-- floating native dock mockup -->
+  <rect x="750" y="984" width="420" height="70" rx="22" fill="#121E2B" opacity=".94" stroke="#344A55"/>
+  <g>
+    <rect x="770" y="998" width="48" height="44" rx="12" fill="#233442"/><rect x="827" y="998" width="48" height="44" rx="12" fill="#233442"/>
+    <rect x="884" y="998" width="48" height="44" rx="12" fill="#233442"/><rect x="941" y="998" width="48" height="44" rx="12" fill="#233442"/>
+    <rect x="998" y="998" width="48" height="44" rx="12" fill="#233442"/><rect x="1055" y="998" width="48" height="44" rx="12" fill="#233442"/>
+  </g>
+  <g fill="none" stroke="#55D8C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M782 1010h24v20h-24zM782 1010l12 10 12-10"/>
+    <circle cx="851" cy="1020" r="12"/><path d="M843 1018h16m-8-8v20"/>
+    <path d="M898 1010h20v20h-20zM904 1015h8m-8 6h8"/>
+    <path d="M956 1010h18v20h-18zM960 1015h10m-10 6h10"/>
+    <path d="M1010 1014h23v16h-23zM1014 1010h15"/>
+    <path d="M1067 1012h24v18h-24zM1072 1018h14m-14 6h10"/>
+  </g>
+  <g fill="#55D8C8"><circle cx="794" cy="1047" r="2"/><circle cx="851" cy="1047" r="2"/><circle cx="908" cy="1047" r="2"/></g>
+</svg>

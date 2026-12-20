@@ -1,0 +1,10 @@
+[DesktopEntry]
+Name=Micorid Horizon
+Comment=Quiet, rounded titlebars for the Micorid Horizon desktop
+X-KDE-PluginInfo-Name=MicoridHorizon
+X-KDE-PluginInfo-Author=Micorid OS contributors
+X-KDE-PluginInfo-Version=0.1.0
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+X-KDE-PluginInfo-Category=Window Decoration
+X-KDE-ServiceTypes=KDecoration2/Decoration
+Type=Service

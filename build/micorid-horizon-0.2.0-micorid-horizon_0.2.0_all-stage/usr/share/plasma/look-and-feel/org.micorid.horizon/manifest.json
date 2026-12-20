@@ -1,0 +1,13 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "Micorid OS contributors" }],
+    "Category": "Appearance",
+    "Description": "Micorid Horizon 0.2 desktop identity, native Plasma layout, and Aurorae decoration",
+    "EnabledByDefault": false,
+    "Id": "org.micorid.horizon",
+    "License": "GPL-3.0-or-later",
+    "Name": "Micorid Horizon",
+    "Version": "0.2.0"
+  }
+}

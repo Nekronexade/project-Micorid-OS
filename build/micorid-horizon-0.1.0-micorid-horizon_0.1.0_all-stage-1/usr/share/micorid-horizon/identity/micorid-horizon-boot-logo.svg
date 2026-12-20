@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220" role="img" aria-labelledby="title">
+  <title id="title">Micorid OS boot logo</title>
+  <g transform="translate(22 34) scale(1.18)">
+    <g fill="#F4F2EA">
+      <path d="M20 39c0-11 8-19 19-19h18l8 10-13 12H34l-6 9c-5-2-8-6-8-12Z"/>
+      <path d="M108 39c0-11-8-19-19-19H71l-8 10 13 12h18l6 9c5-2 8-6 8-12Z"/>
+      <path d="M20 89c0 11 8 19 19 19h18l8-10-13-12H34l-6-9c-5 2-8 6-8 12Z"/>
+      <path d="M108 89c0 11-8 19-19 19H71l-8-10 13-12h18l6-9c5 2 8 6 8 12Z"/>
+    </g>
+    <path fill="#55D8C8" d="m64 39 10 9-10 9-10-9z"/>
+    <path fill="#D9A675" d="m64 6 7 7-7 7-7-7z"/>
+  </g>
+  <text x="205" y="116" fill="#F4F2EA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="52" font-weight="500" letter-spacing="3">micorid</text>
+  <text x="209" y="158" fill="#8FA4AA" font-family="Noto Sans,DejaVu Sans,sans-serif" font-size="17" font-weight="400" letter-spacing="7">OPERATING SYSTEM</text>
+</svg>

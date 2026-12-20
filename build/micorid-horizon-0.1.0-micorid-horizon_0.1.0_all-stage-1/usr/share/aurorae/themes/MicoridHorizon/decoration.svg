@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 48" width="120" height="48">
+  <g id="decoration-topleft"><path d="M0 15Q0 0 15 0h7v35H0Z" fill="#121E2B"/><path d="M1 15Q1 1 15 1h7" fill="none" stroke="#344A55"/></g>
+  <path id="decoration-top" d="M22 0h76v35H22z" fill="#121E2B"/><path d="M22 1h76" stroke="#344A55"/>
+  <g id="decoration-topright"><path d="M98 0h7q15 0 15 15v20H98Z" fill="#121E2B"/><path d="M98 1h7q14 0 14 14" fill="none" stroke="#344A55"/></g>
+  <path id="decoration-left" d="M0 35h8v13H0z" fill="#121E2B"/><path id="decoration-center" d="M8 35h104v13H8z" fill="#121E2B"/>
+  <path id="decoration-right" d="M112 35h8v13h-8z" fill="#121E2B"/>
+  <path id="decoration-bottomleft" d="M0 48V35h8v13z" fill="#121E2B"/>
+  <path id="decoration-bottom" d="M8 48V35h104v13z" fill="#121E2B"/>
+  <path id="decoration-bottomright" d="M112 48V35h8v13z" fill="#121E2B"/>
+  <g id="decoration-inactive-topleft"><path d="M0 15Q0 0 15 0h7v35H0Z" fill="#121E2B"/><path d="M1 15Q1 1 15 1h7" fill="none" stroke="#263A45"/></g>
+  <path id="decoration-inactive-top" d="M22 0h76v35H22z" fill="#121E2B"/><path d="M22 1h76" stroke="#263A45"/>
+  <g id="decoration-inactive-topright"><path d="M98 0h7q15 0 15 15v20H98Z" fill="#121E2B"/><path d="M98 1h7q14 0 14 14" fill="none" stroke="#263A45"/></g>
+  <path id="decoration-inactive-left" d="M0 35h8v13H0z" fill="#121E2B"/><path id="decoration-inactive-center" d="M8 35h104v13H8z" fill="#121E2B"/><path id="decoration-inactive-right" d="M112 35h8v13h-8z" fill="#121E2B"/>
+  <path id="decoration-inactive-bottomleft" d="M0 48V35h8v13z" fill="#121E2B"/><path id="decoration-inactive-bottom" d="M8 48V35h104v13z" fill="#121E2B"/><path id="decoration-inactive-bottomright" d="M112 48V35h8v13z" fill="#121E2B"/>
+</svg>

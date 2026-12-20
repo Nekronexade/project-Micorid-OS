@@ -1,0 +1,10 @@
+[kdeglobals]
+ColorScheme=Micorid-Horizon-0.1-Dark
+IconTheme=Micorid-Horizon
+
+[plasmarc]
+Theme=MicoridHorizon
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kdecoration2
+theme=__aurorae__svg__MicoridHorizon

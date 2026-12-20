@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Micorid Horizon
+Description=Minimal Micorid identity with boot progress
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/micorid-horizon
+ScriptFile=/usr/share/plymouth/themes/micorid-horizon/micorid-horizon.script

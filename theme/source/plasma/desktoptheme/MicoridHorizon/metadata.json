@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Micorid OS contributors" }],
+    "Category": "Plasma Style",
+    "Description": "Navy and aurora surfaces for Micorid Horizon",
+    "EnabledByDefault": false,
+    "Id": "MicoridHorizon",
+    "License": "GPL-3.0-or-later",
+    "Name": "Micorid Horizon",
+    "Version": "0.2.0"
+  },
+  "X-Plasma-API": "6.0"
+}

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Validate Micorid Horizon source XML, KDE metadata, assets, and packaging."""
+from configparser import ConfigParser
+from pathlib import Path
+import json
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+THEME = Path(__file__).resolve().parents[1]
+SOURCE = THEME / "source"
+ERRORS: list[str] = []
+
+
+def error(message: str) -> None:
+    ERRORS.append(message)
+
+
+def validate_png(path: Path, expected: tuple[int, int] | None = None) -> None:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        error(f"Missing PNG: {path.relative_to(THEME)}")
+        return
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        error(f"Invalid PNG signature: {path.relative_to(THEME)}")
+        return
+    dimensions = (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big"))
+    if expected and dimensions != expected:
+        error(f"Unexpected PNG dimensions {dimensions}, expected {expected}: {path.relative_to(THEME)}")
+
+
+def validate_jpeg(path: Path, expected: tuple[int, int]) -> None:
+    identify = shutil.which("magick")
+    if not path.is_file() or path.stat().st_size == 0:
+        error(f"Missing rendered wallpaper: {path.relative_to(THEME)}")
+        return
+    if not identify:
+        error("ImageMagick 7 is required to verify JPEG dimensions.")
+        return
+    result = subprocess.run([identify, "identify", "-format", "%wx%h", str(path)], capture_output=True, text=True, check=False)
+    if result.returncode:
+        error(f"Invalid JPEG {path.relative_to(THEME)}: {result.stderr.strip()}")
+    elif result.stdout != f"{expected[0]}x{expected[1]}":
+        error(f"Unexpected JPEG dimensions {result.stdout}, expected {expected}: {path.relative_to(THEME)}")
+
+
+def main() -> int:
+    for svg in sorted(SOURCE.rglob("*.svg")):
+        try:
+            root = ET.parse(svg).getroot()
+            ids = [element.attrib["id"] for element in root.iter() if "id" in element.attrib]
+            if len(ids) != len(set(ids)):
+                error(f"Duplicate SVG IDs: {svg.relative_to(THEME)}")
+        except (ET.ParseError, OSError) as exc:
+            error(f"Invalid SVG {svg.relative_to(THEME)}: {exc}")
+
+    json_files = sorted(SOURCE.rglob("*.json"))
+    for path in json_files:
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            error(f"Invalid JSON {path.relative_to(THEME)}: {exc}")
+
+    global_manifest = SOURCE / "plasma/look-and-feel/org.micorid.horizon/manifest.json"
+    try:
+        data = json.loads(global_manifest.read_text(encoding="utf-8"))
+        if data.get("KPackageStructure") != "Plasma/LookAndFeel":
+            error("Global Theme manifest is missing Plasma/LookAndFeel KPackageStructure.")
+        plugin = data.get("KPlugin", {})
+        for key in ("Id", "Name", "Version", "License"):
+            if not plugin.get(key):
+                error(f"Global Theme KPlugin is missing {key}.")
+    except (json.JSONDecodeError, OSError) as exc:
+        error(f"Cannot inspect Global Theme manifest: {exc}")
+
+    # Aurorae expects engine-specific SVG element IDs, not generic CSS hover IDs.
+    aurorae = SOURCE / "aurorae/MicoridHorizon"
+    frame_ids = set()
+    try:
+        frame_root = ET.parse(aurorae / "decoration.svg").getroot()
+        frame_ids = {element.attrib["id"] for element in frame_root.iter() if "id" in element.attrib}
+        for part in ("topleft", "top", "topright", "left", "center", "right", "bottomleft", "bottom", "bottomright"):
+            if f"decoration-{part}" not in frame_ids:
+                error(f"Aurorae frame is missing decoration-{part}.")
+            if f"decoration-inactive-{part}" not in frame_ids:
+                error(f"Aurorae frame is missing decoration-inactive-{part}.")
+    except (ET.ParseError, OSError) as exc:
+        error(f"Cannot inspect Aurorae frame SVG: {exc}")
+    for button in ("close", "minimize", "maximize", "restore"):
+        button_path = aurorae / f"{button}.svg"
+        try:
+            root = ET.parse(button_path).getroot()
+            ids = {element.attrib["id"] for element in root.iter() if "id" in element.attrib}
+            for state in ("active", "inactive", "hover", "pressed", "deactivated"):
+                if f"{state}-center" not in ids:
+                    error(f"Aurorae {button} button is missing {state}-center state.")
+        except (ET.ParseError, OSError) as exc:
+            error(f"Cannot inspect Aurorae {button} SVG: {exc}")
+    try:
+        aurorae_rc = ConfigParser(interpolation=None, strict=True)
+        aurorae_rc.read(aurorae / "MicoridHorizonrc", encoding="utf-8")
+        if aurorae_rc.get("General", "LeftButtons", fallback="") != "XIA":
+            error("Aurorae buttons must be ordered Close, Minimize, Maximize on the left.")
+        if aurorae_rc.getint("General", "Animation", fallback=0) <= 0:
+            error("Aurorae hover and focus state transitions need a non-zero Animation duration.")
+        metadata = ConfigParser(interpolation=None, strict=True)
+        metadata.read(aurorae / "metadata.desktop", encoding="utf-8")
+        if metadata.get("DesktopEntry", "X-KDE-PluginInfo-Name", fallback="") != aurorae.name:
+            error("Aurorae plugin metadata name must match its theme directory.")
+    except Exception as exc:
+        error(f"Invalid Aurorae metadata/configuration: {exc}")
+
+    for path in sorted((SOURCE / "color-schemes").glob("Micorid-Horizon-0.1-*.colors")):
+        parser = ConfigParser(interpolation=None, strict=True)
+        try:
+            parser.read(path, encoding="utf-8")
+            for group in ("Colors:Window", "Colors:View", "Colors:Selection", "General", "WM"):
+                if not parser.has_section(group):
+                    error(f"Missing [{group}] in {path.relative_to(THEME)}")
+        except Exception as exc:
+            error(f"Invalid KDE color scheme {path.relative_to(THEME)}: {exc}")
+
+    manifest = THEME / "packaging/install-manifest.tsv"
+    seen_destinations: set[str] = set()
+    for number, line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        fields = line.split("\t")
+        if len(fields) != 2:
+            error(f"Install manifest line {number} is not tab-separated.")
+            continue
+        source_rel, destination = (item.strip() for item in fields)
+        source = (THEME / source_rel).resolve()
+        if not source.is_relative_to(THEME) or not source.exists():
+            error(f"Install manifest source missing or unsafe at line {number}: {source_rel}")
+        if destination in seen_destinations:
+            error(f"Duplicate package destination: {destination}")
+        seen_destinations.add(destination)
+        if "micorid-symbol.svg" in source_rel:
+            error("Deprecated M-shaped draft must not be included in the package.")
+
+    image_dir = SOURCE / "wallpapers/MicoridHorizon/contents/images"
+    for variant in ("dark", "light", "minimal", "login"):
+        for width, height in ((3840, 2160), (1920, 1080)):
+            image = image_dir / f"micorid-horizon-{variant}-{width}x{height}.jpg"
+            validate_jpeg(image, (width, height))
+    for size in (16, 24, 32, 48, 64, 128, 256, 512):
+        validate_png(SOURCE / f"icons/Micorid-Horizon/{size}x{size}/apps/micorid-os.png", (size, size))
+    for image in (
+        SOURCE / "identity/raster/micorid-horizon-boot-logo.png",
+        SOURCE / "boot/grub/micorid-horizon/micorid-horizon-background.png",
+        SOURCE / "boot/plymouth/micorid-horizon/micorid-horizon-boot.png",
+        SOURCE / "boot/plymouth/micorid-horizon/progress-track.png",
+        SOURCE / "boot/plymouth/micorid-horizon/progress-fill.png",
+    ):
+        validate_png(image)
+    validate_png(THEME / "preview/desktop-concept.png", (1920, 1080))
+
+    node = shutil.which("node")
+    layout = SOURCE / "plasma/look-and-feel/org.micorid.horizon/contents/layouts/org.kde.plasma.desktop-layout.js"
+    if node:
+        result = subprocess.run([node, "--check", str(layout)], capture_output=True, text=True, check=False)
+        if result.returncode:
+            error(f"Plasma layout JavaScript syntax error: {result.stderr.strip()}")
+
+    if ERRORS:
+        print("Micorid Horizon validation failed:")
+        for item in ERRORS:
+            print(f"- {item}")
+        return 1
+    print(f"Validated {len(list(SOURCE.rglob('*.svg')))} SVG files, {len(json_files)} JSON files, two KDE color schemes, install manifest, and rendered assets.")
+    if not node:
+        print("Note: Node.js not found; Plasma layout JavaScript syntax check was skipped.")
+    print("Visual Plasma/SDDM/GRUB/Plymouth runtime behavior still requires a disposable Plasma 6.3.6 VM.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

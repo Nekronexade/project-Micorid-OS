@@ -1,0 +1,26 @@
+# source path (relative to theme/) <TAB> absolute package destination
+source/color-schemes/Micorid-Horizon-0.1-Dark.colors	/usr/share/color-schemes/Micorid-Horizon-0.1-Dark.colors
+source/color-schemes/Micorid-Horizon-0.1-Light.colors	/usr/share/color-schemes/Micorid-Horizon-0.1-Light.colors
+source/plasma/look-and-feel/org.micorid.horizon	/usr/share/plasma/look-and-feel/org.micorid.horizon
+source/plasma/desktoptheme/MicoridHorizon	/usr/share/plasma/desktoptheme/MicoridHorizon
+source/aurorae/MicoridHorizon	/usr/share/aurorae/themes/MicoridHorizon
+source/icons/Micorid-Horizon	/usr/share/icons/Micorid-Horizon
+source/wallpapers/MicoridHorizon	/usr/share/wallpapers/MicoridHorizon
+source/identity/micorid-emblem-dark.svg	/usr/share/micorid-horizon/identity/micorid-emblem-dark.svg
+source/identity/micorid-emblem-light.svg	/usr/share/micorid-horizon/identity/micorid-emblem-light.svg
+source/identity/micorid-emblem-mono-dark.svg	/usr/share/micorid-horizon/identity/micorid-emblem-mono-dark.svg
+source/identity/micorid-emblem-mono-light.svg	/usr/share/micorid-horizon/identity/micorid-emblem-mono-light.svg
+source/identity/micorid-horizon-boot-logo.svg	/usr/share/micorid-horizon/identity/micorid-horizon-boot-logo.svg
+source/identity/raster	/usr/share/micorid-horizon/identity/raster
+source/boot/grub/micorid-horizon/theme.txt	/usr/share/grub/themes/micorid-horizon/theme.txt
+source/boot/grub/micorid-horizon/micorid-horizon-background.png	/usr/share/grub/themes/micorid-horizon/micorid-horizon-background.png
+source/boot/plymouth/micorid-horizon/micorid-horizon.plymouth	/usr/share/plymouth/themes/micorid-horizon/micorid-horizon.plymouth
+source/boot/plymouth/micorid-horizon/micorid-horizon.script	/usr/share/plymouth/themes/micorid-horizon/micorid-horizon.script
+source/boot/plymouth/micorid-horizon/micorid-horizon-boot.png	/usr/share/plymouth/themes/micorid-horizon/micorid-horizon-boot.png
+source/boot/plymouth/micorid-horizon/progress-track.png	/usr/share/plymouth/themes/micorid-horizon/progress-track.png
+source/boot/plymouth/micorid-horizon/progress-fill.png	/usr/share/plymouth/themes/micorid-horizon/progress-fill.png
+source/gtk/gtk-3.0-dark-settings.ini	/usr/share/doc/micorid-horizon/gtk-presets/gtk-3.0-dark-settings.ini
+source/gtk/gtk-3.0-light-settings.ini	/usr/share/doc/micorid-horizon/gtk-presets/gtk-3.0-light-settings.ini
+source/gtk/gtk-4.0-dark-settings.ini	/usr/share/doc/micorid-horizon/gtk-presets/gtk-4.0-dark-settings.ini
+source/gtk/gtk-4.0-light-settings.ini	/usr/share/doc/micorid-horizon/gtk-presets/gtk-4.0-light-settings.ini
+docs	/usr/share/doc/micorid-horizon

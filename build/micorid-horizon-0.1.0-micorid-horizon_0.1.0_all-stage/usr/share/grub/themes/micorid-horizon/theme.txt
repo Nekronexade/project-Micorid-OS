@@ -1,0 +1,17 @@
+# GRUB theme asset prototype. Copying this file into /etc/default/grub is
+# intentionally outside the package and is not performed by any script here.
+desktop-image: "micorid-horizon-background.png"
+desktop-color: "#0B1420"
+title-text: ""
+
++ boot_menu {
+  left = 24%
+  top = 34%
+  width = 52%
+  height = 42%
+  item_font = "Unifont Regular 16"
+  item_color = "#C1CDD0"
+  selected_item_color = "#55D8C8"
+  item_height = 34
+  item_padding = 8
+}
