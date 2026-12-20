@@ -19,6 +19,7 @@ public:
     Q_INVOKABLE QString setAutoUpdate(bool enabled);
 
 private:
+    QString disableWatcherIfActive();
     QString runEngine(const QStringList &arguments, QString *output = nullptr) const;
     QString runSystemd(const QStringList &arguments) const;
 };
