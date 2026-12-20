@@ -102,7 +102,7 @@ KCMUtils.SimpleKCM {
 
         Controls.Switch {
             Kirigami.FormData.label: qsTr("Automatic updates")
-            text: qsTr("Adapt when the desktop wallpaper changes")
+            text: qsTr("Adapt when the desktop wallpaper changes (wallpaper mode only)")
             checked: !!root.paletteState.auto_update
             enabled: !root.busy
             onToggled: {
