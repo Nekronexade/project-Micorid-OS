@@ -18,6 +18,13 @@ EXPECTED_PAYLOAD = {
     "./etc/calamares/branding/micorid-horizon/micorid-horizon-app-icon.svg",
     "./etc/calamares/branding/micorid-horizon/micorid-horizon-boot-logo.svg",
 }
+EXPECTED_DIRECTORIES = {
+    "./",
+    "./etc/",
+    "./etc/calamares/",
+    "./etc/calamares/branding/",
+    "./etc/calamares/branding/micorid-horizon/",
+}
 
 
 @unittest.skipUnless(shutil.which("dpkg-deb"), "dpkg-deb is required for package tests")
@@ -43,10 +50,24 @@ class BrandingPackageTests(unittest.TestCase):
                 ["dpkg-deb", "--contents", str(package)],
                 check=True, capture_output=True, text=True,
             ).stdout
-            payload = {
-                line.split()[-1] for line in listing.splitlines() if line.split()
-            }
-            self.assertEqual(payload, EXPECTED_PAYLOAD)
+            files = set()
+            directories = set()
+            unexpected_entries = []
+            for line in listing.splitlines():
+                columns = line.split()
+                if len(columns) < 6:
+                    continue
+                mode, path = columns[0], columns[-1]
+                if mode.startswith("d"):
+                    directories.add(path)
+                elif mode.startswith("-"):
+                    files.add(path)
+                else:
+                    unexpected_entries.append((mode, path))
+
+            self.assertEqual(files, EXPECTED_PAYLOAD)
+            self.assertEqual(directories, EXPECTED_DIRECTORIES)
+            self.assertEqual(unexpected_entries, [])
 
             control_dir = Path(temporary) / "control"
             subprocess.run(
