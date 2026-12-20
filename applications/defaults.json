@@ -4,33 +4,109 @@
   "categories": [
     {
       "name": "web-browser",
-      "candidates": ["firefox-esr.desktop"],
-      "mime_types": ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https"]
+      "candidates": [
+        "firefox-esr.desktop"
+      ],
+      "mime_types": [
+        "text/html",
+        "application/xhtml+xml",
+        "x-scheme-handler/http",
+        "x-scheme-handler/https"
+      ]
     },
     {
       "name": "file-manager",
-      "candidates": ["org.kde.dolphin.desktop"],
-      "mime_types": ["inode/directory"]
+      "candidates": [
+        "org.kde.dolphin.desktop"
+      ],
+      "mime_types": [
+        "inode/directory"
+      ]
     },
     {
       "name": "pdf-viewer",
-      "candidates": ["org.kde.okular.desktop"],
-      "mime_types": ["application/pdf"]
+      "candidates": [
+        "org.kde.okular.desktop"
+      ],
+      "mime_types": [
+        "application/pdf"
+      ]
     },
     {
       "name": "image-viewer",
-      "candidates": ["org.kde.gwenview.desktop"],
-      "mime_types": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp", "image/tiff"]
+      "candidates": [
+        "org.kde.gwenview.desktop"
+      ],
+      "mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/svg+xml",
+        "image/bmp",
+        "image/tiff"
+      ]
     },
     {
       "name": "text-editor",
-      "candidates": ["org.kde.kate.desktop"],
-      "mime_types": ["text/plain"]
+      "candidates": [
+        "org.kde.kate.desktop"
+      ],
+      "mime_types": [
+        "text/plain"
+      ]
     },
     {
       "name": "media-player",
-      "candidates": ["vlc.desktop"],
-      "mime_types": ["audio/mpeg", "audio/ogg", "audio/flac", "audio/wav", "video/mp4", "video/mpeg", "video/webm", "video/x-matroska"]
+      "candidates": [
+        "vlc.desktop"
+      ],
+      "mime_types": [
+        "audio/mpeg",
+        "audio/ogg",
+        "audio/flac",
+        "audio/wav",
+        "video/mp4",
+        "video/mpeg",
+        "video/webm",
+        "video/x-matroska"
+      ]
+    },
+    {
+      "name": "word-processor",
+      "candidates": [
+        "libreoffice-writer.desktop"
+      ],
+      "mime_types": [
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.oasis.opendocument.text",
+        "application/rtf",
+        "text/rtf"
+      ]
+    },
+    {
+      "name": "spreadsheet",
+      "candidates": [
+        "libreoffice-calc.desktop"
+      ],
+      "mime_types": [
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.oasis.opendocument.spreadsheet",
+        "text/csv"
+      ]
+    },
+    {
+      "name": "presentation",
+      "candidates": [
+        "libreoffice-impress.desktop"
+      ],
+      "mime_types": [
+        "application/vnd.ms-powerpoint",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.oasis.opendocument.presentation"
+      ]
     }
   ]
 }
