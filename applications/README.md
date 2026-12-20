@@ -1,49 +1,62 @@
 # Application Defaults
 
-Micorid OS aims to provide sensible default applications while allowing people to choose alternatives. This directory records the design and integration requirements before defaults are added to an installable system image.
+Micorid OS aims to provide sensible default applications while allowing people to choose alternatives. This directory defines the initial application set and the safe way to generate distribution defaults.
 
-## Goals
+You do not need to know Linux commands to understand the goal: when someone opens a folder, PDF, picture, web link, or text file, Micorid should use a suitable application if that application is installed.
 
-- Use standard Debian packages and desktop integration.
-- Respect KDE Plasma's Preferred Applications settings and the XDG desktop-entry and MIME-association standards.
-- Make defaults easy to change through normal desktop settings.
-- Never force an application that is not installed or available.
-- Keep user choices separate from distribution-provided initial defaults.
-- Avoid replacing Debian's APT or inventing a separate application-management system.
+## Initial application choices
 
-## Initial application categories
+The defaults manifest in `defaults.json` lists the preferred desktop application for common tasks:
 
-The first implementation should cover these everyday tasks:
+| Task | Preferred application | Desktop file |
+|---|---|---|
+| Web browsing | Firefox ESR | `firefox-esr.desktop` |
+| File management | KDE Dolphin | `org.kde.dolphin.desktop` |
+| PDF documents | KDE Okular | `org.kde.okular.desktop` |
+| Images | KDE Gwenview | `org.kde.gwenview.desktop` |
+| Text files | KDE Kate | `org.kde.kate.desktop` |
+| Audio and video | VLC | `vlc.desktop` |
 
-| Category | Expected integration |
-|---|---|
-| Web browser | Preferred browser and common web links |
-| File manager | Folders and file-manager requests |
-| Mail | Mail links, only when a mail client is installed |
-| Media player | Common audio and video file types |
-| Image viewer | Common image file types |
-| Text editor | Plain-text files |
-| PDF viewer | PDF documents |
+These are preferred choices, not a claim that every application is already installed. Optional applications must not be pulled onto a user's computer just to set a file association.
 
-The project has not yet selected a mandatory application for every category. The implementation must detect installed desktop applications and provide safe fallbacks rather than assuming a particular third-party app is present.
+## Generate the initial XDG defaults
 
-## Technical approach
+The generator scans installed desktop application files and selects only applications that are actually present. If a preferred application is missing, its MIME types are left unset so Debian and KDE can use their normal fallback behaviour.
 
-1. Ship distribution defaults as XDG `mimeapps.list` data only for desktop applications included in the Micorid image.
-2. Use valid desktop-file IDs and MIME types from the installed applications.
-3. Keep user-level choices in the standard user configuration location; never overwrite an existing user's preferences during upgrades.
-4. Use KDE's Preferred Applications interface where it offers a category-level choice.
-5. Validate every referenced desktop file and MIME association during packaging/CI.
-6. Test first-login behaviour, changing a default, and upgrading without losing user choices in a disposable Debian 13 KDE Plasma VM.
+From the repository root:
 
-## Safety and compatibility
+```sh
+python3 applications/scripts/generate-defaults.py \
+  --output /tmp/micorid-mimeapps.list
+```
 
-- Do not run applications as root to set defaults.
-- Do not modify the host developer's KDE configuration during development.
-- Do not assume that a browser, media player, or mail client is installed merely because a MIME type exists.
-- Do not claim a default is active until the selected desktop file is installed and the desktop environment recognises it.
-- Prefer Debian-provided applications and preserve the user's ability to install alternatives through Micorid Store.
+To test against a staging image or a temporary application directory, pass one or more explicit directories:
+
+```sh
+python3 applications/scripts/generate-defaults.py \
+  --applications-dir /path/to/staged/usr/share/applications \
+  --output /tmp/micorid-mimeapps.list
+```
+
+The output is an XDG `mimeapps.list` file. It is generated as a build artifact; the script does not install it, change the current user's settings, install applications, or run privileged commands.
+
+## Tests
+
+Run the standard-library tests without installing extra Python packages:
+
+```sh
+python3 -m unittest discover -s applications/tests -v
+```
+
+## User choice and safety
+
+- Existing user-level MIME choices must take precedence over distribution defaults.
+- The generator only selects desktop files it can find in the supplied application directories.
+- Missing optional applications are skipped rather than installed.
+- The generator writes only to the output path explicitly supplied by the caller.
+- It never edits the developer's desktop settings or runs as root.
+- The actual image package integration and first-login behaviour still need validation in a disposable Debian 13 / KDE Plasma VM.
 
 ## Status
 
-**Design foundation only.** No default application associations are installed by this document. The next implementation step is to define the actual Micorid image's included application set, then generate and validate matching XDG/KDE defaults.
+**0.2: XDG defaults generation foundation implemented.** The curated candidate list, installed-application detection, deterministic MIME association output, and unit tests are present. Integration into the Micorid image profile and runtime verification remain future work.
