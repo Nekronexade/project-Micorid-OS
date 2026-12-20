@@ -1,0 +1,16 @@
+{
+  "project": "Micorid OS",
+  "component": "installer",
+  "milestone": "4.0.1",
+  "status": "foundation",
+  "baseDistribution": "Debian 13 (Trixie)",
+  "framework": "Calamares",
+  "frameworkVersion": "3.3.14-1",
+  "configurationDestination": "/etc/calamares",
+  "installerEnabled": false,
+  "diskOperationsImplemented": false,
+  "uefiInstallationImplemented": false,
+  "userCreationImplemented": false,
+  "isoIntegrationImplemented": false,
+  "testingPolicy": "disposable-virtual-machine-only"
+}
