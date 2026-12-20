@@ -1,0 +1,10 @@
+Package: micorid-calamares-branding
+Version: 0.1.0
+Section: misc
+Priority: optional
+Architecture: all
+Maintainer: Micorid OS Project <noreply@github.com>
+Depends: calamares (>= 3.3.14-1)
+Description: Micorid Horizon branding for Calamares
+ Distribution-owned Calamares branding files for Micorid OS.
+ This package does not activate the installer or define an installation workflow.
