@@ -2,7 +2,7 @@
 
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
+#include <QRegularExpression>
 #include <QSysInfo>
 
 namespace {
@@ -37,10 +37,12 @@ QString memoryLabel(const QString &contents, const QString &key)
 QString graphicsSummary()
 {
     const QDir drmDirectory(QStringLiteral("/sys/class/drm"));
-    const QStringList entries = drmDirectory.entryList(
-        QStringList{QStringLiteral("card[0-9]*")}, QDir::Dirs | QDir::NoDotAndDotDot);
+    const QStringList candidates = drmDirectory.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    const QRegularExpression cardName(QStringLiteral("^card[0-9]+$"));
 
-    for (const QString &entry : entries) {
+    for (const QString &entry : candidates) {
+        if (!cardName.match(entry).hasMatch())
+            continue;
         const QString vendor = readTextFile(
             drmDirectory.filePath(entry + QStringLiteral("/device/vendor"))).trimmed().toLower();
 
@@ -106,8 +108,7 @@ QString SystemInformationProvider::parseProcessorModel(const QString &contents)
         if (separator < 0)
             continue;
         const QString key = line.left(separator).trimmed();
-        if (key == QStringLiteral("model name") || key == QStringLiteral("Hardware") ||
-            key == QStringLiteral("Processor")) {
+        if (key == QStringLiteral("model name") || key == QStringLiteral("Hardware")) {
             const QString value = line.mid(separator + 1).trimmed();
             if (!value.isEmpty())
                 return value;
