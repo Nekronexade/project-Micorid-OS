@@ -50,8 +50,9 @@ The interface should explain when a software service is missing, a source is not
 1. **0.1: Interface foundation.** Completed and merged.
 2. **0.2: Debian catalogue.** Implemented in the development branch; CI compilation passed. Real desktop runtime testing is still required.
 3. **0.3: Flatpak catalogue.** Implemented in the current feature branch; CI compilation and real Debian 13 runtime testing are still required.
-4. **0.4: Install and remove.** Planned. Add transactions, normal permission prompts, progress, cancellation where supported, and clear errors for both package sources.
-5. **0.5: Unified catalogue and updates.** Planned. Combine search results, improve source labels, show updates, and polish accessibility and performance.
+4. **0.4: Debian install and remove.** Implemented in this development branch; runtime testing is still required.
+5. **0.4.x: Flatpak transactions.** Planned after installation-scope and authorization handling are designed and tested.
+6. **0.5: Unified catalogue and updates.** Planned. Combine search results, improve source labels, show updates, and polish accessibility and performance.
 
 Milestones are targets, not claims that a feature is complete before its checks pass.
 
