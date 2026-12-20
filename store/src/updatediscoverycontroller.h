@@ -75,6 +75,7 @@ private:
     void setErrorMessage(const QString &value);
 
     QVector<UpdateEntry> m_entries;
+    QVector<UpdateEntry> m_allEntries;
     QPointer<PackageKit::Transaction> m_debianTransaction;
     QProcess m_flatpakProcess;
     QString m_searchTerm;
