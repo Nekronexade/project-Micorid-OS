@@ -16,6 +16,16 @@ on:
       - "store/**"
       - "utilities/**"
       - ".github/workflows/micorid-test-iso.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "iso/**"
+      - "applications/**"
+      - "theme/**"
+      - "store/**"
+      - "utilities/**"
+      - ".github/workflows/micorid-test-iso.yml"
   workflow_dispatch:
     inputs:
       publish_prerelease:
@@ -226,7 +236,7 @@ jobs:
           compression-level: 0
 
       - name: Publish an experimental GitHub pre-release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_prerelease
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_prerelease)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: micorid-horizon-test-${{ github.run_number }}
