@@ -1,0 +1,24 @@
+{
+  "framework": "Calamares",
+  "targetDistribution": "Debian 13 (Trixie)",
+  "expectedVersion": "3.3.14-1",
+  "requiredModules": [
+    "welcome",
+    "locale",
+    "keyboard",
+    "partition",
+    "users",
+    "summary",
+    "mount",
+    "unpackfs",
+    "fstab",
+    "bootloader",
+    "finished"
+  ],
+  "modulePolicy": {
+    "requiredModulesAreAvailabilityChecksOnly": true,
+    "configurationEnabled": false,
+    "diskOperationsEnabled": false,
+    "bootloaderInstallationEnabled": false
+  }
+}
