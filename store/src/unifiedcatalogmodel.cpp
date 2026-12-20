@@ -4,6 +4,7 @@
 #include "softwarecatalogmodel.h"
 
 #include <QSet>
+#include <QStringList>
 #include <algorithm>
 
 UnifiedCatalogModel::UnifiedCatalogModel(SoftwareCatalogModel *debianModel,
@@ -189,9 +190,8 @@ void UnifiedCatalogModel::rebuild()
     } else if (m_entries.isEmpty()) {
         setStatusMessage(QStringLiteral("No applications found in the selected software sources."));
     } else {
-        setStatusMessage(QStringLiteral("%1 applications from %2 sources.")
-                         .arg(m_entries.size())
-                         .arg(m_sourceFilter == QStringLiteral("all") ? 2 : 1));
+        setStatusMessage(QStringLiteral("%1 applications found in the selected sources.")
+                         .arg(m_entries.size()));
     }
 }
 
