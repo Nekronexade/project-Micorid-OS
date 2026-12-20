@@ -1,0 +1,25 @@
+{
+  "component": "micorid-horizon",
+  "framework": "Calamares 3.3.14-1",
+  "destinationRoot": "etc/calamares/branding/micorid-horizon",
+  "status": "staging-only",
+  "files": [
+    {
+      "source": "config/branding/micorid-horizon/branding.desc",
+      "destination": "etc/calamares/branding/micorid-horizon/branding.desc"
+    },
+    {
+      "source": "config/branding/micorid-horizon/micorid-horizon-app-icon.svg",
+      "destination": "etc/calamares/branding/micorid-horizon/micorid-horizon-app-icon.svg"
+    },
+    {
+      "source": "config/branding/micorid-horizon/micorid-horizon-boot-logo.svg",
+      "destination": "etc/calamares/branding/micorid-horizon/micorid-horizon-boot-logo.svg"
+    }
+  ],
+  "activation": {
+    "enabled": false,
+    "requiresSettingsConfSelection": true,
+    "installerEnabled": false
+  }
+}
