@@ -40,7 +40,7 @@ On Debian 13, open Konsole and run:
 
 ```sh
 sudo apt update
-sudo apt install build-essential cmake qt6-base-dev qt6-declarative-dev qml6-module-qtquick-controls qml6-module-qtquick-layouts
+sudo apt install build-essential cmake qt6-base-dev qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window
 ```
 
 These are development tools used to compile the application. They are not the Store itself. The preview also needs the Qt Quick Controls and Layouts runtime modules, which are normally available through Debian's QML module packages.
