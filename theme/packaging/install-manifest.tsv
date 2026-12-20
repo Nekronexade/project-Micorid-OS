@@ -17,6 +17,7 @@ source/identity/micorid-emblem-mono-dark.svg	/usr/share/micorid-horizon/identity
 source/identity/micorid-emblem-mono-light.svg	/usr/share/micorid-horizon/identity/micorid-emblem-mono-light.svg
 source/identity/micorid-horizon-boot-logo.svg	/usr/share/micorid-horizon/identity/micorid-horizon-boot-logo.svg
 source/identity/raster	/usr/share/micorid-horizon/identity/raster
+source/sddm	/usr/share/sddm/themes/micorid-horizon
 source/boot/grub/micorid-horizon/theme.txt	/usr/share/grub/themes/micorid-horizon/theme.txt
 source/boot/grub/micorid-horizon/micorid-horizon-background.png	/usr/share/grub/themes/micorid-horizon/micorid-horizon-background.png
 source/boot/plymouth/micorid-horizon/micorid-horizon.plymouth	/usr/share/plymouth/themes/micorid-horizon/micorid-horizon.plymouth
