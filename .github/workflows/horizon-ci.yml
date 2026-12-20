@@ -1,4 +1,4 @@
-name: Micorid Horizon CI
+name: Micorid OS CI
 
 on:
   push:
@@ -20,19 +20,24 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates git python3 imagemagick dpkg-dev build-essential cmake extra-cmake-modules \
-            qt6-base-dev qt6-declarative-dev libkf6coreaddons-dev \
+            qt6-base-dev qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts qml6-module-qtquick-window libkf6coreaddons-dev \
             libkf6kcmutils-dev libkf6i18n-dev nodejs
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Validate source and unit tests
+      - name: Validate Horizon source and unit tests
         run: |
           python3 theme/scripts/validate.py
           python3 -m unittest discover -s theme/color-engine/tests -v
-      - name: Build Debian package
+      - name: Build Horizon Debian package
         run: python3 theme/scripts/build-package.py
-      - name: Inspect package metadata
+      - name: Inspect Horizon package metadata
         run: |
           package="$(find dist -maxdepth 1 -name 'micorid-horizon_0.3.0_*.deb' -print -quit)"
           test -n "$package"
           dpkg-deb --info "$package"
           dpkg-deb --contents "$package" | grep -E 'kcm_micorid_horizon|micorid-horizon-wallpaper'
+      - name: Configure and build Micorid Store
+        run: |
+          cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/micorid-store-build --parallel 2

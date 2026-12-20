@@ -26,17 +26,19 @@ Micorid uses Debian as its foundation. That means it can build on Debian's estab
 
 ## What can I try today?
 
-The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer.
+The current work is focused on **Micorid Horizon**, the desktop appearance and personalisation layer, and the first part of **Micorid Store**, the planned application centre.
 
 | Component | Current status |
 |---|---|
 | Debian-based project foundation | In place |
 | Micorid Horizon 0.2 adaptive colour engine | Merged into the main branch |
 | Horizon 0.3 graphical appearance controller | Under review; needs a real KDE virtual-machine test |
+| Micorid Store 0.1 interface foundation | In development; uses sample application entries |
+| Live software catalogue and installation | Not connected yet |
 | Complete Micorid OS installer | Planned |
 | Complete bootable Micorid OS ISO | Planned |
 
-**Important:** Micorid is not yet a finished, ready-to-install operating system. The repository currently contains development components and instructions. Do not treat a theme package or development build as a complete Micorid OS installer.
+**Important:** Micorid is not yet a finished, ready-to-install operating system. The Store's first interface preview does not install software, and a theme package or development build is not a complete Micorid OS installer.
 
 ## Project progress
 
@@ -50,7 +52,7 @@ Build the base system and establish the Micorid look and feel: the desktop style
 
 Make Micorid useful for everyday computer tasks.
 
-- **Micorid Store:** a friendly graphical place to discover and manage applications.
+- **Micorid Store:** a friendly graphical place to discover and manage applications. The first interface foundation is now in development. See the [Micorid Store guide](store/README.md).
 - **Debian APT integration:** use Debian's trusted package system behind the scenes to install, update, and remove software.
 - **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
 - **Micorid utilities:** add helpful tools that make the system easier to use.
@@ -98,7 +100,7 @@ This section is intentionally kept separate from the introduction. You can skip 
 - Base distribution: Debian 13 (Trixie)
 - Desktop: KDE Plasma 6
 - Display session: Wayland
-- Main language/tooling: Python, shell scripts, CMake, Qt 6, and KDE Frameworks 6 where needed
+- Main language/tooling: Python, C++, QML, shell scripts, CMake, Qt 6, and KDE Frameworks 6 where needed
 
 ### Build the Horizon package
 
@@ -113,6 +115,10 @@ python3 theme/scripts/build-package.py
 Asset rendering requires ImageMagick 7 with SVG support. Package building requires `dpkg-deb`, CMake, Extra CMake Modules, Qt 6 development files, and KDE Frameworks 6 development files, including KCMUtils and I18n.
 
 The build script creates a Debian package in the build output. It does **not** install the package or change the active desktop.
+
+### Build the Micorid Store preview
+
+The [Store guide](store/README.md) explains the current preview and its limitations. The Store can be compiled separately with CMake; building it does not install it or change your desktop.
 
 ### Horizon documentation
 

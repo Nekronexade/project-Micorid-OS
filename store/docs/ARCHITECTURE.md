@@ -1,0 +1,64 @@
+# Micorid Store architecture
+
+This document explains how the Store is intended to work. It separates the visible application from the system service that performs package operations.
+
+## Main parts
+
+### 1. User interface
+
+The desktop interface is built with Qt 6 and QML. It is responsible for:
+
+- Searching and browsing applications.
+- Showing names, icons, descriptions, categories, and installed state.
+- Displaying application details.
+- Showing installation, removal, and update progress.
+- Explaining errors in language a desktop user can understand.
+
+The interface must remain responsive while a package operation is running.
+
+### 2. Software-management service
+
+Debian's package tools remain the source of truth for installed software and package changes.
+
+The preferred integration is PackageKit through its supported D-Bus interface and Qt 6 library. Debian Trixie provides the Qt 6 development package as `libpackagekitqt6-dev`. PackageKit can provide operations such as searching, installing, removing, and updating software through a system service.
+
+APT remains the underlying Debian package system. Micorid Store must not create a second package database or directly edit dpkg's internal state.
+
+### 3. Permission handling
+
+Installing or removing system software requires administrator authorization. The Store must rely on the system's supported authorization flow, such as PolicyKit prompts raised by the package service.
+
+The Store must not:
+
+- Run itself as root.
+- ask users to paste their password into the Store.
+- build shell commands from application names or search text.
+- silently install, remove, or update software.
+- bypass package-manager locks or overwrite package databases.
+
+### 4. Error handling
+
+The interface should translate common service errors into useful explanations, including:
+
+- The software service is unavailable.
+- The package catalogue could not be refreshed.
+- A package could not be found.
+- Another package operation is already running.
+- Permission was not granted.
+- The network connection was interrupted.
+- The package operation failed and Debian reported a reason.
+
+Technical details may be available in an expandable section for troubleshooting.
+
+## Development milestones
+
+1. **0.1: Interface foundation.** Create the application window, category navigation, sample cards, search filtering, and detail view. The current source is this milestone.
+2. **0.2: Catalogue connection.** Query the Debian software service and show real package results and installed status.
+3. **0.3: Package transactions.** Add install and remove operations, permission prompts, progress, cancellation where supported, and clear errors.
+4. **0.4: Updates and polish.** Show available updates, refresh status, improve accessibility, and complete visual and virtual-machine testing.
+
+Milestones are targets, not claims that a feature is already complete.
+
+## Performance goals
+
+Micorid Store should remain comfortable on entry-level computers. Keep the interface lightweight, avoid background polling, load application details only when needed, and keep package-service work asynchronous.
