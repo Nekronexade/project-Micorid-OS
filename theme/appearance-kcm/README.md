@@ -5,7 +5,7 @@ The System Settings module is a KF6 QML KCM. It is compiled as part of the archi
 On Debian 13, install the build tools and development headers first:
 
 ```sh
-sudo apt install cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev \
+sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev \
   libkf6coreaddons-dev libkf6kcmutils-dev libkf6i18n-dev dpkg-dev
 ```
 
