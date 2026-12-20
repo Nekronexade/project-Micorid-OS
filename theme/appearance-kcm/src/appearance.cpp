@@ -27,7 +27,6 @@ const QMap<QString, QString> presetColours{
 AppearanceModule::AppearanceModule(QObject *parent, const KPluginMetaData &metaData)
     : KQuickConfigModule(parent, metaData)
 {
-    setButtons(Apply | Default);
 }
 
 QString AppearanceModule::runEngine(const QStringList &arguments, QString *output) const
@@ -154,6 +153,9 @@ QString AppearanceModule::setAutoUpdate(bool enabled)
         : QStringList{QStringLiteral("disable"), QStringLiteral("--now"), QStringLiteral("micorid-horizon-wallpaper.path")};
 
     if (enabled) {
+        if (const QString error = runSystemd({QStringLiteral("daemon-reload")}); !error.isEmpty()) {
+            return error;
+        }
         if (const QString error = runSystemd(action); !error.isEmpty()) {
             return error;
         }
