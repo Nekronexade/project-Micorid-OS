@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a data-only, reproducible Debian package without touching the host."""
+"""Build Horizon assets and the native KDE settings module without installing them."""
 from pathlib import Path
 import argparse
 import os
@@ -9,8 +9,7 @@ import sys
 
 THEME = Path(__file__).resolve().parents[1]
 ROOT = THEME.parent
-VERSION = "0.2.0"
-DEFAULT_OUTPUT = ROOT / "dist" / f"micorid-horizon_{VERSION}_all.deb"
+VERSION = "0.3.0"
 SOURCE_DATE_EPOCH = 1_704_067_200
 
 
@@ -40,14 +39,17 @@ def copy_into_stage(source: Path, destination: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT,
+    parser.add_argument("--output", type=Path, default=None,
                         help="new .deb output path inside the repository (must not exist)")
     args = parser.parse_args()
 
     dpkg_deb = shutil.which("dpkg-deb")
     if not dpkg_deb:
         return fail("dpkg-deb is required; no package was built.")
-    output = args.output.expanduser()
+    architecture_result = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True, check=False)
+    if architecture_result.returncode:
+        return fail("dpkg could not determine the package architecture.")
+    output = args.output.expanduser() if args.output else ROOT / "dist" / f"micorid-horizon_{VERSION}_{architecture_result.stdout.strip()}.deb"
     if not output.is_absolute():
         output = ROOT / output
     output = output.resolve()
@@ -94,6 +96,31 @@ def main() -> int:
             copy_into_stage(source, destination)
         except (FileExistsError, ValueError, OSError) as exc:
             return fail(f"Cannot stage manifest line {line_number} ({destination_rel}): {exc}")
+
+    # Build the native KDE System Settings module into the package stage.
+    cmake = shutil.which("cmake")
+    if not cmake:
+        return fail("cmake is required to build the Micorid Horizon System Settings module.")
+    kcm_build = build_dir / "appearance-kcm"
+    configure = subprocess.run(
+        [cmake, "-S", str(THEME / "appearance-kcm"), "-B", str(kcm_build),
+         "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_PREFIX=/usr"],
+        cwd=ROOT, check=False,
+    )
+    if configure.returncode:
+        return fail("CMake configuration failed; install the KF6/Qt6 development dependencies.")
+    compile_result = subprocess.run(
+        [cmake, "--build", str(kcm_build), "--parallel", "2"], cwd=ROOT, check=False
+    )
+    if compile_result.returncode:
+        return fail("The Horizon System Settings module did not compile.")
+    install_env = os.environ.copy()
+    install_env["DESTDIR"] = str(stage)
+    install_result = subprocess.run(
+        [cmake, "--install", str(kcm_build)], cwd=ROOT, env=install_env, check=False
+    )
+    if install_result.returncode:
+        return fail("Could not stage the Horizon System Settings module.")
 
     # Normalize every staged mtime so package archive metadata is repeatable.
     for path in [stage, *stage.rglob("*")]:
