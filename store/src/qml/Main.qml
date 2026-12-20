@@ -17,6 +17,7 @@ ApplicationWindow {
     property string selectedCategory: "Discover"
     property string sourceFilter: unifiedCatalogModel.sourceFilter
     property var activeCatalogModel: unifiedCatalogModel
+    property bool showingUpdates: false
     property string searchText: ""
     property var selectedApp: null
 
@@ -40,15 +41,29 @@ ApplicationWindow {
     property var categories: [
         { name: "Discover", icon: "✦", mode: "all" },
         { name: "Installed", icon: "✓", mode: "installed" },
-        { name: "Available", icon: "＋", mode: "available" }
+        { name: "Available", icon: "＋", mode: "available" },
+        { name: "Updates", icon: "↻", mode: "updates" }
     ]
 
     function setCategory(category) {
         selectedCategory = category.name
-        unifiedCatalogModel.setViewMode(category.mode)
+        showingUpdates = category.mode === "updates"
+        if (showingUpdates) {
+            activeCatalogModel = updateDiscoveryController
+            if (searchText.length > 0)
+                updateDiscoveryController.search(searchText)
+            else
+                updateDiscoveryController.refresh()
+        } else {
+            activeCatalogModel = unifiedCatalogModel
+            unifiedCatalogModel.setViewMode(category.mode)
+        }
     }
 
-    Component.onCompleted: unifiedCatalogModel.refresh()
+    Component.onCompleted: {
+        unifiedCatalogModel.refresh()
+        updateDiscoveryController.refresh()
+    }
 
     component StoreButton: Button {
         property bool selected: false
@@ -195,7 +210,7 @@ ApplicationWindow {
                 }
 
                 Label {
-                    text: "MICORID STORE 0.5"
+                    text: "MICORID STORE 0.6"
                     color: "#647486"
                     font.pixelSize: 9
                     font.letterSpacing: 1
@@ -318,7 +333,8 @@ ApplicationWindow {
                 spacing: 10
 
                 Label {
-                    text: "SOFTWARE SOURCE"
+                    visible: !window.showingUpdates
+                text: "SOFTWARE SOURCE"
                     color: "#8293a4"
                     font.pixelSize: 10
                     font.bold: true
@@ -350,7 +366,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Label {
                     Layout.fillWidth: true
-                    text: window.selectedCategory === "Discover" ? "Applications" : window.selectedCategory
+                    text: window.showingUpdates ? "Available updates" : (window.selectedCategory === "Discover" ? "Applications" : window.selectedCategory)
                     color: "#edf2f6"
                     font.pixelSize: 18
                     font.weight: Font.DemiBold
@@ -457,7 +473,7 @@ ApplicationWindow {
                                             }
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: installed ? "Installed" : "Available"
+                                                text: window.showingUpdates ? "Update available" : (installed ? "Installed" : "Available")
                                                 color: "#8294a5"
                                                 font.pixelSize: 11
                                             }
@@ -477,11 +493,18 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Label {
                                             Layout.fillWidth: true
-                                            text: (source === "flatpak" ? "Flatpak" : "Debian APT") + (installed ? " · Installed" : " · Available")
+                                            text: (source === "flatpak" ? "Flatpak" : "Debian APT") + (window.showingUpdates ? " · Update" : (installed ? " · Installed" : " · Available"))
                                             color: "#718494"
                                             font.pixelSize: 10
                                         }
+                                        Label {
+                                            visible: window.showingUpdates
+                                            text: "Version " + version
+                                            color: "#9bd6cb"
+                                            font.pixelSize: 10
+                                        }
                                         Button {
+                                            visible: !window.showingUpdates
                                             text: "Details"
                                             onClicked: {
                                                 window.selectedApp = {
@@ -517,7 +540,7 @@ ApplicationWindow {
                             Layout.columnSpan: window.width < 1120 ? 2 : 3
                             Layout.fillWidth: true
                             visible: window.activeCatalogModel.count === 0 && !window.activeCatalogModel.loading
-                            text: "No applications match that search. Try another name or category."
+                            text: window.showingUpdates ? "No application updates were found. Refresh to check again." : "No applications match that search. Try another name or category."
                             color: "#9aabba"
                             horizontalAlignment: Text.AlignHCenter
                             padding: 28
@@ -528,7 +551,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: "Combined catalogue · Debian APT and Flatpak"
+                text: window.showingUpdates ? "Update discovery · Debian APT and current-user Flatpak" : "Combined catalogue · Debian APT and Flatpak"
                 color: "#728394"
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
@@ -540,7 +563,12 @@ ApplicationWindow {
         id: searchTimer
         interval: 400
         repeat: false
-        onTriggered: unifiedCatalogModel.search(window.searchText)
+        onTriggered: {
+            if (window.showingUpdates)
+                updateDiscoveryController.search(window.searchText)
+            else
+                unifiedCatalogModel.search(window.searchText)
+        }
     }
 
     Dialog {
