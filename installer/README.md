@@ -19,7 +19,7 @@ Why this approach:
 - Its modular design lets Micorid configure the welcome, language, keyboard, disk, user, installation, and completion steps.
 - The project can focus on making the installation experience clear, safe, and recognisably Micorid.
 
-The selected Debian package is currently **Calamares 3.3.14-1**. The exact package version and module availability must be checked again when the live image is assembled.
+The selected Debian package is currently **Calamares 3.3.14-1**. The exact package version and module availability are checked by the repository audit against the Debian 13 package installed in CI. The same audit must be repeated in the final live-image environment.
 
 ## Planned installation journey
 
@@ -55,6 +55,17 @@ python3 installer/scripts/detect-boot-mode.py
 
 This reports how the live environment was started. It does not install GRUB, create or change an EFI System Partition, modify firmware settings, or prove that an installation can boot. Automated tests use temporary folders to simulate the available system information.
 
+## Calamares module availability audit
+
+The repository includes a list of module IDs needed for the planned installation journey. The audit script inspects the installed Debian package and reports which plugin files are present:
+
+```sh
+sudo apt install calamares
+python3 installer/scripts/audit-calamares-modules.py
+```
+
+The audit checks package files only. It does not load the modules, confirm that their settings are correct, launch the graphical installer, or install an operating system. A module being present does not mean it is safe or ready to use. The list is a planning baseline and must be confirmed again inside the eventual live ISO.
+
 ## What this milestone does not do
 
 - It does not install Calamares on a computer.
@@ -68,10 +79,11 @@ Those features will be added in later, separately reviewed milestones.
 
 ## Developer checks
 
-Run the foundation validator from the repository root:
+Run the foundation validator and unit tests from the repository root:
 
 ```sh
 python3 installer/scripts/validate.py
+python3 -m unittest discover -s installer/tests -v
 ```
 
 This checks the project metadata and required files. Unit tests also cover the boot-mode detector. These are source-level checks, not a test of Calamares, disk operations, bootloader installation, or a real installation.
