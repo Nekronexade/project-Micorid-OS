@@ -66,11 +66,11 @@ jobs:
               python3 -m unittest discover -s theme/color-engine/tests -v
               python3 -m unittest discover -s applications/tests -v
               python3 theme/scripts/build-package.py
-              cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release
+              cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
               cmake --build /tmp/micorid-store-build --parallel 2
               DESTDIR=/workspace/iso/config/includes.chroot \
                 cmake --install /tmp/micorid-store-build
-              cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release
+              cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
               cmake --build /tmp/micorid-utilities-build --parallel 2
               ctest --test-dir /tmp/micorid-utilities-build --output-on-failure
               DESTDIR=/workspace/iso/config/includes.chroot \
