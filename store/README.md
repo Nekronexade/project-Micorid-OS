@@ -8,7 +8,7 @@ You do not need to know Linux commands to understand the Store.
 
 ## What is new in version 0.6?
 
-Version 0.6 adds update discovery for installed Debian packages and current-user Flatpak applications. The Updates section checks both sources. Debian entries show the available package version; Flatpak entries show the configured remote because Flatpak listings do not provide a reliably distinguishable remote version in all supported versions. It does not install updates. Debian package installation and removal are handled through PackageKit, while the Flatpak catalogue remains available for browsing.
+Version 0.6 adds update discovery for installed Debian packages and current-user Flatpak applications. The Updates section checks both sources. Debian entries show the available package version; Flatpak entries show the configured remote because Flatpak listings do not provide a reliably distinguishable remote version in all supported versions. It does not install updates. Debian package installation and removal are handled through PackageKit. Flatpak applications can be installed or removed for the current user.
 
 - Choose **Debian APT** to browse applications supplied by Debian through PackageKit.
 - Choose **Flatpak** to browse applications from Flatpak software sources already configured on the computer.
@@ -102,7 +102,7 @@ Building the Store does not install applications or modify software sources.
 | Unified search across both sources | Implemented in 0.5; runtime testing still required |
 | Debian and Flatpak update discovery | Implemented in 0.6; runtime testing still required |
 | Install and remove Debian applications | Implemented in 0.4; runtime testing still required |
-| Install and remove current-user Flatpak applications | Implemented in this milestone; runtime testing still required |
+| Install and remove current-user Flatpak applications | Implemented in 0.4.x; runtime testing still required |
 | Update discovery | Implemented in 0.6; runtime testing still required |
 | Update installation and management | Planned for a later milestone |
 | Debian transaction progress and error reporting | Implemented in 0.4; runtime testing still required |
