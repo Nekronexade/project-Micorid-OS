@@ -1,36 +1,42 @@
-# Micorid Horizon 0.2 implementation status
+# Micorid Horizon 0.3 implementation status
 
-Micorid Horizon is the desktop appearance component of Micorid OS. This package is not a complete operating system, installer, ISO pipeline, or release/update system.
+Micorid Horizon is the desktop appearance component of Micorid OS. It is not a complete OS installer, ISO pipeline, or release/update system.
 
 ## Included in the source package
 
-- Plasma 6 Global Theme metadata, defaults, and native layout script for the standard `/usr/share/plasma/look-and-feel/org.micorid.horizon/` location. Package installation does not activate it.
+- Plasma 6 Global Theme metadata, defaults, and native layout script.
 - Plasma desktop style assets, dark and light KDE colour schemes, wallpaper package metadata, and rendered 1920x1080 / 3840x2160 wallpapers.
-- Aurorae window-decoration prototype with rounded title-bar geometry, left-side Close / Minimize / Maximize controls, state-specific artwork, and a 110 ms state-transition setting. Runtime appearance and hit targets still need VM review.
+- Aurorae window-decoration prototype with rounded title-bar geometry and left-side window controls. Runtime appearance and hit targets still need VM review.
 - Original Micorid emblem, app icon, minimal hicolor app icon theme, and static GRUB/Plymouth assets.
-- GTK 3/4 appearance presets as documentation-only samples, plus data-only Debian packaging and static validation/build helpers.
-- A documented adaptive-colour design for future wallpaper-derived, manual, and preset palettes. This is a specification, not an implemented feature.
+- User-scoped palette engine: Micorid Default, local wallpaper histogram extraction, manual hex accents, five presets, semantic roles, contrast-aware accent foregrounds, per-user JSON persistence, KDE scheme generation, and CLI preview/apply.
+- Native KF6 QML System Settings module source under `appearance-kcm/`. It exposes default, preset, manual accent, and wallpaper-derived actions through the palette engine.
+- User-level systemd path/service units and a local Plasma config watcher for opt-in wallpaper auto-updates. The palette engine only applies changes while wallpaper mode and the explicit auto-update preference are both active.
+- Unit tests for palette roles, contrast, preset values, wallpaper-mode guards, KDE scheme generation, and wallpaper config parsing.
+- Debian packaging manifest and build helper that compiles the native KCM into an architecture-specific package.
 
-## Not included or not yet verified
+## Not yet verified
 
-- **Dedicated Micorid Settings app:** no custom Appearance/Colours control panel is included.
-- **Adaptive colours:** no wallpaper extraction, automatic wallpaper-change updates, manual colour picker, preset selector UI, or intensity slider is implemented.
-- **Full macOS-like shell behavior:** the layout uses native Plasma panels, Kickoff, system tray, digital clock, and Icons-Only Task Manager. It does not implement custom dock magnification, custom app hover animations, or custom menu/button QML.
-- **Aurorae runtime appearance:** SVG structure and metadata are statically validated, but title alignment, hit targets, state transitions, maximized-window edges, and light-scheme appearance have not been reviewed in Plasma.
-- **Full icon theme:** only the Micorid OS application icon is supplied. Folder, device, status, file-type, and symbolic icons are not implemented; other icons fall back to Breeze and hicolor through `index.theme` inheritance.
-- **Login and lock screen:** there is no SDDM greeter or custom lock-screen QML. Existing Breeze authentication components should remain in use.
-- **Splash:** no Plasma splash QML is implemented.
-- **Boot themes:** GRUB needs boot testing for font availability, scaling, and recovery menus. Plymouth remains a visual prototype and lacks encrypted-volume prompts and shutdown/resume handling; do not select it on a system that needs those flows.
-- **Applications and defaults:** Breeze remains the supported Qt/GTK styling baseline. GTK presets are not applied automatically. The Global Theme layout provides pinned launchers, but the curated application set and OS defaults are not defined here.
-- **Accessibility/performance:** no reduced-motion, screen-reader, multi-display, high-DPI, or 4 GB RAM interaction review has been run.
-- **Micorid OS integration:** this repository contains no OS installer configuration, image profile, ISO build pipeline, or ISO artifact. No ISO integration or new ISO has been produced.
+- **Native KCM:** source and CMake integration are present, but the module has not yet been compiled or loaded in System Settings. Build against Debian 13's Qt 6 / KF6 packages and verify plugin discovery, QML imports, Apply/Default behavior, and error reporting.
+- **Wallpaper watcher:** the path unit watches Plasma's desktop applet configuration and the oneshot service selects the first configured local image wallpaper. Multi-monitor selection, atomic config replacement behavior, and real Plasma signal timing need VM validation.
+- **Package:** the package builder now requires CMake, Extra CMake Modules, Qt 6 development files, and KF6 KCMUtils/I18n development files. The 0.3 package has not yet been built or inspected.
+- **Light mode:** the palette engine currently writes the dark Horizon scheme template. Light-mode application is not implemented.
+- **GTK:** GTK synchronization is not implemented; GTK apps may ignore KDE colour-scheme changes.
+- **Full macOS-like shell behavior:** native Plasma panels and widgets are used. Custom dock magnification, custom app hover animations, and custom menu/button QML are not implemented.
+- **Aurorae runtime appearance:** title alignment, hit targets, state transitions, maximized-window edges, and light-scheme appearance need Plasma review.
+- **Full icon theme:** only the Micorid OS application icon is supplied; other icons fall back to Breeze and hicolor.
+- **Login and lock screen:** no SDDM greeter or custom lock-screen QML is included.
+- **Splash and boot themes:** GRUB and Plymouth remain visual prototypes. Keep them disabled until boot, recovery, encrypted-volume, shutdown, and resume flows are tested.
+- **Applications and defaults:** the curated application set and OS defaults are not defined here.
+- **Accessibility/performance:** reduced-motion, screen-reader, multi-display, high-DPI, and 4 GB RAM interaction reviews remain outstanding.
+- **Micorid OS integration:** no installer configuration, image profile, ISO build pipeline, or ISO artifact is included.
 
 ## Required release checks
 
-1. Run the source validator and package builder from the repository root.
-2. Inspect the resulting `.deb` contents and metadata.
-3. Preview on a disposable Debian 13 / Plasma 6.3.6 Wayland VM, following `preview/README.md`.
-4. Check keyboard navigation, scaling, multiple displays, Breeze fallback, and memory use.
-5. Keep SDDM, GRUB, and Plymouth disabled until their separate runtime and recovery tests pass.
+1. Run the source validator.
+2. Install the documented Qt 6 / KF6 build dependencies and build the architecture-specific Debian package.
+3. Inspect the resulting `.deb` contents and metadata.
+4. Install and preview in a disposable Debian 13 / Plasma 6.3.6 Wayland VM.
+5. Verify System Settings module discovery, palette actions, wallpaper auto-update enable/disable, log-out/reboot persistence, keyboard navigation, scaling, multi-display behavior, and memory use.
+6. Keep SDDM, GRUB, and Plymouth disabled until their separate runtime and recovery tests pass.
 
-Do not activate the Global Theme or alter login/boot settings on a daily-use desktop during development.
+Do not activate unfinished login or boot settings on a daily-use desktop.

@@ -1,55 +1,35 @@
 # Micorid Horizon adaptive colour system
 
-**Status: design specification only.** This document records the intended user experience. Horizon 0.2 does not include a wallpaper colour extractor, live palette service, colour picker UI, or dedicated Appearance settings app.
+**Implementation status:** the user-scoped palette engine and first native KDE System Settings controller are implemented in source. The KCM build and Plasma runtime behavior still require validation on Debian 13 / Plasma 6.3.6.
 
-## User-facing controls
+## User-facing modes
 
-Place the controls under **Micorid Settings → Appearance → Colours** when the settings experience is implemented.
+1. **Micorid Default:** the standard Horizon midnight-navy and aurora-teal palette.
+2. **Wallpaper colours:** local ImageMagick histogram extraction derives a representative accent from the selected wallpaper.
+3. **Manual:** a user-supplied hexadecimal accent. Wallpaper changes never override this mode.
+4. **Presets:** Midnight Aurora, Warm Pearl, Copper Night, Ocean Glass, and Violet Dusk.
 
-Users must be able to choose one of these sources:
+The native **Micorid Horizon** KCM is designed for KDE System Settings under Personalization. It provides preset selection, manual accent entry, a local wallpaper picker, wallpaper extraction, and an explicit automatic-update switch.
 
-1. **Micorid Default** — the standard Horizon navy/teal palette.
-2. **Wallpaper colours** — derive a coordinated palette from the current desktop wallpaper.
-3. **Manual** — choose the accent colour and adjust the palette without wallpaper changes overriding it.
-4. **Presets** — choose a curated palette such as Midnight Aurora, Warm Pearl, or Copper Night.
+## Semantic palette
 
-Wallpaper mode must include a clearly visible **Automatically update when wallpaper changes** toggle. Users may turn it off and retain the currently selected wallpaper-derived palette. Manual mode must never be silently replaced by a wallpaper update. Provide a preview and an explicit Apply action so changing a wallpaper or previewing a colour does not unexpectedly alter the desktop.
-
-A colour-intensity control may adjust the strength of accent and tonal surfaces while preserving readable text and status colours.
-
-## Palette generation
-
-Generate semantic roles rather than recolouring every widget independently. At minimum, provide:
-
-- canvas, surface, raised surface, and floating surface;
-- primary, secondary, tertiary, and disabled text;
-- border and divider;
-- accent, accent-hover, accent-pressed, and text-on-accent;
-- positive, caution, negative, and information roles.
-
-Wallpaper extraction should identify a representative source colour, avoid letting a single bright pixel dominate, and derive coordinated light and dark tonal palettes. Keep the Micorid Default palette available as a one-click reset.
+The engine generates canvas, surface, raised surface, primary and secondary text, border, accent, accent-hover, accent-pressed, text-on-accent, and positive/caution/negative/information roles. It uses WCAG relative luminance to choose a readable foreground for the accent selection surface. The current KDE writer applies the dark Horizon scheme template; light-mode synchronization is not implemented.
 
 ## Desktop integration
 
-- Export a KDE colour scheme for Plasma and Qt applications.
-- Apply GTK 3/4 settings only through supported per-user settings; treat GTK integration as best-effort because individual applications may ignore desktop theme settings.
-- Do not claim that every application can be recoloured.
-- Persist the selected mode and palette in the user's configuration, not in system-wide files.
-- Do not require root privileges for appearance changes.
+- Generated KDE colour schemes are written only to `~/.local/share/color-schemes/` and applied with `plasma-apply-colorscheme`.
+- Mode and palette state are stored under `~/.config/micorid-horizon/` with user-only permissions.
+- The KCM calls the engine with QProcess argument lists, not through a shell.
+- No root privileges or system-wide user-preference writes are required.
+- GTK synchronization is not implemented; individual GTK applications may ignore KDE colour schemes.
+- Wallpaper extraction is local. No wallpaper or palette data is uploaded.
 
-## Performance, accessibility, and privacy
+## Wallpaper update behavior
 
-- No resident background daemon is required for the first implementation. Recalculate only when the user applies a wallpaper, changes the toggle, or requests a new palette.
-- Keep extraction local. Do not upload wallpapers or palette data.
-- Check foreground/background contrast for every generated semantic pair and retain accessible status distinctions that do not rely on colour alone.
-- Respect reduced-motion settings, keyboard navigation, focus visibility, and display scaling.
-- Provide a stable fallback to the Micorid Default palette if extraction fails or a wallpaper format cannot be read.
+The controller enables/disables a systemd **user** path unit. It watches `~/.config/plasma-org.kde.plasma.desktop-appletsrc` and starts a oneshot user service after Plasma updates that file. The service reads local image wallpaper paths and invokes `wallpaper-changed PATH`. The engine applies a new palette only if the selected mode is wallpaper and the explicit auto-update preference is on. Manual, default, and preset modes are protected.
 
-## Acceptance checks for a future implementation
+The current prototype uses the first configured local image wallpaper when multiple monitors have different backgrounds. It does not run a permanent daemon.
 
-- Turning automatic updates off prevents later wallpaper changes from changing the palette.
-- Manual selections remain unchanged after wallpaper changes and logins.
-- Preview does not apply until the user confirms.
-- Light and dark variants retain readable text and focus indicators.
-- Qt/KDE and supported GTK apps receive the expected palette; unsupported apps are clearly treated as exceptions.
-- No always-on process or network connection is needed for ordinary palette use.
+## Validation and remaining work
+
+Unit tests cover semantic roles, invalid manual colours, contrast, presets, wallpaper-mode guards, KDE scheme generation, and parsing of Plasma wallpaper configuration. The repository validator checks Python syntax and required integration files. Remaining work includes compiling/loading the KCM, Plasma VM testing, light-mode application, GTK best-effort synchronization, multi-monitor wallpaper selection, and accessibility/performance review.

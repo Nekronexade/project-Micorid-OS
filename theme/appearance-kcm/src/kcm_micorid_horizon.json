@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Micorid OS contributors"
+            }
+        ],
+        "Category": "Personalization",
+        "Description": "Configure Micorid Horizon colours and wallpaper adaptation",
+        "Icon": "preferences-desktop-theme-global",
+        "Id": "kcm_micorid_horizon",
+        "License": "GPL-2.0-or-later",
+        "Name": "Micorid Horizon",
+        "Version": "0.3.0"
+    }
+}

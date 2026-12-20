@@ -1,0 +1,38 @@
+name: Micorid Horizon CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - "release/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git python3 imagemagick dpkg-dev build-essential cmake extra-cmake-modules \
+            qt6-base-dev qt6-declarative-dev libkf6coreaddons-dev \
+            libkf6kcmutils-dev libkf6i18n-dev nodejs
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate source and unit tests
+        run: |
+          python3 theme/scripts/validate.py
+          python3 -m unittest discover -s theme/color-engine/tests -v
+      - name: Build Debian package
+        run: python3 theme/scripts/build-package.py
+      - name: Inspect package metadata
+        run: |
+          package="$(find dist -maxdepth 1 -name 'micorid-horizon_0.3.0_*.deb' -print -quit)"
+          test -n "$package"
+          dpkg-deb --info "$package"
+          dpkg-deb --contents "$package" | grep -E 'kcm_micorid_horizon|micorid-horizon-wallpaper'

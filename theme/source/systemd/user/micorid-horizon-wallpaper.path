@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the Plasma wallpaper configuration for Micorid Horizon
+
+[Path]
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+Unit=micorid-horizon-wallpaper.service
+
+[Install]
+WantedBy=default.target
