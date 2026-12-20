@@ -26,4 +26,7 @@ class PaletteTests(unittest.TestCase):
         self.assertIn("[Colors:Window]",rendered)
         self.assertIn("ColorScheme=Micorid-Horizon-User",rendered)
         self.assertIn("Name=Micorid Horizon User Palette",rendered)
+        selected=engine.rgb(engine.derive_palette("#4E91C4")["accent"])
+        selection_section=rendered.split("[Colors:Selection]",1)[1].split("[",1)[0]
+        self.assertIn("BackgroundNormal="+",".join(map(str,selected)),selection_section)
 if __name__=="__main__": unittest.main()
