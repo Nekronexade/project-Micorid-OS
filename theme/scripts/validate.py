@@ -170,7 +170,7 @@ def main() -> int:
         error("Missing user-scoped Horizon palette engine.")
     else:
         syntax = subprocess.run(
-            [sys.executable, "-c", "from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(engine)],
+            [sys.executable, "-c", "import sys; from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(engine)],
             capture_output=True, text=True, check=False,
         )
         if syntax.returncode:
@@ -189,7 +189,7 @@ def main() -> int:
         error("Missing Plasma wallpaper-change watcher.")
     else:
         syntax = subprocess.run(
-            [sys.executable, "-c", "from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(watcher)],
+            [sys.executable, "-c", "import sys; from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(watcher)],
             capture_output=True, text=True, check=False,
         )
         if syntax.returncode:
