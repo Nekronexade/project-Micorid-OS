@@ -36,7 +36,7 @@ The GitHub Actions workflow `.github/workflows/micorid-test-iso.yml`:
 3. Creates a Debian live-build configuration for amd64.
 4. Builds the live filesystem and hybrid ISO.
 5. Creates SHA-256 and build metadata files.
-6. Uploads a downloadable Actions artifact. A manually started build can also publish an explicitly labelled GitHub pre-release.
+6. Uploads a downloadable Actions artifact. After the PR is merged, a successful main-branch build automatically publishes an explicitly labelled GitHub pre-release. Manual dispatch is available for retries.
 
 The ISO build runs on GitHub-hosted infrastructure. It does not run on or modify the maintainer's computer.
 
