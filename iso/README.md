@@ -77,3 +77,5 @@ The workflow produces:
 - `release-notes.md`
 
 A successful CI build proves that the image was assembled. It does not prove that it boots or that the graphical applications work. Record VirtualBox results separately.
+
+GitHub limits each Release asset to under 2 GiB. If the ISO is larger, the workflow keeps the complete ISO in the Actions artifact and splits the Release copy into numbered parts under that limit. Download all parts into one folder, then join and verify them using the instructions in the Release's REASSEMBLE.txt file. The checksum file is for the complete reconstructed ISO.
