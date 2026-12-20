@@ -87,8 +87,8 @@ def make_scheme(palette,base_path=None):
         if line.startswith("["): section=line
         if "=" in line and not line.lstrip().startswith("#"):
             key,value=line.split("=",1)
-            if section=="[Colors:Selection]" and key=="BackgroundNormal": line=f"{key}={','.join(map(str,rgb(palette[\'accent\'])))}"
-            elif section=="[Colors:Selection]" and key=="BackgroundAlternate": line=f"{key}={','.join(map(str,rgb(palette[\'accent_pressed\'])))}"
+            if section=="[Colors:Selection]" and key=="BackgroundNormal": line=f"{key}={selection_accent}"
+            elif section=="[Colors:Selection]" and key=="BackgroundAlternate": line=f"{key}={selection_pressed}"
             elif key in replacements: line=f"{key}={','.join(map(str,rgb(replacements[key])))}"
             if section=="[General]" and key=="ColorScheme": line=f"ColorScheme={SCHEME_NAME}"
             if section=="[General]" and key=="Name": line="Name=Micorid Horizon User Palette"
