@@ -181,7 +181,7 @@ def main() -> int:
         )
         if tests.returncode:
             error(f"Palette engine unit tests failed: {tests.stderr.strip()} {tests.stdout.strip()}")
-    if not any(line.startswith("color-engine\\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
+    if not any(line.startswith("color-engine\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
         error("Palette engine is missing from the Debian install manifest.")
 
     if ERRORS:
