@@ -8,6 +8,7 @@
 #include "softwaretransactioncontroller.h"
 #include "flatpaktransactioncontroller.h"
 #include "updatediscoverycontroller.h"
+#include "updatetransactioncontroller.h"
 
 int main(int argc, char *argv[])
 {
@@ -22,6 +23,7 @@ int main(int argc, char *argv[])
     SoftwareTransactionController transactionController;
     FlatpakTransactionController flatpakTransactionController;
     UpdateDiscoveryController updateDiscoveryController;
+    UpdateTransactionController updateTransactionController;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("catalogModel"), &catalogModel);
@@ -30,6 +32,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("softwareTransactionController"), &transactionController);
     engine.rootContext()->setContextProperty(QStringLiteral("flatpakTransactionController"), &flatpakTransactionController);
     engine.rootContext()->setContextProperty(QStringLiteral("updateDiscoveryController"), &updateDiscoveryController);
+    engine.rootContext()->setContextProperty(QStringLiteral("updateTransactionController"), &updateTransactionController);
     engine.loadFromModule(QStringLiteral("Micorid.Store"), QStringLiteral("Main"));
 
     if (engine.rootObjects().isEmpty()) {
