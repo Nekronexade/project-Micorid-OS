@@ -42,7 +42,8 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Micorid Store 0.7 update management | Merged into main; runtime testing still required |
 | Live software catalogues | Implemented in Store 0.2–0.5; runtime testing still required |
 | Application install and removal | Implemented in Store 0.4; runtime testing still required |
-| Complete Micorid OS installer | Planned |
+| Micorid installer foundation | In development; Calamares selected, no disk-writing features enabled |
+| Complete Micorid OS installer | Planned; installation workflow and VM testing still required |
 | Complete bootable Micorid OS ISO | Planned |
 
 **Important:** Micorid is not yet a finished, ready-to-install operating system. The Store's first interface preview does not install software, and a theme package or development build is not a complete Micorid OS installer.
@@ -66,7 +67,11 @@ Make Micorid useful for everyday computer tasks.
 
 ### Phase 4: Installation system
 
-Create the installer that guides someone through setting up Micorid on a computer. This includes support for modern UEFI computers, disk setup, user accounts, and first-start setup.
+**In progress.** The installer foundation now selects Debian's Calamares framework and defines Micorid's configuration boundary and disk-safety rules. The current work does not install an OS or modify disks.
+
+The remaining work is to build Micorid's branded installation flow, validate the available Calamares modules, add safe disk setup, configure user accounts, support UEFI boot installation, and complete first-start checks. Every disk-writing step must be tested using disposable virtual-machine disks before it is considered ready.
+
+See the [installer guide](installer/README.md) and [architecture notes](installer/docs/ARCHITECTURE.md).
 
 ### Phase 5: Bootable ISO
 
@@ -122,6 +127,17 @@ python3 theme/scripts/build-package.py
 Asset rendering requires ImageMagick 7 with SVG support. Package building requires `dpkg-deb`, CMake, Extra CMake Modules, Qt 6 development files, and KDE Frameworks 6 development files, including KCMUtils and I18n.
 
 The build script creates a Debian package in the build output. It does **not** install the package or change the active desktop.
+
+### Validate the installer foundation
+
+Run the source-structure check from the repository root:
+
+```sh
+python3 installer/scripts/validate.py
+python3 -m unittest discover -s installer/tests -v
+```
+
+These checks do not launch Calamares or test disk, account, bootloader, or installation operations.
 
 ### Build the Micorid Store preview
 
