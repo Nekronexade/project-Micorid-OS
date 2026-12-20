@@ -9,6 +9,7 @@
   "configurationDestination": "/etc/calamares",
   "installerEnabled": false,
   "diskOperationsImplemented": false,
+  "firmwareModeDetectionImplemented": true,
   "uefiInstallationImplemented": false,
   "userCreationImplemented": false,
   "isoIntegrationImplemented": false,
