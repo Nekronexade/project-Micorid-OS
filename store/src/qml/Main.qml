@@ -249,7 +249,7 @@ ApplicationWindow {
                     id: searchField
                     Layout.preferredWidth: 290
                     Layout.preferredHeight: 44
-                    placeholderText: "Search applications"
+                    placeholderText: window.showingUpdates ? "Search updates" : "Search applications"
                     leftPadding: 42
                     color: "#edf3f7"
                     placeholderTextColor: "#7e8d9b"
