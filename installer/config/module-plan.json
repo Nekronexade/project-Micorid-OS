@@ -1,0 +1,32 @@
+{
+  "framework": "Calamares",
+  "frameworkVersion": "3.3.14-1",
+  "targetDistribution": "Debian 13 (Trixie)",
+  "status": "planning-only",
+  "configurationEnabled": false,
+  "installerEnabled": false,
+  "diskOperationsEnabled": false,
+  "bootloaderInstallationEnabled": false,
+  "proposedViewModules": [
+    { "id": "welcome", "purpose": "Introduce Micorid OS and explain the installation choices." },
+    { "id": "locale", "purpose": "Choose language and regional settings." },
+    { "id": "keyboard", "purpose": "Choose the keyboard layout." },
+    { "id": "partition", "purpose": "Present installation destination and disk-layout choices after safety review." },
+    { "id": "users", "purpose": "Collect the account details needed for the installed system." },
+    { "id": "summary", "purpose": "Show the choices and request explicit confirmation before installation." },
+    { "id": "finished", "purpose": "Report completion and offer the appropriate next step." }
+  ],
+  "proposedJobModules": [
+    { "id": "mount", "purpose": "Mount the approved target filesystems during an installation." },
+    { "id": "unpackfs", "purpose": "Place the selected live-system filesystem onto the approved target." },
+    { "id": "fstab", "purpose": "Create target filesystem mount configuration." },
+    { "id": "bootloader", "purpose": "Configure the bootloader after firmware and disk-layout support is implemented and tested." }
+  ],
+  "safetyNotes": [
+    "This file is a design plan, not an active Calamares configuration.",
+    "The listed modules must not be enabled merely because the Debian package contains them.",
+    "No disk operation may run before the user reviews the exact target and confirms the installation.",
+    "All disk-writing development tests must use disposable virtual-machine disks.",
+    "Module names, settings, and job order must be checked against the exact Calamares package inside the future live image."
+  ]
+}

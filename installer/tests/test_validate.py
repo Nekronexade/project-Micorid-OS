@@ -1,4 +1,4 @@
-"""Unit tests for the installer foundation metadata."""
+"""Unit tests for the installer foundation and inactive configuration plan."""
 import importlib.util
 import json
 from pathlib import Path
@@ -18,6 +18,9 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertEqual(metadata["framework"], "Calamares")
         self.assertEqual(metadata["configurationDestination"], "/etc/calamares")
         self.assertFalse(metadata["installerEnabled"])
+        self.assertTrue(metadata["configurationPlanImplemented"])
+        self.assertTrue(metadata["brandingManifestImplemented"])
+        self.assertFalse(metadata["configurationEnabled"])
         self.assertFalse(metadata["diskOperationsImplemented"])
         self.assertTrue(metadata["firmwareModeDetectionImplemented"])
         self.assertFalse(metadata["uefiInstallationImplemented"])
@@ -31,6 +34,25 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertFalse(audit["modulePolicy"]["configurationEnabled"])
         self.assertFalse(audit["modulePolicy"]["diskOperationsEnabled"])
         self.assertFalse(audit["modulePolicy"]["bootloaderInstallationEnabled"])
+
+    def test_module_plan_only_references_audited_modules(self):
+        audit = json.loads((ROOT / "installer/module-audit.json").read_text(encoding="utf-8"))
+        plan = json.loads((ROOT / "installer/config/module-plan.json").read_text(encoding="utf-8"))
+        available = set(audit["requiredModules"])
+        planned = {item["id"] for key in ("proposedViewModules", "proposedJobModules") for item in plan[key]}
+        self.assertEqual(planned, available)
+        self.assertEqual(plan["status"], "planning-only")
+        self.assertFalse(plan["configurationEnabled"])
+        self.assertFalse(plan["installerEnabled"])
+        self.assertFalse(plan["diskOperationsEnabled"])
+        self.assertFalse(plan["bootloaderInstallationEnabled"])
+
+    def test_branding_manifest_is_design_only(self):
+        branding = json.loads((ROOT / "installer/config/branding.json").read_text(encoding="utf-8"))
+        self.assertEqual(branding["project"], "Micorid OS")
+        self.assertEqual(branding["status"], "design-only")
+        self.assertFalse(branding["enabled"])
+        self.assertTrue(branding["accessibility"])
 
     def test_configuration_is_not_active_yet(self):
         self.assertFalse((ROOT / "installer/config/settings.conf").exists())

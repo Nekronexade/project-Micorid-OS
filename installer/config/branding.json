@@ -1,0 +1,27 @@
+{
+  "project": "Micorid OS",
+  "component": "Calamares installer branding",
+  "status": "design-only",
+  "enabled": false,
+  "productName": "Micorid OS",
+  "welcomeTitle": "Welcome to Micorid OS",
+  "visualDirection": {
+    "theme": "Micorid Horizon",
+    "style": "midnight graphite with warm pearl surfaces",
+    "accent": "aurora teal",
+    "secondaryAccent": "copper",
+    "identity": "Use the approved Micorid geometric mark and project artwork. Do not create a substitute logo."
+  },
+  "assetRequirements": {
+    "logo": "A project-approved Micorid geometric logo in a format supported by the final Calamares branding package.",
+    "wallpaper": "A project-approved Micorid Horizon installer background.",
+    "slideshow": "Optional explanatory slides with readable text and accessible contrast."
+  },
+  "accessibility": [
+    "Keep text readable against all backgrounds.",
+    "Do not communicate status using colour alone.",
+    "Keep navigation labels clear and consistent.",
+    "Avoid decorative animation that delays or obstructs installation."
+  ],
+  "safety": "Branding does not enable Calamares, configure installation modules, or perform disk operations."
+}

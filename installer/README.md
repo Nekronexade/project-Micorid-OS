@@ -4,24 +4,19 @@ The Micorid installer is the part of the project that will guide someone through
 
 ## Current status
 
-**Phase 4 has started. The installer is not ready to install an operating system yet.**
+**Phase 4 is in configuration planning. The installer is not ready to install an operating system yet.**
 
-The installer foundation establishes the framework, project-specific configuration location, safety rules, and validation. It now includes a read-only firmware-mode check and a package audit that inventories the Calamares modules supplied by Debian 13. Neither feature scans, formats, repartitions, or writes to any disk.
+The project has selected Debian's Calamares framework, added read-only firmware-mode detection, checked the Debian 13 package's module inventory, and created inactive plans for the installer workflow and Micorid branding. These steps do not launch an installer or write to a disk.
 
 ## Installer foundation
 
-Micorid will use **Calamares**, the established graphical installer framework available in Debian 13 (Trixie). Micorid will provide its own branding and configuration rather than modifying Calamares itself.
+Micorid will use **Calamares**, the graphical installer framework available in Debian 13 (Trixie). Micorid will provide its own branding and configuration rather than modifying Calamares itself.
 
-Why this approach:
-
-- It gives Micorid a real graphical installer framework instead of making us invent disk-management and installation machinery from scratch.
-- Debian 13 provides a packaged Calamares release built for the Debian ecosystem.
-- Its modular design lets Micorid configure the welcome, language, keyboard, disk, user, installation, and completion steps.
-- The project can focus on making the installation experience clear, safe, and recognisably Micorid.
-
-The selected Debian package is currently **Calamares 3.3.14-1**. The exact package version and module availability are checked by the repository audit against the Debian 13 package installed in CI. The same audit must be repeated in the final live-image environment.
+The selected Debian package is currently **Calamares 3.3.14-1**. The package version and module availability are checked in Debian CI. The same audit must be repeated in the final live-image environment.
 
 ## Planned installation journey
+
+The current design plan proposes:
 
 1. Welcome and installation readiness.
 2. Language, region, and keyboard.
@@ -31,62 +26,63 @@ The selected Debian package is currently **Calamares 3.3.14-1**. The exact packa
 6. Installation progress and final restart prompt.
 7. First-start checks after the installed system boots.
 
-The exact page order may change after the first virtual-machine prototype.
+The exact page and job order must be verified against the actual live image before an active configuration is created. See [the inactive module plan](config/module-plan.json).
+
+## Micorid visual identity
+
+The installer will follow the Micorid Horizon visual direction: midnight graphite, warm pearl, aurora teal, and copper accents. The design manifest records artwork and accessibility requirements, but does not contain or activate Calamares branding files yet. See [the branding design manifest](config/branding.json).
 
 ## Disk safety rules
 
 - The installer must clearly identify the selected physical drive and its capacity.
-- No disk may be changed before the user reaches the final review and explicitly confirms the installation.
+- No disk may be changed before the user reviews the final choices and explicitly confirms the installation.
 - The review page must explain when existing data on the selected drive will be erased.
-- Automatic partitioning must never be described as data-preserving unless that behavior has been verified.
+- Automatic partitioning must never be described as data-preserving unless that behaviour has been verified.
 - Manual partitioning must not be enabled until its full workflow has been tested.
 - Installation testing starts in disposable virtual machines with throwaway virtual disks.
 - Real computers and the maintainer's everyday installation are out of scope for early development tests.
 
 ## Firmware boot-mode check
 
-Micorid now includes a small read-only preflight script that checks Linux system information to identify the current boot mode. It reports **UEFI**, **Legacy BIOS**, or **Unknown** when the required system information is unavailable.
-
-Run it from the repository root:
+Micorid includes a read-only preflight script that reports **UEFI**, **Legacy BIOS**, or **Unknown** based on Linux system information:
 
 ```sh
 python3 installer/scripts/detect-boot-mode.py
 ```
 
-This reports how the live environment was started. It does not install GRUB, create or change an EFI System Partition, modify firmware settings, or prove that an installation can boot. Automated tests use temporary folders to simulate the available system information.
+It does not install GRUB, change firmware settings, or prove that an installation can boot.
 
 ## Calamares module availability audit
 
-The repository includes a list of module IDs needed for the planned installation journey. The audit script inspects the installed Debian package and reports which module folders are present. It recognises both Python modules (identified by their `module.desc` file) and compiled modules (identified by their plugin files):
+The module audit inspects the installed Debian package and recognises Python modules through their `module.desc` files as well as compiled plugin files:
 
 ```sh
 sudo apt install calamares
 python3 installer/scripts/audit-calamares-modules.py
 ```
 
-The audit checks package files only. Calamares includes both Python-based modules and compiled shared-library modules, so the audit uses module descriptors as well as compiled plugin filenames. It does not load the modules, confirm that their settings are correct, launch the graphical installer, or install an operating system. A module being present does not mean it is safe or ready to use. The list is a planning baseline and must be confirmed again inside the eventual live ISO.
+This checks package contents only. A module being present does not mean it is configured, safe, or ready to use. The inventory must be confirmed again inside the eventual live ISO.
 
 ## What this milestone does not do
 
-- It does not install Calamares on a computer.
-- It does not enable an installer launcher in a live desktop.
+- It does not install Calamares on a computer or enable an installer launcher.
+- It does not provide an active Calamares `settings.conf`.
 - It does not partition or format disks.
-- It does not create user accounts.
-- It does not install GRUB or configure UEFI for an installed system.
+- It does not create user accounts or install GRUB.
 - It does not create a bootable ISO.
 
 Those features will be added in later, separately reviewed milestones.
 
 ## Developer checks
 
-Run the foundation validator and unit tests from the repository root:
+Run from the repository root:
 
 ```sh
 python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-These checks validate project metadata, required files, and unit-test behaviour. The package audit additionally checks installed Calamares module descriptors and compiled plugin filenames in Debian CI. None of these checks launches the graphical installer or tests disk operations, bootloader installation, or a real installation.
+These checks validate source files and planning manifests. They do not launch Calamares or test disk operations, account creation, bootloader installation, or a real installation.
 
 ## References
 
