@@ -19,7 +19,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git python3 imagemagick dpkg-dev build-essential cmake extra-cmake-modules \
+            ca-certificates git python3 imagemagick dpkg-dev build-essential cmake extra-cmake-modules calamares \
             qt6-base-dev qt6-declarative-dev libpackagekitqt6-dev qml6-module-qtquick qml6-module-qtquick-controls \
             qml6-module-qtquick-layouts qml6-module-qtquick-window libkf6coreaddons-dev \
             libkf6kcmutils-dev libkf6i18n-dev nodejs
@@ -34,6 +34,7 @@ jobs:
         run: |
           python3 installer/scripts/validate.py
           python3 -m unittest discover -s installer/tests -v
+          python3 installer/scripts/audit-calamares-modules.py
       - name: Build Horizon Debian package
         run: python3 theme/scripts/build-package.py
       - name: Inspect Horizon package metadata
