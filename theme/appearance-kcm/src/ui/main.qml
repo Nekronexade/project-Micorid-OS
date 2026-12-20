@@ -19,6 +19,11 @@ KCMUtils.SimpleKCM {
         presetMap = kcm.presets()
     }
 
+    function colorToHex(value) {
+        function channel(component) { return Math.round(component * 255).toString(16).padStart(2, "0") }
+        return "#" + channel(value.r) + channel(value.g) + channel(value.b)
+    }
+
     function finish(message) {
         busy = false
         notice = message || qsTr("Horizon appearance updated.")
@@ -150,7 +155,7 @@ KCMUtils.SimpleKCM {
     ColorDialog {
         id: colourDialog
         title: qsTr("Choose a Horizon accent colour")
-        onAccepted: accentField.text = selectedColor.toString().toUpperCase()
+        onAccepted: accentField.text = root.colorToHex(selectedColor).toUpperCase()
     }
 
     FileDialog {
