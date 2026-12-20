@@ -76,5 +76,6 @@ private:
     bool m_backendAvailable = false;
     bool m_remoteQueryFailed = false;
     bool m_installedQueryFailed = false;
+    bool m_hasLoadedCatalogue = false;
     quint64 m_requestSerial = 0;
 };
