@@ -1,68 +1,60 @@
 # Micorid Store architecture
 
-This document explains how the Store is intended to work. It separates the visible application from the system service that performs package operations.
+This document explains how the Store finds applications and how future installation features will be kept separate from the visible interface.
 
 ## Main parts
 
 ### 1. User interface
 
-The desktop interface is built with Qt 6 and QML. It is responsible for:
+The desktop interface is built with Qt 6 and QML. It is responsible for browsing, searching, showing app details, and explaining status in everyday language.
 
-- Searching and browsing applications.
-- Showing names, icons, descriptions, categories, and installed state.
-- Displaying application details.
-- Showing installation, removal, and update progress.
-- Explaining errors in language a desktop user can understand.
+The user can choose a software source:
 
-The interface must remain responsive while a package operation is running.
+- **Debian APT:** queried through PackageKit's Qt 6 interface.
+- **Flatpak:** queried through the Flatpak command-line tool.
 
-### 2. Software-management service
+The catalogues currently appear as separate source views. They are not merged into one combined list yet.
 
-Debian's package tools remain the source of truth for installed software and package changes.
+### 2. Debian catalogue
 
-The Store connects to PackageKit through its supported D-Bus interface and the PackageKit Qt 6 library. Debian Trixie provides the development package as `libpackagekitqt6-dev` and the runtime library as `libpackagekitqt6-1`. The `packagekit` system package provides the service and Debian APT backend. AppStream metadata is used to identify user-facing applications.
+The Debian model uses PackageKit's Qt 6 library and system service. On Debian 13, the build dependency is `libpackagekitqt6-dev`; the runtime service and APT backend are supplied by the `packagekit` package. AppStream metadata helps identify user-facing applications.
 
-The 0.2 catalogue model uses `PackageKit::Daemon::getPackages()` for browsing and `PackageKit::Daemon::searchNames()` for searches. It requests application entries and the newest package version, then uses PackageKit's package information to distinguish installed entries from available entries. The model exposes package name, summary, package ID, version, architecture, and installed state to QML.
+The 0.2 model uses `PackageKit::Daemon::getPackages()` and `PackageKit::Daemon::searchNames()`. It is read-only.
 
-The catalogue is read-only in 0.2. No install, remove, update, cache-refresh, or privileged operation is exposed by this milestone.
+### 3. Flatpak catalogue
 
-APT remains the underlying Debian package system. Micorid Store must not create a second package database or directly edit dpkg's internal state.
+The 0.3 model uses the installed `flatpak` program to read:
 
-### 3. Permission handling
+- Applications offered by configured remotes.
+- Applications already installed for the current user or system installation.
+- Application ID, display name, description, branch, architecture, and source.
 
-Installing or removing system software requires administrator authorization. The Store must rely on the system's supported authorization flow, such as PolicyKit prompts raised by the package service.
+The model runs Flatpak asynchronously through `QProcess`. It supplies a program and a list of individual arguments. It does not start a shell, construct shell command strings, or pass user search text to the process. Search is applied locally to the returned catalogue entries.
 
-The Store must not:
+Flatpak is optional. If it is not installed, the Store shows a clear message and the Debian catalogue remains available. Micorid Store does not add Flathub or another remote automatically. Users choose and configure their own Flatpak sources.
 
-- Run itself as root.
-- ask users to paste their password into the Store.
-- build shell commands from application names or search text.
-- silently install, remove, or update software.
-- bypass package-manager locks or overwrite package databases.
+The Flatpak catalogue is read-only in 0.3. It does not install, remove, update, or change remotes.
 
-### 4. Error handling
+### 4. Permission handling for future transactions
 
-The interface should translate common service errors into useful explanations, including:
+Installing or removing software requires the package tool's normal authorization flow. The Store must never run as root, collect passwords itself, silently make administrator-level changes, or bypass package-manager locks.
 
-- The software service is unavailable.
-- The package catalogue could not be refreshed.
-- A package could not be found.
-- Another package operation is already running.
-- Permission was not granted.
-- The network connection was interrupted.
-- The package operation failed and Debian reported a reason.
+Future Flatpak operations must use Flatpak's supported installation mechanism and respect whether the user selected a per-user or system installation.
 
-Technical details may be available in an expandable section for troubleshooting.
+### 5. Error handling
+
+The interface should explain when a software service is missing, a source is not configured, a catalogue cannot be read, permission is not granted, or a package operation fails. Technical details can be shown separately for troubleshooting.
 
 ## Development milestones
 
-1. **0.1: Interface foundation.** Completed and merged. The first interface used sample entries to establish layout and navigation.
-2. **0.2: Catalogue connection.** Implemented in the current development branch. It queries PackageKit and displays live package information. A real Debian 13 runtime test is still required.
-3. **0.3: Package transactions.** Planned. Add install and remove operations, permission prompts, progress, cancellation where supported, and clear errors.
-4. **0.4: Updates and polish.** Planned. Show available updates, refresh status, improve accessibility, and complete visual and virtual-machine testing.
+1. **0.1: Interface foundation.** Completed and merged.
+2. **0.2: Debian catalogue.** Implemented in the development branch; CI compilation passed. Real desktop runtime testing is still required.
+3. **0.3: Flatpak catalogue.** Implemented in the current feature branch; CI compilation and real Debian 13 runtime testing are still required.
+4. **0.4: Install and remove.** Planned. Add transactions, normal permission prompts, progress, cancellation where supported, and clear errors for both package sources.
+5. **0.5: Unified catalogue and updates.** Planned. Combine search results, improve source labels, show updates, and polish accessibility and performance.
 
-Milestones are targets, not claims that a feature is already complete.
+Milestones are targets, not claims that a feature is complete before its checks pass.
 
 ## Performance goals
 
-Micorid Store should remain comfortable on entry-level computers. Keep the interface lightweight, avoid background polling, load application details only when needed, and keep package-service work asynchronous. Catalogue searches are debounced in the interface, and stale search results are ignored when a newer request has started.
+Micorid Store should remain comfortable on entry-level computers. Keep catalogue work asynchronous, avoid background polling, debounce typing, and do not download or refresh remote metadata without a clear user action.
