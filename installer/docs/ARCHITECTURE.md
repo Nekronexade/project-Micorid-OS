@@ -33,8 +33,15 @@ Do not patch or replace files owned by the Calamares package. Keep Micorid brand
 | Partition page | Present safe disk choices | Not implemented |
 | User page | Collect account details | Not implemented |
 | Install jobs | Install the Micorid live system to the target | Not implemented |
-| Bootloader | Configure UEFI and supported legacy boot | Not implemented |
+| Firmware mode detection | Read-only UEFI or legacy BIOS detection in the live environment | Implemented; source tests only |
+| Bootloader | Configure UEFI and supported legacy boot on the installed system | Not implemented |
 | First boot | Verify and finish initial system setup | Not implemented |
+
+## Firmware preflight
+
+Before the installer configuration is enabled, Micorid can run `installer/scripts/detect-boot-mode.py` to report whether the live environment was booted in UEFI or legacy BIOS mode. It reads `/sys/firmware/efi` and does not change firmware, boot entries, partitions, or disks. If the relevant sysfs information is unavailable, it reports an unknown state rather than guessing.
+
+This check is informational only. It is not a bootloader installer and does not establish that the target system has a valid EFI System Partition. UEFI and legacy bootloader installation remain separate, unimplemented work.
 
 ## Installation sequence
 
