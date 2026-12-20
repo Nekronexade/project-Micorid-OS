@@ -16,6 +16,8 @@ qt_add_executable(micorid-store
     src/softwarecatalogmodel.h
     src/flatpakcatalogmodel.cpp
     src/flatpakcatalogmodel.h
+    src/unifiedcatalogmodel.cpp
+    src/unifiedcatalogmodel.h
     src/softwaretransactioncontroller.cpp
     src/softwaretransactioncontroller.h
     src/flatpaktransactioncontroller.cpp
