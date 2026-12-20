@@ -53,9 +53,18 @@ The interface should explain when a software service is missing, a source is not
 4. **0.4: Debian install and remove.** Implemented in this development branch; runtime testing is still required.
 5. **0.4.x: Flatpak transactions.** Per-user install and removal implemented; runtime testing is still required.
 6. **0.5: Unified catalogue.** Combined Debian and Flatpak results, shared search and category filters, source labels, and source-aware app details are implemented. Runtime testing is still required.
-7. **0.6: Update discovery.** Planned. Identify available updates from each source before adding update actions.
+7. **0.6: Update discovery.** Implemented in the development branch. PackageKit reports Debian updates, while Flatpak's user-scope `remote-ls --updates` reports updates from configured user remotes. This milestone only lists updates; it does not perform transactions. Runtime testing is still required.
 
 Milestones are targets, not claims that a feature is complete before its checks pass.
+
+### Update discovery implementation
+
+The update discovery controller runs two independent, asynchronous checks:
+
+- Debian updates are requested through `PackageKit::Daemon::getUpdates()`.
+- Current-user Flatpak updates are read with `flatpak remote-ls --updates --user --app` and explicit output columns.
+
+The controller combines the results into one list while retaining the source, package/application ID, architecture, and Flatpak origin. Debian package versions are taken from PackageKit package IDs. The Flatpak listing does not supply a reliably distinguishable remote version on all supported versions, so the UI shows its remote and update availability instead of presenting a potentially stale installed version as the new version. It does not invoke APT, `flatpak update`, or any installation/removal transaction. A failure in one source is reported without discarding successful results from the other source. Checks run on launch and when the user selects Refresh; there is no background polling.
 
 ## Performance goals
 
