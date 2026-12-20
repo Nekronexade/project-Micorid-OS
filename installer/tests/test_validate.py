@@ -21,6 +21,7 @@ class InstallerFoundationTests(unittest.TestCase):
         self.assertTrue(metadata["configurationPlanImplemented"])
         self.assertTrue(metadata["brandingManifestImplemented"])
         self.assertTrue(metadata["brandingComponentImplemented"])
+        self.assertTrue(metadata["brandingPackagingPlanImplemented"])
         self.assertFalse(metadata["brandingEnabled"])
         self.assertFalse(metadata["configurationEnabled"])
         self.assertFalse(metadata["diskOperationsImplemented"])
