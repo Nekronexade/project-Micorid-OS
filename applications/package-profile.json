@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "profile": "micorid-standard",
+  "base_distribution": "Debian 13 (Trixie)",
+  "status": "selection-defined-not-yet-consumed-by-installer-or-iso-builder",
+  "description": "Proposed default application package selection for the future Micorid OS installation image. APT resolves package dependencies.",
+  "groups": [
+    {
+      "id": "everyday-desktop",
+      "name": "Everyday desktop applications",
+      "install_by_default": true,
+      "packages": [
+        "firefox-esr",
+        "dolphin",
+        "okular",
+        "gwenview",
+        "kate",
+        "vlc"
+      ]
+    },
+    {
+      "id": "office",
+      "name": "Basic office suite",
+      "install_by_default": true,
+      "packages": [
+        "libreoffice-writer",
+        "libreoffice-calc",
+        "libreoffice-impress",
+        "libreoffice-qt6",
+        "libreoffice-style-breeze"
+      ],
+      "notes": "Installs Writer, Calc and Impress with Qt 6 and Breeze integration. The full libreoffice metapackage is intentionally not used, so Base, Draw and Math are not pulled in solely by this profile."
+    }
+  ],
+  "excluded_by_default": [
+    "libreoffice-base",
+    "libreoffice-draw",
+    "libreoffice-math"
+  ]
+}
