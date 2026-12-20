@@ -52,7 +52,8 @@ The interface should explain when a software service is missing, a source is not
 3. **0.3: Flatpak catalogue.** Implemented in the current feature branch; CI compilation and real Debian 13 runtime testing are still required.
 4. **0.4: Debian install and remove.** Implemented in this development branch; runtime testing is still required.
 5. **0.4.x: Flatpak transactions.** Per-user install and removal implemented; runtime testing is still required.
-6. **0.5: Unified catalogue.** Combined Debian and Flatpak results, shared search and category filters, source labels, and source-aware app details are implemented. Runtime testing is still required.\n7. **0.6: Update discovery.** Planned. Identify available updates from each source before adding update actions.
+6. **0.5: Unified catalogue.** Combined Debian and Flatpak results, shared search and category filters, source labels, and source-aware app details are implemented. Runtime testing is still required.
+7. **0.6: Update discovery.** Planned. Identify available updates from each source before adding update actions.
 
 Milestones are targets, not claims that a feature is complete before its checks pass.
 
