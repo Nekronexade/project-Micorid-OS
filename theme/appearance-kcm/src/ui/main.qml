@@ -15,6 +15,7 @@ KCMUtils.SimpleKCM {
     property string selectedPreset: "midnight-aurora"
     property string notice: ""
     property bool busy: false
+    property bool wallpaperPreviewReady: false
 
     function colorToHex(value) {
         function channel(component) {
@@ -41,6 +42,7 @@ KCMUtils.SimpleKCM {
     }
 
     function previewAccent(value) {
+        wallpaperPreviewReady = false
         if (/^#?[0-9A-Fa-f]{6}$/.test(value)) {
             previewPalette = kcm.previewAccent(value)
             notice = previewPalette.error || qsTr("Preview only. Apply to change your desktop.")
@@ -50,6 +52,7 @@ KCMUtils.SimpleKCM {
     function previewWallpaper() {
         if (selectedWallpaper.length > 0) {
             previewPalette = kcm.previewWallpaper(selectedWallpaper)
+            wallpaperPreviewReady = !previewPalette.error
             notice = previewPalette.error || qsTr("Wallpaper preview ready. Apply when satisfied.")
         }
     }
@@ -187,7 +190,7 @@ KCMUtils.SimpleKCM {
         Controls.Button {
             KirigamiLayouts.FormData.label: qsTr("Apply wallpaper")
             text: qsTr("Apply wallpaper palette")
-            enabled: !root.busy && root.selectedWallpaper.length > 0 && !root.previewPalette.error
+            enabled: !root.busy && root.selectedWallpaper.length > 0 && root.wallpaperPreviewReady && !root.previewPalette.error
             onClicked: {
                 root.busy = true
                 root.finish(kcm.applyWallpaper(root.selectedWallpaper))
