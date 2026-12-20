@@ -29,6 +29,7 @@ jobs:
         run: |
           python3 theme/scripts/validate.py
           python3 -m unittest discover -s theme/color-engine/tests -v
+          python3 -m unittest discover -s applications/tests -v
       - name: Build Horizon Debian package
         run: python3 theme/scripts/build-package.py
       - name: Inspect Horizon package metadata
