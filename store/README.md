@@ -62,7 +62,13 @@ cmake -S store -B /tmp/micorid-store-build
 cmake --build /tmp/micorid-store-build
 ```
 
-If the build succeeds, the application will be created in the temporary build folder. You can start the preview with:\n\n\`\`\`sh\n/tmp/micorid-store-build/micorid-store\n\`\`\`\n\nThis process does not install packages or change your desktop settings.
+If the build succeeds, the application will be created in the temporary build folder. You can start the preview with:
+
+```sh
+/tmp/micorid-store-build/micorid-store
+```
+
+This process does not install packages or change your desktop settings.
 
 ## Development status
 
