@@ -61,6 +61,7 @@ def main() -> int:
         "module-audit.json",
         "scripts/audit-calamares-modules.py",
         "tests/test_module_audit.py",
+        "tests/test_branding.py",
     ):
         require((INSTALLER / relative).is_file(), f"Missing installer file: {relative}")
 
