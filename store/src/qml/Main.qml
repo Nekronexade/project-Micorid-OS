@@ -20,11 +20,23 @@ ApplicationWindow {
     property bool showingUpdates: false
     property string searchText: ""
     property var selectedApp: null
+    property var selectedUpdate: null
 
     Connections {
         target: flatpakTransactionController
         function onOperationFinished(success) {
             if (success) flatpakCatalogModel.refresh()
+        }
+    }
+
+    Connections {
+        target: updateTransactionController
+        function onOperationFinished(success) {
+            if (success) {
+                updateDiscoveryController.refresh()
+                catalogModel.refresh()
+                flatpakCatalogModel.refresh()
+            }
         }
     }
 
@@ -506,6 +518,30 @@ ApplicationWindow {
                                             font.pixelSize: 10
                                         }
                                         Button {
+                                            visible: window.showingUpdates
+                                            enabled: !updateTransactionController.busy
+                                            text: "Update"
+                                            onClicked: {
+                                                window.selectedUpdate = {
+                                                    name: name,
+                                                    packageId: packageId,
+                                                    source: source
+                                                }
+                                                updateConfirmation.open()
+                                            }
+                                            background: Rectangle {
+                                                radius: 9
+                                                color: parent.hovered ? "#31515b" : "#263d49"
+                                            }
+                                            contentItem: Label {
+                                                text: parent.text
+                                                color: "#c4e8e1"
+                                                font.pixelSize: 11
+                                                horizontalAlignment: Text.AlignHCenter
+                                                verticalAlignment: Text.AlignVCenter
+                                            }
+                                        }
+                                        Button {
                                             visible: !window.showingUpdates
                                             text: "Details"
                                             onClicked: {
@@ -570,6 +606,29 @@ ApplicationWindow {
                 updateDiscoveryController.search(window.searchText)
             else
                 unifiedCatalogModel.search(window.searchText)
+        }
+    }
+
+    Dialog {
+        id: updateConfirmation
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        title: "Install this update?"
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: {
+            if (window.selectedUpdate) {
+                if (window.selectedUpdate.source === "flatpak")
+                    updateTransactionController.updateFlatpakApp(window.selectedUpdate.packageId)
+                else
+                    updateTransactionController.updateDebianPackage(window.selectedUpdate.packageId)
+            }
+        }
+        contentItem: Label {
+            text: window.selectedUpdate ? (window.selectedUpdate.source === "flatpak"
+                ? "Update " + window.selectedUpdate.name + " in your user account only? Flatpak may also update required user-scope dependencies."
+                : "Update " + window.selectedUpdate.name + "? PackageKit will use its normal system permission prompt and may install required dependencies.") : ""
+            color: "#c3ced8"
+            wrapMode: Text.WordWrap
         }
     }
 
