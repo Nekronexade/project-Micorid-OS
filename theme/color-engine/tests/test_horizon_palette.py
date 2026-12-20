@@ -1,0 +1,24 @@
+import importlib.util, unittest
+from pathlib import Path
+MODULE=Path(__file__).resolve().parents[1]/"horizon_palette.py"
+spec=importlib.util.spec_from_file_location("horizon_palette",MODULE)
+engine=importlib.util.module_from_spec(spec); spec.loader.exec_module(engine)
+class PaletteTests(unittest.TestCase):
+    def test_palette_has_semantic_roles(self):
+        p=engine.derive_palette("#55D8C8")
+        for role in ("canvas","surface","raised","text","accent","accent_hover","accent_pressed","on_accent","positive","caution","negative","information"):
+            self.assertRegex(p[role],r"^#[0-9A-F]{6}$")
+    def test_invalid_manual_colour_is_rejected(self):
+        with self.assertRaises(ValueError): engine.rgb("teal")
+    def test_accent_foreground_has_readable_contrast(self):
+        p=engine.derive_palette("#D9A675")
+        self.assertGreaterEqual(engine.contrast(engine.rgb(p["accent"]),engine.rgb(p["on_accent"])),4.5)
+    def test_presets_are_valid(self):
+        for value in engine.PRESETS.values(): self.assertEqual(len(engine.rgb(value)),3)
+    def test_scheme_template_is_transformed(self):
+        source=Path(__file__).resolve().parents[2]/"source/color-schemes/Micorid-Horizon-Dark.colors"
+        rendered=engine.make_scheme(engine.derive_palette("#4E91C4"),source)
+        self.assertIn("[Colors:Window]",rendered)
+        self.assertIn("ColorScheme=Micorid-Horizon-User",rendered)
+        self.assertIn("Name=Micorid Horizon User Palette",rendered)
+if __name__=="__main__": unittest.main()
