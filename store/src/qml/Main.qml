@@ -381,7 +381,7 @@ ApplicationWindow {
                                             width: 43
                                             height: 43
                                             radius: 13
-                                            color: modelData.color
+                                            color: installed ? "#4e8d79" : "#416d86"
                                             Label {
                                                 anchors.centerIn: parent
                                                 text: initials
