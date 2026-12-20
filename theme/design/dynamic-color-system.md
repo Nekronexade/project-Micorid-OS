@@ -1,55 +1,34 @@
 # Micorid Horizon adaptive colour system
 
-**Status: design specification only.** This document records the intended user experience. Horizon 0.2 does not include a wallpaper colour extractor, live palette service, colour picker UI, or dedicated Appearance settings app.
+**Implementation status:** the first user-scoped palette engine is implemented in `color-engine/`. The graphical Appearance page and automatic Plasma wallpaper-change adapter remain future integration work.
 
-## User-facing controls
+## User-facing modes
 
-Place the controls under **Micorid Settings → Appearance → Colours** when the settings experience is implemented.
+The engine supports four palette sources:
 
-Users must be able to choose one of these sources:
+1. **Micorid Default**: the standard Horizon midnight-navy and aurora-teal palette.
+2. **Wallpaper colours**: a local ImageMagick histogram derives a representative accent from the selected wallpaper.
+3. **Manual**: a user-supplied hexadecimal accent. Wallpaper changes do not override this mode.
+4. **Presets**: Midnight Aurora, Warm Pearl, Copper Night, Ocean Glass, and Violet Dusk.
 
-1. **Micorid Default** — the standard Horizon navy/teal palette.
-2. **Wallpaper colours** — derive a coordinated palette from the current desktop wallpaper.
-3. **Manual** — choose the accent colour and adjust the palette without wallpaper changes overriding it.
-4. **Presets** — choose a curated palette such as Midnight Aurora, Warm Pearl, or Copper Night.
+The intended settings location is **Micorid Settings → Appearance → Colours**. A future UI should include a wallpaper auto-update toggle, palette preview, explicit Apply action, and intensity control.
 
-Wallpaper mode must include a clearly visible **Automatically update when wallpaper changes** toggle. Users may turn it off and retain the currently selected wallpaper-derived palette. Manual mode must never be silently replaced by a wallpaper update. Provide a preview and an explicit Apply action so changing a wallpaper or previewing a colour does not unexpectedly alter the desktop.
+## Semantic palette
 
-A colour-intensity control may adjust the strength of accent and tonal surfaces while preserving readable text and status colours.
-
-## Palette generation
-
-Generate semantic roles rather than recolouring every widget independently. At minimum, provide:
-
-- canvas, surface, raised surface, and floating surface;
-- primary, secondary, tertiary, and disabled text;
-- border and divider;
-- accent, accent-hover, accent-pressed, and text-on-accent;
-- positive, caution, negative, and information roles.
-
-Wallpaper extraction should identify a representative source colour, avoid letting a single bright pixel dominate, and derive coordinated light and dark tonal palettes. Keep the Micorid Default palette available as a one-click reset.
+The engine generates canvas, surface, raised surface, primary and secondary text, border, accent, accent-hover, accent-pressed, text-on-accent, and positive/caution/negative/information roles. It derives light/dark-ready role sets and uses WCAG relative luminance to choose a readable foreground for the accent selection surface. The current KDE writer applies the dark Horizon scheme template; light-mode synchronization is not yet implemented.
 
 ## Desktop integration
 
-- Export a KDE colour scheme for Plasma and Qt applications.
-- Apply GTK 3/4 settings only through supported per-user settings; treat GTK integration as best-effort because individual applications may ignore desktop theme settings.
-- Do not claim that every application can be recoloured.
-- Persist the selected mode and palette in the user's configuration, not in system-wide files.
-- Do not require root privileges for appearance changes.
+- A generated KDE colour scheme is written only to `~/.local/share/color-schemes/` and applied with `plasma-apply-colorscheme`.
+- Mode and palette state are stored under `~/.config/micorid-horizon/` with user-only permissions.
+- No root privileges or system-wide configuration writes are used.
+- GTK synchronization is not implemented; individual GTK applications may ignore KDE colour schemes.
+- Wallpaper extraction is local. No wallpaper or palette data is uploaded.
 
-## Performance, accessibility, and privacy
+## Wallpaper update behavior
 
-- No resident background daemon is required for the first implementation. Recalculate only when the user applies a wallpaper, changes the toggle, or requests a new palette.
-- Keep extraction local. Do not upload wallpapers or palette data.
-- Check foreground/background contrast for every generated semantic pair and retain accessible status distinctions that do not rely on colour alone.
-- Respect reduced-motion settings, keyboard navigation, focus visibility, and display scaling.
-- Provide a stable fallback to the Micorid Default palette if extraction fails or a wallpaper format cannot be read.
+The engine provides a `wallpaper-changed PATH` command and an auto-update preference. When auto-update is off, the hook records the wallpaper without changing the palette. When on, it applies a new palette only for wallpaper mode. The Plasma signal adapter that invokes this hook is not included yet, so enabling the preference alone does not install a watcher. No resident background service is added in this prototype.
 
-## Acceptance checks for a future implementation
+## Validation and remaining work
 
-- Turning automatic updates off prevents later wallpaper changes from changing the palette.
-- Manual selections remain unchanged after wallpaper changes and logins.
-- Preview does not apply until the user confirms.
-- Light and dark variants retain readable text and focus indicators.
-- Qt/KDE and supported GTK apps receive the expected palette; unsupported apps are clearly treated as exceptions.
-- No always-on process or network connection is needed for ordinary palette use.
+Unit tests cover semantic roles, invalid manual colours, accent foreground contrast, presets, and KDE scheme generation. The repository validator runs these tests. Remaining work includes a graphical colour picker/settings surface, Plasma wallpaper-change integration, light-mode application, GTK best-effort synchronization, and VM testing for accessibility and real desktop behavior.
