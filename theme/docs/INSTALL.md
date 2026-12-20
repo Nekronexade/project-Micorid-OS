@@ -7,7 +7,7 @@ Micorid Horizon is an optional KDE desktop component for Micorid OS. The package
 On Debian 13, install the build dependencies:
 
 ```sh
-sudo apt install cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev \
+sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev \
   libkf6coreaddons-dev libkf6kcmutils-dev libkf6i18n-dev dpkg-dev imagemagick
 ```
 
