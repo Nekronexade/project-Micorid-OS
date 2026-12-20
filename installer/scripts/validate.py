@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = ROOT / "installer"
 CONFIG = INSTALLER / "config"
+BRANDING = CONFIG / "branding" / "micorid-horizon"
 ERRORS: list[str] = []
 
 
@@ -39,6 +40,8 @@ def main() -> int:
     require(metadata.get("installerEnabled") is False, "Installer must remain disabled until live-VM validation.")
     require(metadata.get("configurationPlanImplemented") is True, "Configuration planning milestone must be recorded.")
     require(metadata.get("brandingManifestImplemented") is True, "Branding design manifest must be recorded.")
+    require(metadata.get("brandingComponentImplemented") is True, "Calamares branding component must be recorded.")
+    require(metadata.get("brandingEnabled") is False, "Calamares branding must remain inactive until live-VM review.")
     require(metadata.get("configurationEnabled") is False, "Calamares configuration must remain inactive.")
     require(metadata.get("diskOperationsImplemented") is False, "Disk operations must not be claimed as implemented.")
     require(metadata.get("firmwareModeDetectionImplemented") is True, "Read-only firmware mode detection must be recorded as implemented.")
@@ -60,6 +63,9 @@ def main() -> int:
         "tests/test_module_audit.py",
     ):
         require((INSTALLER / relative).is_file(), f"Missing installer file: {relative}")
+
+    for relative in ("branding.desc", "micorid-horizon-app-icon.svg", "micorid-horizon-boot-logo.svg"):
+        require((BRANDING / relative).is_file(), f"Missing Calamares branding asset: {relative}")
 
     audit = read_json(INSTALLER / "module-audit.json", "Calamares module audit manifest")
     require(audit.get("framework") == "Calamares", "Module audit must target Calamares.")
@@ -101,14 +107,14 @@ def main() -> int:
     branding = read_json(CONFIG / "branding.json", "installer branding manifest")
     require(branding.get("project") == "Micorid OS", "Branding manifest must name Micorid OS.")
     require(branding.get("status") == "design-only", "Branding manifest must remain design-only.")
-    require(branding.get("enabled") is False, "Installer branding must remain inactive.")
-    require(branding.get("productName") == "Micorid OS", "Installer product name must be Micorid OS.")
+    require(branding.get("enabled") is False, "Installer branding manifest must remain inactive.")
+    require(branding.get("productName") == "Micorid OS", "Branding manifest must name Micorid OS.")
     require(isinstance(branding.get("visualDirection"), dict), "Branding manifest must describe the visual direction.")
     require(isinstance(branding.get("assetRequirements"), dict), "Branding manifest must list artwork requirements.")
     require(bool(branding.get("accessibility")), "Branding manifest must include accessibility requirements.")
 
-    # An active settings file would make this foundation look deployable before
-    # its module sequence and destructive operations have been reviewed.
+    # This milestone may contain a branding component, but no active installer
+    # settings file or launcher. The component is not selected by Calamares yet.
     require(not (CONFIG / "settings.conf").exists(), "Do not add an active Calamares settings.conf before live-VM review.")
 
     if ERRORS:
@@ -117,8 +123,8 @@ def main() -> int:
             print(f"- {error}")
         return 1
 
-    print("Micorid installer configuration plan validated.")
-    print("The manifests are design records only; Calamares remains inactive and no disk operations are enabled.")
+    print("Micorid installer configuration and branding assets validated.")
+    print("The branding component is not activated; Calamares remains inactive and no disk operations are enabled.")
     return 0
 
 
