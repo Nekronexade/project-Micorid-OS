@@ -43,7 +43,7 @@ sudo apt update
 sudo apt install build-essential cmake qt6-base-dev qt6-declarative-dev
 ```
 
-These are development tools used to compile the application. They are not the Store itself.
+These are development tools used to compile the application. They are not the Store itself. The preview also needs the Qt Quick Controls and Layouts runtime modules, which are normally available through Debian's QML module packages.
 
 ### 2. Open the project folder
 
@@ -62,7 +62,7 @@ cmake -S store -B /tmp/micorid-store-build
 cmake --build /tmp/micorid-store-build
 ```
 
-If the build succeeds, the application will be created in the temporary build folder. This process does not install packages or change your desktop settings.
+If the build succeeds, the application will be created in the temporary build folder. You can start the preview with:\n\n\`\`\`sh\n/tmp/micorid-store-build/micorid-store\n\`\`\`\n\nThis process does not install packages or change your desktop settings.
 
 ## Development status
 
