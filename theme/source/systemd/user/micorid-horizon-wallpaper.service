@@ -1,0 +1,6 @@
+[Unit]
+Description=Refresh Micorid Horizon colours from the current wallpaper
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/share/micorid-horizon/color-engine/wallpaper_watch.py

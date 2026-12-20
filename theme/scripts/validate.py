@@ -170,7 +170,7 @@ def main() -> int:
         error("Missing user-scoped Horizon palette engine.")
     else:
         syntax = subprocess.run(
-            [sys.executable, "-c", "from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(engine)],
+            [sys.executable, "-c", "import sys; from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(engine)],
             capture_output=True, text=True, check=False,
         )
         if syntax.returncode:
@@ -184,6 +184,33 @@ def main() -> int:
     if not any(line.startswith("color-engine\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
         error("Palette engine is missing from the Debian install manifest.")
 
+    watcher = THEME / "color-engine/wallpaper_watch.py"
+    if not watcher.is_file():
+        error("Missing Plasma wallpaper-change watcher.")
+    else:
+        syntax = subprocess.run(
+            [sys.executable, "-c", "import sys; from pathlib import Path; compile(Path(sys.argv[1]).read_text(), sys.argv[1], 'exec')", str(watcher)],
+            capture_output=True, text=True, check=False,
+        )
+        if syntax.returncode:
+            error(f"Wallpaper watcher Python syntax error: {syntax.stderr.strip()}")
+    for relative in (
+        "appearance-kcm/CMakeLists.txt",
+        "appearance-kcm/src/CMakeLists.txt",
+        "appearance-kcm/src/appearance.cpp",
+        "appearance-kcm/src/appearance.h",
+        "appearance-kcm/src/kcm_micorid_horizon.json",
+        "appearance-kcm/src/ui/main.qml",
+        "source/systemd/user/micorid-horizon-wallpaper.path",
+        "source/systemd/user/micorid-horizon-wallpaper.service",
+    ):
+        if not (THEME / relative).is_file():
+            error(f"Missing Horizon 0.3 controller component: {relative}")
+    if not any(line.startswith("source/systemd/user/micorid-horizon-wallpaper.path\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
+        error("Wallpaper path unit is missing from the Debian install manifest.")
+    if not any(line.startswith("source/systemd/user/micorid-horizon-wallpaper.service\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
+        error("Wallpaper service unit is missing from the Debian install manifest.")
+
     if ERRORS:
         print("Micorid Horizon validation failed:")
         for item in ERRORS:
@@ -192,7 +219,7 @@ def main() -> int:
     print(f"Validated {len(list(SOURCE.rglob('*.svg')))} SVG files, {len(json_files)} JSON files, two KDE color schemes, install manifest, and rendered assets.")
     if not node:
         print("Note: Node.js not found; Plasma layout JavaScript syntax check was skipped.")
-    print("Visual Plasma/SDDM/GRUB/Plymouth runtime behavior still requires a disposable Plasma 6.3.6 VM.")
+    print("The native Horizon KCM still requires a KF6/Qt6 build and a disposable Plasma 6.3.6 VM runtime review.")
     return 0
 
 
