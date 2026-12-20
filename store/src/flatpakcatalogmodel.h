@@ -42,6 +42,13 @@ public:
     Q_INVOKABLE void search(const QString &term);
     Q_INVOKABLE void setViewMode(const QString &mode);
 
+signals:
+    void loadingChanged();
+    void backendAvailableChanged();
+    void statusMessageChanged();
+    void errorMessageChanged();
+    void countChanged();
+
 private:
     struct AppEntry {
         QString appId;
