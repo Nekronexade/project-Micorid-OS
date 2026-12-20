@@ -1,0 +1,79 @@
+# Installer architecture
+
+## Decision
+
+Use the Debian-packaged **Calamares 3.3.14-1** framework as the graphical installer engine for the Debian 13 (Trixie) target.
+
+Micorid owns the distribution configuration, branding, package selection, live-image integration, and user-facing documentation. Calamares remains a separately maintained system package.
+
+## Why Calamares
+
+Calamares is a distribution-independent installer framework designed for live media. Its modules provide reusable installation pages and installation jobs. This is a better foundation for Micorid than writing a disk partitioner, filesystem setup engine, account creator, and bootloader installer from scratch.
+
+Debian 13 publishes Calamares in its package archive. The Debian live installation images also use Calamares, which makes it a relevant framework for a Debian-based live system.
+
+## Configuration boundary
+
+The Micorid configuration will be packaged separately from the Calamares program and deployed under:
+
+- Distribution configuration: `/etc/calamares/`
+- Calamares framework and shared modules: supplied by Debian packages.
+
+Do not patch or replace files owned by the Calamares package. Keep Micorid branding and module configuration in the distribution-owned configuration package.
+
+## Planned components
+
+| Component | Responsibility | Status |
+|---|---|---|
+| Framework selection | Use Debian's Calamares package | Selected |
+| Micorid configuration package | Ship settings and module configuration | Planned |
+| Branding | Name, logo, artwork, colours, slideshow | Planned |
+| Welcome and locale pages | Explain the install and collect locale settings | Planned |
+| Keyboard page | Select keyboard layout | Planned |
+| Partition page | Present safe disk choices | Not implemented |
+| User page | Collect account details | Not implemented |
+| Install jobs | Install the Micorid live system to the target | Not implemented |
+| Bootloader | Configure UEFI and supported legacy boot | Not implemented |
+| First boot | Verify and finish initial system setup | Not implemented |
+
+## Installation sequence
+
+The intended Calamares flow is:
+
+1. Show welcome, locale, keyboard, partition, user, and summary pages.
+2. Ask the user to confirm the reviewed installation choices.
+3. Run the configured installation jobs.
+4. Show a completion page and offer restart.
+
+The final module list and exact job order must be based on the installed Debian 13 Calamares modules and the final Micorid live-image layout. Do not copy a sample configuration and assume it is production-ready.
+
+## Privilege and safety boundary
+
+Calamares will perform privileged installation work only when launched from the live installer environment. The project must not add a background service that can format disks, must not auto-start destructive jobs, and must not silently choose a disk.
+
+Before any disk-writing implementation is accepted, tests must cover:
+
+- No disk selected.
+- Multiple disks present.
+- Existing operating systems and data on other disks.
+- UEFI firmware with and without an existing EFI System Partition.
+- Unsupported or insufficient disk layouts.
+- User cancellation before final confirmation.
+- Failure during installation and a clear error path.
+
+All early tests use disposable VM disks. Real hardware testing happens only after the VM workflow is reviewed.
+
+## Version compatibility
+
+The initial target is Debian 13 Trixie with its repository-provided Calamares 3.3.14-1 package. Recheck the package version, Qt runtime, module paths, and available modules when building the live image. Do not assume that configuration examples from another Calamares release are compatible.
+
+## Testing layers
+
+1. **Source validation:** validate Micorid-owned metadata and configuration files.
+2. **Package inspection:** confirm files land in the Micorid-owned configuration directory and do not overwrite Calamares-owned files.
+3. **Framework startup:** launch Calamares in a disposable Debian 13 live VM and check that all configured modules load.
+4. **Non-destructive page review:** test the welcome, locale, keyboard, user, and summary pages without starting an installation.
+5. **Disk workflow:** test only with disposable virtual disks, including cancellation and failure cases.
+6. **Full install:** install to a disposable VM disk, then verify boot, accounts, desktop, networking, and recovery behavior.
+
+Passing an earlier layer does not imply that later layers passed.
