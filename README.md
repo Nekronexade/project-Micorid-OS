@@ -34,7 +34,8 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Micorid Horizon 0.2 adaptive colour engine | Merged into the main branch |
 | Horizon 0.3 graphical appearance controller | Under review; needs a real KDE virtual-machine test |
 | Micorid Store 0.1 interface foundation | Merged into the main branch |
-| Micorid Store 0.2 live Debian catalogue | In development; read-only PackageKit integration |
+| Micorid Store 0.2 live Debian catalogue | Implemented in review branch; CI build passed |
+| Micorid Store 0.3 Flatpak catalogue | In development; read-only Flatpak integration |
 | Live software catalogue and installation | Not connected yet |
 | Complete Micorid OS installer | Planned |
 | Complete bootable Micorid OS ISO | Planned |
@@ -53,8 +54,8 @@ Build the base system and establish the Micorid look and feel: the desktop style
 
 Make Micorid useful for everyday computer tasks.
 
-- **Micorid Store:** a friendly graphical place to discover and manage applications. Version 0.1's interface foundation is merged; version 0.2 is connecting the live Debian catalogue. See the [Micorid Store guide](store/README.md).
-- **Debian APT integration:** use Debian's trusted package system behind the scenes to install, update, and remove software.
+- **Micorid Store:** a friendly graphical place to discover and manage applications. Version 0.1's interface foundation is merged; version 0.2 connects the live Debian catalogue, and version 0.3 adds optional Flatpak catalogue browsing. See the [Micorid Store guide](store/README.md).
+- **Software sources:** browse Debian applications through PackageKit and optional Flatpak applications through configured Flatpak remotes. Installation, removal, and updates are planned for later milestones.
 - **Application defaults:** choose sensible default apps for common tasks, such as browsing the web, managing files, and playing media.
 - **Micorid utilities:** add helpful tools that make the system easier to use.
 
@@ -143,3 +144,10 @@ The [Store guide](store/README.md) explains the current preview and its limitati
 Micorid is a work in progress. Features, screenshots, and instructions may change as development continues. Check the project discussions and pull requests to see what is being worked on, and read the status notes before trying experimental components.
 
 Thanks for taking an interest in Micorid OS. Whether you are here to explore, test, learn, or contribute, welcome!
+
+
+## Credits and acknowledgements
+
+Micorid OS is an independent project built on Debian and other open-source technologies. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for third-party project links, attribution, and licensing notes.
+
+**AI assistance:** ChatGPT by OpenAI assisted with architecture discussions, implementation planning, code drafting, documentation, and troubleshooting. The Micorid OS maintainer reviews and decides which changes are accepted. This acknowledgement does not imply ownership, endorsement, or authorship of Micorid OS by OpenAI.
