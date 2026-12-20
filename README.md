@@ -42,8 +42,9 @@ The current work is focused on **Micorid Horizon**, the desktop appearance and p
 | Micorid Store 0.7 update management | Merged into main; runtime testing still required |
 | Live software catalogues | Implemented in Store 0.2–0.5; runtime testing still required |
 | Application install and removal | Implemented in Store 0.4; runtime testing still required |
-| Micorid installer foundation | In development; Calamares selected, no disk-writing features enabled |
-| Complete Micorid OS installer | Planned; installation workflow and VM testing still required |
+| Micorid installer foundation | In development; Calamares selected and module inventory audited |
+| Calamares configuration plan | Implemented as inactive design manifests; not an active installer |
+| Complete Micorid OS installer | Planned; configuration, disk workflow, and VM testing still required |
 | Complete bootable Micorid OS ISO | Planned |
 
 **Important:** Micorid is not yet a finished, ready-to-install operating system. The Store's first interface preview does not install software, and a theme package or development build is not a complete Micorid OS installer.
@@ -67,9 +68,9 @@ Make Micorid useful for everyday computer tasks.
 
 ### Phase 4: Installation system
 
-**In progress.** The installer foundation now selects Debian's Calamares framework and defines Micorid's configuration boundary and disk-safety rules. The current work does not install an OS or modify disks.
+**In progress.** The installer foundation selects Debian's Calamares framework and defines Micorid's configuration boundary and disk-safety rules. It includes read-only firmware-mode detection and a Debian 13 module inventory audit.
 
-The installer now includes a read-only firmware-mode check and a Debian 13 Calamares module inventory audit. The audit checks which required plugin files the package supplies; it does not launch the installer or enable any installation work. This is not UEFI installation support. The remaining work is to build Micorid's branded installation flow, validate the available Calamares modules, add safe disk setup, configure user accounts, implement and test bootloader installation for UEFI (and supported legacy systems), and complete first-start checks. Every disk-writing step must be tested using disposable virtual-machine disks before it is considered ready.
+The latest configuration-planning milestone adds inactive manifests for the proposed installer pages, installation jobs, and Micorid Horizon branding. These are design records only: there is no active Calamares `settings.conf`, installer launcher, or disk-writing workflow. The next work is to validate real configuration and branding in a disposable Debian 13 live virtual machine before enabling any installation features.
 
 See the [installer guide](installer/README.md) and [architecture notes](installer/docs/ARCHITECTURE.md).
 
@@ -137,7 +138,7 @@ python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-These checks do not launch Calamares or test disk, account, bootloader, or installation operations. To inspect the current live-session firmware mode, run `python3 installer/scripts/detect-boot-mode.py`. To audit installed Calamares module files, run `python3 installer/scripts/audit-calamares-modules.py` after installing the Debian package.
+These checks validate project metadata and inactive configuration plans. They do not launch Calamares or test disk, account, bootloader, or installation operations. To inspect the current live-session firmware mode, run `python3 installer/scripts/detect-boot-mode.py`. To audit installed Calamares module files, run `python3 installer/scripts/audit-calamares-modules.py` after installing the Debian package.
 
 ### Build the Micorid Store preview
 
@@ -165,7 +166,6 @@ The [Store guide](store/README.md) explains the current preview and its limitati
 Micorid is a work in progress. Features, screenshots, and instructions may change as development continues. Check the project discussions and pull requests to see what is being worked on, and read the status notes before trying experimental components.
 
 Thanks for taking an interest in Micorid OS. Whether you are here to explore, test, learn, or contribute, welcome!
-
 
 ## Credits and acknowledgements
 
