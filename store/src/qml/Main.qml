@@ -21,6 +21,13 @@ ApplicationWindow {
     property var selectedApp: null
 
     Connections {
+        target: flatpakTransactionController
+        function onOperationFinished(success) {
+            if (success) flatpakCatalogModel.refresh()
+        }
+    }
+
+    Connections {
         target: softwareTransactionController
         function onOperationFinished(success) {
             if (success) {
@@ -412,6 +419,7 @@ ApplicationWindow {
                                 required property string architecture
                                 required property bool installed
                                 required property string initials
+                                required property string origin
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 166
                                 radius: 16
@@ -485,6 +493,7 @@ ApplicationWindow {
                                                     packageId: packageId,
                                                     version: version,
                                                     architecture: architecture,
+                                                    origin: origin,
                                                     installed: installed,
                                                     source: window.selectedSource
                                                 }
@@ -522,7 +531,7 @@ ApplicationWindow {
 
             Label {
                 Layout.fillWidth: true
-                text: window.selectedSource === "flatpak" ? "Flatpak catalogue · Transaction support is not enabled in 0.4 yet" : "Debian catalogue · PackageKit handles installation and removal"
+                text: window.selectedSource === "flatpak" ? "Flatpak · Current-user apps only" : "Debian catalogue · PackageKit handles installation and removal"
                 color: "#728394"
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
@@ -544,8 +553,12 @@ ApplicationWindow {
         title: "Remove application?"
         standardButtons: Dialog.Yes | Dialog.No
         onAccepted: {
-            if (window.selectedApp)
-                softwareTransactionController.removeDebianPackage(window.selectedApp.packageId)
+            if (window.selectedApp) {
+                if (window.selectedApp.source === "flatpak")
+                    flatpakTransactionController.removeForCurrentUser(window.selectedApp.packageId)
+                else
+                    softwareTransactionController.removeDebianPackage(window.selectedApp.packageId)
+            }
         }
         contentItem: Label {
             text: window.selectedApp ? "Remove " + window.selectedApp.name + "? PackageKit will use its normal system permission prompt. Micorid Store will not automatically remove extra dependencies." : ""
@@ -595,7 +608,28 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 visible: window.selectedApp && window.selectedApp.source === "flatpak"
-                text: "Flatpak installation and removal are not enabled yet. This release only changes Debian packages through PackageKit."
+                text: "Flatpak actions affect only applications installed for your current user. System-wide Flatpak applications are not changed."
+                color: "#d4b18b"
+                wrapMode: Text.WordWrap
+                font.pixelSize: 11
+            }
+            Button {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "flatpak"
+                enabled: !flatpakTransactionController.busy && window.selectedApp && (window.selectedApp.installed || window.selectedApp.origin.length > 0)
+                text: window.selectedApp && window.selectedApp.installed ? "Remove for this user" : "Install for this user"
+                onClicked: {
+                    if (!window.selectedApp) return
+                    if (window.selectedApp.installed)
+                        removeConfirmation.open()
+                    else
+                        flatpakTransactionController.installForCurrentUser(window.selectedApp.origin, window.selectedApp.packageId)
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "flatpak" && !window.selectedApp.installed && window.selectedApp.origin.length === 0
+                text: "This app has no available Flatpak source. Refresh the catalogue or choose another source."
                 color: "#d4b18b"
                 wrapMode: Text.WordWrap
                 font.pixelSize: 11
@@ -612,6 +646,28 @@ ApplicationWindow {
                     else
                         softwareTransactionController.installDebianPackage(window.selectedApp.packageId)
                 }
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "flatpak" && (flatpakTransactionController.busy || flatpakTransactionController.statusMessage.length > 0)
+                text: flatpakTransactionController.statusMessage
+                color: flatpakTransactionController.errorMessage.length > 0 ? "#e5a18c" : "#9bd6cb"
+                wrapMode: Text.WordWrap
+                font.pixelSize: 11
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "flatpak" && flatpakTransactionController.errorMessage.length > 0
+                text: flatpakTransactionController.errorMessage
+                color: "#e5a18c"
+                wrapMode: Text.WordWrap
+                font.pixelSize: 11
+            }
+            Button {
+                Layout.fillWidth: true
+                visible: window.selectedApp && window.selectedApp.source === "flatpak" && flatpakTransactionController.busy && flatpakTransactionController.canCancel
+                text: "Cancel Flatpak operation"
+                onClicked: flatpakTransactionController.cancel()
             }
             Label {
                 Layout.fillWidth: true
