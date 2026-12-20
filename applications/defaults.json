@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "description": "Preferred application candidates for a Micorid Debian KDE desktop. The generator selects only desktop files that are actually installed.",
+  "categories": [
+    {
+      "name": "web-browser",
+      "candidates": ["firefox-esr.desktop"],
+      "mime_types": ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https"]
+    },
+    {
+      "name": "file-manager",
+      "candidates": ["org.kde.dolphin.desktop"],
+      "mime_types": ["inode/directory"]
+    },
+    {
+      "name": "pdf-viewer",
+      "candidates": ["org.kde.okular.desktop"],
+      "mime_types": ["application/pdf"]
+    },
+    {
+      "name": "image-viewer",
+      "candidates": ["org.kde.gwenview.desktop"],
+      "mime_types": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp", "image/tiff"]
+    },
+    {
+      "name": "text-editor",
+      "candidates": ["org.kde.kate.desktop"],
+      "mime_types": ["text/plain"]
+    },
+    {
+      "name": "media-player",
+      "candidates": ["vlc.desktop"],
+      "mime_types": ["audio/mpeg", "audio/ogg", "audio/flac", "audio/wav", "video/mp4", "video/mpeg", "video/webm", "video/x-matroska"]
+    }
+  ]
+}
