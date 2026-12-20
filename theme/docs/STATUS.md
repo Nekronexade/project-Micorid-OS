@@ -9,12 +9,12 @@ Micorid Horizon is the desktop appearance component of Micorid OS. This package 
 - Aurorae window-decoration prototype with rounded title-bar geometry, left-side Close / Minimize / Maximize controls, state-specific artwork, and a 110 ms state-transition setting. Runtime appearance and hit targets still need VM review.
 - Original Micorid emblem, app icon, minimal hicolor app icon theme, and static GRUB/Plymouth assets.
 - GTK 3/4 appearance presets as documentation-only samples, plus data-only Debian packaging and static validation/build helpers.
-- A documented adaptive-colour design for future wallpaper-derived, manual, and preset palettes. This is a specification, not an implemented feature.
+- A user-scoped palette engine under `color-engine/`: Micorid Default, local wallpaper histogram extraction, manual hex accents, five presets, semantic roles, contrast-aware accent foregrounds, per-user JSON persistence, KDE `.colors` generation, and a CLI apply/preview workflow. Unit tests cover palette roles, validation, contrast, presets, and scheme generation.
 
 ## Not included or not yet verified
 
 - **Dedicated Micorid Settings app:** no custom Appearance/Colours control panel is included.
-- **Adaptive colours:** no wallpaper extraction, automatic wallpaper-change updates, manual colour picker, preset selector UI, or intensity slider is implemented.
+- **Adaptive-colour UI/integration:** the palette engine is implemented, but there is no graphical Appearance/Colours page, Plasma wallpaper-change signal adapter, live automatic update watcher, intensity slider, light-mode application, or GTK palette synchronization. The auto-update preference and `wallpaper-changed` command are present, but enabling the preference alone does not install a watcher.
 - **Full macOS-like shell behavior:** the layout uses native Plasma panels, Kickoff, system tray, digital clock, and Icons-Only Task Manager. It does not implement custom dock magnification, custom app hover animations, or custom menu/button QML.
 - **Aurorae runtime appearance:** SVG structure and metadata are statically validated, but title alignment, hit targets, state transitions, maximized-window edges, and light-scheme appearance have not been reviewed in Plasma.
 - **Full icon theme:** only the Micorid OS application icon is supplied. Folder, device, status, file-type, and symbolic icons are not implemented; other icons fall back to Breeze and hicolor through `index.theme` inheritance.
@@ -25,7 +25,7 @@ Micorid Horizon is the desktop appearance component of Micorid OS. This package 
 - **Accessibility/performance:** no reduced-motion, screen-reader, multi-display, high-DPI, or 4 GB RAM interaction review has been run.
 - **Micorid OS integration:** this repository contains no OS installer configuration, image profile, ISO build pipeline, or ISO artifact. No ISO integration or new ISO has been produced.
 
-## Required release checks
+## Palette engine usage\n\nSee `color-engine/README.md`. The engine is packaged under `/usr/share/micorid-horizon/color-engine/`; it writes only to the current user's configuration and KDE colour-scheme directories.\n\n## Required release checks
 
 1. Run the source validator and package builder from the repository root.
 2. Inspect the resulting `.deb` contents and metadata.
