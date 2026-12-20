@@ -98,7 +98,6 @@ Rectangle {
             color: "#FFB4AB"
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
-            Accessible.live: Accessible.Polite
         }
 
         Button {
