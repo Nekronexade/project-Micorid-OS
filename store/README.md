@@ -1,6 +1,6 @@
 # Micorid Store
 
-<text>Version 0.2 development</text>
+**Version 0.2 development**
 
 Micorid Store is the planned app centre for Micorid OS. It will give people one clear place to find software, learn what an application does, install it, and manage updates.
 
@@ -99,10 +99,10 @@ This process does not install packages or change your desktop settings.
 | Feature | Status |
 |---|---|
 | Store window and visual style | Initial foundation |
-| Search and category filtering | Working with sample entries |
-| Application details | Working with sample entries |
-| Live Debian software catalogue | Planned |
-| Installed application detection | Planned |
+| Search and category filtering | Connected to PackageKit in 0.2 |
+| Application details | Shows live package information in 0.2 |
+| Live Debian software catalogue | Implemented in 0.2; needs runtime testing |
+| Installed application detection | Implemented in 0.2; needs runtime testing |
 | Install and remove applications | Planned |
 | Update management | Planned |
 | Progress and error reporting | Planned |
