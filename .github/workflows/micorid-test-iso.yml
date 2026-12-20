@@ -56,7 +56,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
+            live-build debootstrap debian-archive-keyring squashfs-tools xorriso isolinux syslinux-common \
             syslinux-efi grub-pc-bin grub-efi-amd64-bin mtools dosfstools
 
       - name: Generate and validate the application package list
@@ -120,7 +120,12 @@ jobs:
         working-directory: iso
         run: |
           sudo lb config \
+            --ignore-system-defaults \
+            --mode debian \
             --distribution trixie \
+            --mirror-bootstrap https://deb.debian.org/debian/ \
+            --mirror-chroot https://deb.debian.org/debian/ \
+            --mirror-binary https://deb.debian.org/debian/ \
             --architectures amd64 \
             --binary-images iso-hybrid \
             --archive-areas "main contrib non-free-firmware" \
