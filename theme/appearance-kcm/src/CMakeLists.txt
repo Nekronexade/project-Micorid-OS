@@ -14,4 +14,5 @@ target_link_libraries(kcm_micorid_horizon PRIVATE
     Qt6::Quick
     KF6::CoreAddons
     KF6::KCMUtilsQuick
+    KF6::I18n
 )
