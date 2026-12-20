@@ -69,7 +69,7 @@ Make Micorid useful for everyday computer tasks.
 
 **In progress.** The installer foundation now selects Debian's Calamares framework and defines Micorid's configuration boundary and disk-safety rules. The current work does not install an OS or modify disks.
 
-The remaining work is to build Micorid's branded installation flow, validate the available Calamares modules, add safe disk setup, configure user accounts, support UEFI boot installation, and complete first-start checks. Every disk-writing step must be tested using disposable virtual-machine disks before it is considered ready.
+The installer now includes a read-only firmware-mode check that reports whether the live environment started in UEFI or legacy BIOS mode. This is not UEFI installation support. The remaining work is to build Micorid's branded installation flow, validate the available Calamares modules, add safe disk setup, configure user accounts, implement and test bootloader installation for UEFI (and supported legacy systems), and complete first-start checks. Every disk-writing step must be tested using disposable virtual-machine disks before it is considered ready.
 
 See the [installer guide](installer/README.md) and [architecture notes](installer/docs/ARCHITECTURE.md).
 
@@ -137,7 +137,7 @@ python3 installer/scripts/validate.py
 python3 -m unittest discover -s installer/tests -v
 ```
 
-These checks do not launch Calamares or test disk, account, bootloader, or installation operations.
+These checks do not launch Calamares or test disk, account, bootloader, or installation operations. To inspect the current live-session firmware mode, run `python3 installer/scripts/detect-boot-mode.py`.
 
 ### Build the Micorid Store preview
 
