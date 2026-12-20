@@ -1,0 +1,6 @@
+Micorid Horizon Experimental Live Test
+Distribution: Debian 13 (Trixie)
+Architecture: amd64
+Status: EXPERIMENTAL - NOT FOR PRODUCTION USE
+Installer: Not included
+Purpose: VirtualBox live desktop testing only
