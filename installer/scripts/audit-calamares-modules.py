@@ -11,14 +11,23 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "installer/module-audit.json"
-PLUGIN_PATTERN = re.compile(r"libcalamares_(?:viewmodule|jobmodule)_([A-Za-z0-9_]+)\.so$")
+PLUGIN_PATTERN = re.compile(r"libcalamares_(?:viewmodule|jobmodule)_([A-Za-z0-9_]+)\\.so$")
 
 
 def parse_module_names(package_paths: list[str]) -> set[str]:
-    """Extract module IDs from Calamares plugin paths."""
+    """Extract module IDs from module descriptors and compiled plugin files.
+
+    Calamares modules are not all compiled shared libraries. Debian also ships
+    Python modules whose module identity is represented by module.desc.
+    """
     found: set[str] = set()
     for item in package_paths:
-        match = PLUGIN_PATTERN.search(Path(item).name)
+        path = Path(item)
+        parts = path.parts
+        if path.name == "module.desc" and len(parts) >= 3 and parts[-3] == "modules":
+            found.add(parts[-2])
+            continue
+        match = PLUGIN_PATTERN.search(path.name)
         if match:
             found.add(match.group(1))
     return found
@@ -76,7 +85,7 @@ def main() -> int:
     else:
         print("All required module IDs are present.")
 
-    print("This audit only inventories installed plugin files.")
+    print("This audit only inventories installed module descriptors and plugin files.")
     print("It does not launch Calamares, validate module configuration, or perform installation work.")
 
     if args.report_only:
