@@ -8,6 +8,10 @@ systemd-sysv
 sudo
 plasma-desktop
 plasma-workspace
+xwayland
+powerdevil
+kio-extras
+plasma-pa
 kwin-wayland
 sddm
 sddm-theme-breeze
