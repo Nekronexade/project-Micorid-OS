@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QStandardPaths>
 #include <QStringList>
+#include <utility>
 #include <algorithm>
 
 UpdateDiscoveryController::UpdateDiscoveryController(QObject *parent)
@@ -129,11 +130,24 @@ void UpdateDiscoveryController::startDebianQuery()
     connect(transaction,
             &PackageKit::Transaction::package,
             this,
-            [this, request](PackageKit::Transaction::Info,
+            [this, request](PackageKit::Transaction::Info info,
                             const QString &packageId,
                             const QString &summary) {
                 if (request != m_requestSerial || packageId.isEmpty())
                     return;
+                switch (info) {
+                case PackageKit::Transaction::InfoLow:
+                case PackageKit::Transaction::InfoEnhancement:
+                case PackageKit::Transaction::InfoNormal:
+                case PackageKit::Transaction::InfoBugfix:
+                case PackageKit::Transaction::InfoImportant:
+                case PackageKit::Transaction::InfoSecurity:
+                case PackageKit::Transaction::InfoCritical:
+                case PackageKit::Transaction::InfoUpdating:
+                    break;
+                default:
+                    return;
+                }
                 UpdateEntry entry;
                 entry.packageId = packageId;
                 entry.name = PackageKit::Daemon::packageName(packageId);
