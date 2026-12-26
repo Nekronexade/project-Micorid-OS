@@ -151,7 +151,7 @@ jobs:
                 --architectures amd64 \
                 --binary-images iso-hybrid \
                 --archive-areas "main contrib non-free-firmware" \
-                --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us" \
+                --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us console=tty0 console=ttyS0,115200n8" \
                 --apt-recommends false \
                 --iso-application "Micorid Horizon Experimental Live" \
                 --iso-publisher "Micorid OS Project" \
