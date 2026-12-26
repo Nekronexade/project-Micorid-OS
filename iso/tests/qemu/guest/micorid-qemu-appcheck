@@ -40,8 +40,8 @@ launch_check() {
         "$@" >"$log" 2>&1 &
     app_pid=$!
 
-    # Give the app time to load its libraries, QML, and first window.
-    sleep 6
+    # Give the app time to load its libraries, QML, and first window under QEMU TCG.
+    sleep 12
     if kill -0 -- "-$app_pid" 2>/dev/null; then
         report "PASS: $label opened and remained running"
         kill -TERM -- "-$app_pid" 2>/dev/null || true
