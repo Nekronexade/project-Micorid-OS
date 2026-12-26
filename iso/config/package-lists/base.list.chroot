@@ -24,6 +24,7 @@ sddm
 sddm-theme-breeze
 systemsettings
 kde-cli-tools
+libkf6kcmutils-bin
 konsole
 network-manager
 plasma-nm
