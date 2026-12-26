@@ -181,8 +181,10 @@ def main() -> int:
         )
         if tests.returncode:
             error(f"Palette engine unit tests failed: {tests.stderr.strip()} {tests.stdout.strip()}")
-    if not any(line.startswith("color-engine\t") for line in manifest.read_text(encoding="utf-8").splitlines()):
-        error("Palette engine is missing from the Debian install manifest.")
+    manifest_lines = manifest.read_text(encoding="utf-8").splitlines()
+    for relative in ("color-engine/horizon_palette.py", "color-engine/wallpaper_watch.py"):
+        if not any(line.startswith(relative + "\t") for line in manifest_lines):
+            error(f"Palette engine component is missing from the Debian install manifest: {relative}")
 
     watcher = THEME / "color-engine/wallpaper_watch.py"
     if not watcher.is_file():
