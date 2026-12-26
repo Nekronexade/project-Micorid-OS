@@ -72,6 +72,7 @@ def main() -> int:
         ISO / "tests/qemu/guest/micorid-qemu-bootcheck",
         ISO / "tests/qemu/guest/micorid-qemu-bootcheck.service",
         ISO / "tests/qemu/boot-test.sh",
+        ISO / "scripts/verify-live-desktop.hook.chroot",
     )
     for path in qemu_test_files:
         if not path.is_file():
