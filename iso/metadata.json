@@ -14,5 +14,8 @@
   "application_profile": "applications/package-profile.json",
   "build_system": "Debian live-build",
   "testing_requirement": "Disposable VirtualBox VM before any everyday use",
-  "warning": "Live desktop test only. This image is not an installer and must not be used for production."
+  "warning": "Live desktop test only. This image is not an installer and must not be used for production.",
+  "live_user_setup_enabled": true,
+  "sddm_autologin_enabled": true,
+  "qemu_boot_test_enabled": true
 }
