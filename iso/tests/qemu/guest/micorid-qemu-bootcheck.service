@@ -1,0 +1,14 @@
+[Unit]
+Description=Micorid live ISO QEMU desktop smoke test
+ConditionKernelCommandLine=micorid.qemu-test=1
+After=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/micorid-qemu-bootcheck
+TimeoutStartSec=180
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target
