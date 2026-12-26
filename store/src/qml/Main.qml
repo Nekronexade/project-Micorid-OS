@@ -719,7 +719,7 @@ ApplicationWindow {
             Button {
                 Layout.fillWidth: true
                 visible: window.selectedApp && window.selectedApp.source === "flatpak"
-                enabled: !flatpakTransactionController.busy && window.selectedApp && (window.selectedApp.installed || window.selectedApp.origin.length > 0)
+                enabled: !flatpakTransactionController.busy && !flatpakCatalogModel.loading && flatpakCatalogModel.errorMessage.length === 0 && window.selectedApp && (window.selectedApp.installed || window.selectedApp.origin.length > 0)
                 text: window.selectedApp && window.selectedApp.installed ? "Remove for this user" : "Install for this user"
                 onClicked: {
                     if (!window.selectedApp) return
