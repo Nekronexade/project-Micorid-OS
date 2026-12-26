@@ -26,6 +26,19 @@ class PaletteTests(unittest.TestCase):
         self.assertFalse(engine.wallpaper_update_allowed({"mode":"default","auto_update":True}))
         self.assertFalse(engine.wallpaper_update_allowed({"mode":"wallpaper","auto_update":False}))
         self.assertTrue(engine.wallpaper_update_allowed({"mode":"wallpaper","auto_update":True}))
+    def test_apply_palette_uses_positional_scheme_argument(self):
+        palette = engine.derive_palette("#55D8C8")
+        with patch.object(engine, "write_scheme", return_value=Path("/tmp/Micorid-Horizon-User.colors")), \
+             patch.object(engine.shutil, "which", return_value="/usr/bin/plasma-apply-colorscheme"), \
+             patch.object(engine.subprocess, "run") as run:
+            engine.apply_palette(palette)
+        run.assert_called_once_with(
+            ["/usr/bin/plasma-apply-colorscheme", engine.SCHEME_NAME],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
     def test_scheme_template_is_transformed(self):
         source=Path(__file__).resolve().parents[2]/"source/color-schemes/Micorid-Horizon-Dark.colors"
         rendered=engine.make_scheme(engine.derive_palette("#4E91C4"),source)
