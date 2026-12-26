@@ -16,7 +16,8 @@
         "gwenview",
         "kate",
         "vlc",
-        "vlc-plugin-qt"
+        "vlc-plugin-qt",
+        "qtwayland5"
       ]
     },
     {
