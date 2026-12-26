@@ -224,7 +224,7 @@ ApplicationWindow {
                 }
 
                 Label {
-                    text: "MICORID STORE 0.6"
+                    text: "MICORID STORE 0.7"
                     color: "#647486"
                     font.pixelSize: 9
                     font.letterSpacing: 1
