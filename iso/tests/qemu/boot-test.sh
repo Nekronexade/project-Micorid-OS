@@ -17,7 +17,7 @@ cleanup() {
         kill "$QEMU_PID" 2>/dev/null || true
         wait "$QEMU_PID" 2>/dev/null || true
     fi
-    if [[ -n "\${QEMU_TEST_LOG:-}" ]]; then
+    if [[ -n "${QEMU_TEST_LOG:-}" ]]; then
         mkdir -p "$(dirname "$QEMU_TEST_LOG")"
         [[ ! -f "$SERIAL" ]] || cp "$SERIAL" "$QEMU_TEST_LOG"
     fi
@@ -48,7 +48,7 @@ fi
 CMDLINE="boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us console=ttyS0,115200n8 micorid.qemu-test=1"
 echo "Starting Debian live kernel in QEMU..."
 qemu-system-x86_64 \
-    "\${ACCEL[@]}" \
+    "${ACCEL[@]}" \
     -machine pc \
     -cpu max \
     -m 3072 \
@@ -64,7 +64,7 @@ qemu-system-x86_64 \
     -initrd "$TMP/initrd.img" \
     -append "$CMDLINE" &
 QEMU_PID=$!
-deadline=$((SECONDS + \${QEMU_TIMEOUT_SECONDS:-600}))
+deadline=$((SECONDS + ${QEMU_TIMEOUT_SECONDS:-600}))
 while (( SECONDS < deadline )); do
     if grep -q "MICORID_QEMU_BOOTCHECK:PASS" "$SERIAL" 2>/dev/null; then
         echo "QEMU live desktop smoke test passed."
