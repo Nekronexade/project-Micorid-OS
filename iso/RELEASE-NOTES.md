@@ -9,6 +9,7 @@ This is the Micorid OS live desktop test image based on Debian 13 (Trixie), inte
 - KDE Plasma Wayland live desktop.
 - Explicit Debian `user-setup` support to create the `micorid` live account at boot.
 - SDDM autologin into the Plasma Wayland session.
+- QEMU startup checks for all applications in the standard profile.
 - Micorid Horizon 0.3 desktop package.
 - Standard application profile, including Firefox ESR and LibreOffice Writer, Calc, and Impress.
 - Micorid Store.
