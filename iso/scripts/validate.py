@@ -33,7 +33,7 @@ def main() -> int:
     base = read_packages(ISO / "config/package-lists/base.list.chroot")
     apps = read_packages(ISO / "config/package-lists/micorid-applications.list.chroot")
     required = {
-        "live-boot", "live-config", "live-config-systemd", "plasma-desktop",
+        "live-boot", "live-config", "live-config-systemd", "user-setup", "plasma-desktop",
         "plasma-workspace", "kwin-wayland", "sddm", "network-manager",
         "firefox-esr", "dolphin", "packagekit", "libpackagekitqt6-1",
     }
@@ -66,6 +66,17 @@ def main() -> int:
             if setting not in settings:
                 error(f"SDDM live-session autologin is missing {setting!r}.")
 
+    # Keep the QEMU guest-side smoke test in source control. The workflow
+    # stages these files into the live filesystem before building the ISO.
+    qemu_test_files = (
+        ISO / "tests/qemu/guest/micorid-qemu-bootcheck",
+        ISO / "tests/qemu/guest/micorid-qemu-bootcheck.service",
+        ISO / "tests/qemu/boot-test.sh",
+    )
+    for path in qemu_test_files:
+        if not path.is_file():
+            error(f"Missing QEMU live-boot test component: {path.relative_to(ROOT)}")
+
     profile = ROOT / "applications/package-profile.json"
     try:
         data = json.loads(profile.read_text(encoding="utf-8"))
@@ -94,7 +105,7 @@ def main() -> int:
             print(f"- {item}")
         return 1
     print(f"Validated {len(base)} base packages and {len(apps)} profile packages.")
-    print("Live-user autologin is configured; installer and custom boot artwork remain disabled.")
+    print("Live user setup and SDDM autologin are configured; QEMU runtime smoke test is available.")
     return 0
 
 
