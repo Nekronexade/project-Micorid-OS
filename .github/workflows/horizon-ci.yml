@@ -55,8 +55,9 @@ jobs:
           dpkg-deb --contents "$package" | grep -E 'kcm_micorid_horizon|micorid-horizon-wallpaper'
       - name: Configure and build Micorid Store
         run: |
-          cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release
+          cmake -S store -B /tmp/micorid-store-build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build /tmp/micorid-store-build --parallel 2
+          ctest --test-dir /tmp/micorid-store-build --output-on-failure
       - name: Configure, build, and test Micorid Utilities
         run: |
           cmake -S utilities -B /tmp/micorid-utilities-build -DCMAKE_BUILD_TYPE=Release
