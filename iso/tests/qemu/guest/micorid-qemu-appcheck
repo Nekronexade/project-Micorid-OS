@@ -64,6 +64,7 @@ report "PASS: XWayland display and readable authentication file were discovered"
 
 check_package "Micorid Horizon" micorid-horizon
 check_package "VLC Qt interface" vlc-plugin-qt
+check_package "Qt 5 Wayland platform plugin" qtwayland5
 check_package "KDE KCM launcher" libkf6kcmutils-bin
 check_package "LibreOffice Qt 6 integration" libreoffice-qt6
 
@@ -212,7 +213,7 @@ launch_check "Gwenview" gwenview
 launch_check_detached "Kate" kate kate --new
 # Keep VLC on the native Wayland path. Forcing XCB starts a separate
 # XWayland dependency that can disappear when the last X11 client exits.
-launch_check "VLC" vlc --no-video-title-show --no-qt-privacy-ask
+launch_check "VLC" vlc --intf qt --no-video --no-video-title-show --no-qt-privacy-ask
 
 # Give each LibreOffice component a private profile so its single-instance
 # launcher cannot forward a later test to an earlier process being stopped.
