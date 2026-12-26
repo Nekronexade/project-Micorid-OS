@@ -47,7 +47,7 @@ launch_check() {
 
     # Give the app time to load its libraries, QML, and first window under QEMU TCG.
     sleep 12
-    if kill -0 -- "-$app_pid" 2>/dev/null; then
+    if /usr/bin/kill -0 -- "-$app_pid" 2>/dev/null; then
         if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
             report "FAIL: $label reported a fatal GUI startup error"
             while IFS= read -r line; do report "$label: $line"; done < "$log"
@@ -55,9 +55,9 @@ launch_check() {
         else
             report "PASS: $label opened and remained running"
         fi
-        kill -TERM -- "-$app_pid" 2>/dev/null || true
+        /usr/bin/kill -TERM -- "-$app_pid" 2>/dev/null || true
         sleep 1
-        kill -KILL -- "-$app_pid" 2>/dev/null || true
+        /usr/bin/kill -KILL -- "-$app_pid" 2>/dev/null || true
         wait "$app_pid" 2>/dev/null || true
     else
         wait "$app_pid"
