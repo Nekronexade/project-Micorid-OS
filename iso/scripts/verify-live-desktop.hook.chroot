@@ -1,0 +1,15 @@
+#!/bin/sh
+# Executed by live-build inside the chroot, before the chroot stage is torn down.
+set -eu
+
+dpkg-query -s user-setup | grep -q '^Status: install ok installed$'
+test -x /usr/lib/user-setup/user-setup-apply
+test -f /usr/lib/systemd/system/graphical.target
+test -f /usr/lib/systemd/system/sddm.service
+test -f /usr/share/wayland-sessions/plasma.desktop
+
+test "$(readlink /etc/systemd/system/default.target)" = "/usr/lib/systemd/system/graphical.target"
+test "$(readlink /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/sddm.service"
+test "$(readlink /etc/systemd/system/graphical.target.wants/sddm.service)" = "/usr/lib/systemd/system/sddm.service"
+
+echo "Micorid live-user, SDDM, and Plasma configuration verified."
