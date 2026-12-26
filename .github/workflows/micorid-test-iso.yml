@@ -158,9 +158,11 @@ jobs:
               # are disabled for this image.
               chroot chroot dpkg-query -s user-setup | grep -q "^Status: install ok installed$"
               test -x chroot/usr/lib/user-setup/user-setup-apply
-              # Force the graphical boot path and enable the selected display manager.
-              systemctl --root="$PWD/chroot" set-default graphical.target
-              systemctl --root="$PWD/chroot" enable sddm.service
+              # Explicitly select the graphical target and enable SDDM in the image.
+              mkdir -p chroot/etc/systemd/system/graphical.target.wants
+              ln -sfn /lib/systemd/system/graphical.target chroot/etc/systemd/system/default.target
+              ln -sfn /lib/systemd/system/sddm.service chroot/etc/systemd/system/display-manager.service
+              ln -sfn /lib/systemd/system/sddm.service chroot/etc/systemd/system/graphical.target.wants/sddm.service
               test -f chroot/usr/share/wayland-sessions/plasma.desktop
               chroot chroot /usr/bin/python3 \
                 /usr/lib/micorid/applications/generate-defaults.py \
