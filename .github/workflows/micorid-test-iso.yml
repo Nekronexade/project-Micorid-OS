@@ -101,6 +101,16 @@ jobs:
           install -D -m 0644 applications/scripts/generate-defaults.py \
             iso/config/includes.chroot/usr/lib/micorid/applications/generate-defaults.py
 
+      - name: Stage the QEMU-only live desktop smoke test
+        run: |
+          install -D -m 0755 iso/tests/qemu/guest/micorid-qemu-bootcheck \
+            iso/config/includes.chroot/usr/libexec/micorid-qemu-bootcheck
+          install -D -m 0644 iso/tests/qemu/guest/micorid-qemu-bootcheck.service \
+            iso/config/includes.chroot/usr/lib/systemd/system/micorid-qemu-bootcheck.service
+          mkdir -p iso/config/includes.chroot/etc/systemd/system/graphical.target.wants
+          ln -sfn /usr/lib/systemd/system/micorid-qemu-bootcheck.service \
+            iso/config/includes.chroot/etc/systemd/system/graphical.target.wants/micorid-qemu-bootcheck.service
+
       - name: Revalidate the completed live-build configuration
         run: |
           python3 iso/scripts/generate-package-list.py \
@@ -143,6 +153,126 @@ jobs:
                 --iso-volume "MICORID_HORIZON_TEST"
               lb bootstrap
               lb chroot
+              # The live user is created at boot by live-config's user-setup
+              # component. Install it explicitly because APT recommendations
+              # are disabled for this image.
+              chroot chroot dpkg-query -s user-setup | grep -q '^Status: install ok installed                /usr/lib/micorid/applications/generate-defaults.py \
+                --manifest /usr/lib/micorid/applications/defaults.json \
+                --output /etc/xdg/mimeapps.list
+              if chroot chroot dpkg-query -W calamares >/dev/null 2>&1; then
+                echo "Calamares must not be present in the live-only test image." >&2
+                exit 1
+              fi
+              if chroot chroot dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
+                echo "Debian Installer launcher must not be present in the live-only test image." >&2
+                exit 1
+              fi
+              lb binary
+            '
+
+      - name: Boot the live system and verify Plasma in QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso
+          mkdir -p iso/dist
+          QEMU_TEST_LOG="$GITHUB_WORKSPACE/iso/dist/qemu-serial.log" \
+            bash iso/tests/qemu/boot-test.sh iso/live-image-amd64.hybrid.iso
+
+      - name: Prepare ISO, checksum, and release notes
+        run: |
+          mkdir -p iso/dist
+          test -s iso/live-image-amd64.hybrid.iso
+          cp iso/live-image-amd64.hybrid.iso iso/dist/micorid-horizon-test-amd64.iso
+          (
+            cd iso/dist
+            sha256sum micorid-horizon-test-amd64.iso \
+              > micorid-horizon-test-amd64.iso.sha256
+          )
+          cp iso/RELEASE-NOTES.md iso/dist/release-notes.md
+          {
+            echo
+            echo "## Build details"
+            echo
+            echo "- Build date (UTC): $(date -u +'%Y-%m-%d %H:%M:%S')"
+            echo "- Source commit: `$GITHUB_SHA`"
+            echo "- GitHub Actions run: `$GITHUB_RUN_ID`"
+            echo "- Architecture: `amd64`"
+            echo "- Channel: **EXPERIMENTAL**"
+            echo "- Installer: **not included**"
+          } >> iso/dist/release-notes.md
+          {
+            echo "Micorid Horizon Experimental Live Test"
+            echo "Version: 0.1.0"
+            echo "Distribution: Debian 13 (Trixie)"
+            echo "Architecture: amd64"
+            echo "Source commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Build date UTC: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Image type: live ISO hybrid"
+            echo "Installer enabled: no"
+            echo "Status: experimental; VirtualBox testing required"
+          } > iso/dist/build-info.txt
+          mkdir -p iso/release-assets
+          cp iso/dist/micorid-horizon-test-amd64.iso.sha256 iso/release-assets/
+          cp iso/dist/build-info.txt iso/release-assets/
+          cp iso/dist/release-notes.md iso/release-assets/
+          iso_size="$(stat -c '%s' iso/dist/micorid-horizon-test-amd64.iso)"
+          release_limit="$((1800 * 1024 * 1024))"
+          if [ "$iso_size" -gt "$release_limit" ]; then
+            split -b 1800M -d -a 2 \
+              iso/dist/micorid-horizon-test-amd64.iso \
+              iso/release-assets/micorid-horizon-test-amd64.iso.part.
+            (
+              cd iso/release-assets
+              sha256sum micorid-horizon-test-amd64.iso.part.* \
+                > micorid-horizon-test-amd64.iso.parts.sha256
+            )
+            cat > iso/release-assets/REASSEMBLE.txt <<'EOF'
+          This ISO was split into release assets because GitHub limits each asset to under 2 GiB.
+          Download every file named micorid-horizon-test-amd64.iso.part.* into the same folder.
+          On Debian or another Linux system, run:
+            cat micorid-horizon-test-amd64.iso.part.* > micorid-horizon-test-amd64.iso
+            sha256sum -c micorid-horizon-test-amd64.iso.sha256
+          Do not boot the image until the checksum reports OK.
+          EOF
+          else
+            cp iso/dist/micorid-horizon-test-amd64.iso iso/release-assets/
+          fi
+          sudo chown -R "$USER:$USER" iso/dist iso/release-assets
+          ls -lh iso/dist iso/release-assets
+          cat iso/dist/micorid-horizon-test-amd64.iso.sha256
+
+      - name: Upload experimental ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: micorid-horizon-test-iso-${{ github.run_number }}
+          path: |
+            iso/dist/micorid-horizon-test-amd64.iso
+            iso/dist/micorid-horizon-test-amd64.iso.sha256
+            iso/dist/build-info.txt
+            iso/dist/release-notes.md
+            iso/dist/qemu-serial.log
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
+
+      - name: Publish an experimental GitHub pre-release
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_prerelease)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: micorid-horizon-test-${{ github.run_number }}
+          name: Micorid Horizon Test ISO ${{ github.run_number }}
+          prerelease: true
+          draft: false
+          files: |
+            iso/release-assets/*
+          body_path: iso/dist/release-notes.md
+
+              test -x chroot/usr/lib/user-setup/user-setup-apply
+              # Force the graphical boot path and enable the selected display manager.
+              systemctl --root="$PWD/chroot" set-default graphical.target
+              systemctl --root="$PWD/chroot" enable sddm.service
+              test -f chroot/usr/share/wayland-sessions/plasma.desktop
               chroot chroot /usr/bin/python3 \
                 /usr/lib/micorid/applications/generate-defaults.py \
                 --manifest /usr/lib/micorid/applications/defaults.json \
