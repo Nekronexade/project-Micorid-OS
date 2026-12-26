@@ -1,11 +1,13 @@
 cmake_minimum_required(VERSION 3.21)
 project(micorid-store VERSION 0.6.0 LANGUAGES CXX)
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core DBus Gui Qml Quick)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core DBus Gui Qml Quick Test)
 find_package(packagekitqt6 REQUIRED CONFIG)
 
 qt_standard_project_setup(REQUIRES 6.5)
@@ -49,3 +51,17 @@ target_link_libraries(micorid-store PRIVATE
 install(TARGETS micorid-store
     RUNTIME DESTINATION bin
 )
+
+if(BUILD_TESTING)
+    qt_add_executable(tst_flatpaktransactioncontroller
+        tests/tst_flatpaktransactioncontroller.cpp
+        src/flatpaktransactioncontroller.cpp
+        src/flatpaktransactioncontroller.h
+    )
+    target_include_directories(tst_flatpaktransactioncontroller PRIVATE src)
+    target_link_libraries(tst_flatpaktransactioncontroller PRIVATE
+        Qt6::Core
+        Qt6::Test
+    )
+    add_test(NAME flatpak-transaction-controller COMMAND tst_flatpaktransactioncontroller)
+endif()
