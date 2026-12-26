@@ -105,6 +105,8 @@ jobs:
         run: |
           install -D -m 0755 iso/tests/qemu/guest/micorid-qemu-bootcheck \
             iso/config/includes.chroot/usr/libexec/micorid-qemu-bootcheck
+          install -D -m 0755 iso/tests/qemu/guest/micorid-qemu-appcheck \
+            iso/config/includes.chroot/usr/libexec/micorid-qemu-appcheck
           install -D -m 0644 iso/tests/qemu/guest/micorid-qemu-bootcheck.service \
             iso/config/includes.chroot/usr/lib/systemd/system/micorid-qemu-bootcheck.service
           install -D -m 0755 iso/scripts/verify-live-desktop.hook.chroot \
@@ -117,6 +119,7 @@ jobs:
           python3 iso/scripts/validate.py
           sh -n iso/scripts/verify-live-desktop.hook.chroot
           sh -n iso/tests/qemu/guest/micorid-qemu-bootcheck
+          sh -n iso/tests/qemu/guest/micorid-qemu-appcheck
           bash -n iso/tests/qemu/boot-test.sh
           test -s iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
           dpkg-deb --info iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
@@ -148,7 +151,7 @@ jobs:
                 --architectures amd64 \
                 --binary-images iso-hybrid \
                 --archive-areas "main contrib non-free-firmware" \
-                --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us" \
+                --bootappend-live "boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us console=tty0 console=ttyS0,115200n8 micorid.qemu-test=1" \
                 --apt-recommends false \
                 --iso-application "Micorid Horizon Experimental Live" \
                 --iso-publisher "Micorid OS Project" \
@@ -194,12 +197,14 @@ jobs:
             echo "## Build details"
             echo
             echo "- Build date (UTC): $(date -u +'%Y-%m-%d %H:%M:%S')"
-            echo "- Source commit: `$GITHUB_SHA`"
-            echo "- GitHub Actions run: `$GITHUB_RUN_ID`"
-            echo "- Architecture: `amd64`"
+            echo "- Source commit: \`$GITHUB_SHA\`"
+            echo "- GitHub Actions run: \`$GITHUB_RUN_ID\`"
+            echo "- Architecture: \`amd64\`"
             echo "- Channel: **EXPERIMENTAL**"
             echo "- Installer: **not included**"
           } >> iso/dist/release-notes.md
+          grep -Fq "$GITHUB_SHA" iso/dist/release-notes.md
+          grep -Fq "$GITHUB_RUN_ID" iso/dist/release-notes.md
           {
             echo "Micorid Horizon Experimental Live Test"
             echo "Version: 0.1.0"
@@ -212,6 +217,8 @@ jobs:
             echo "Installer enabled: no"
             echo "Status: experimental; VirtualBox testing required"
           } > iso/dist/build-info.txt
+          grep -Fq "Source commit: $GITHUB_SHA" iso/dist/build-info.txt
+          grep -Fq "Workflow run: $GITHUB_RUN_ID" iso/dist/build-info.txt
           mkdir -p iso/release-assets
           cp iso/dist/micorid-horizon-test-amd64.iso.sha256 iso/release-assets/
           cp iso/dist/build-info.txt iso/release-assets/

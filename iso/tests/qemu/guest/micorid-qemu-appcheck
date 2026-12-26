@@ -1,0 +1,246 @@
+#!/bin/sh
+# Launch every application shipped in the standard Micorid live profile from
+# the real Plasma Wayland session. Each app must initialize its GUI; no
+# package-management action is performed.
+set -u
+
+FAILED=0
+uid=$(id -u micorid 2>/dev/null || echo 1000)
+runtime="/run/user/$uid"
+wayland_display=$(find "$runtime" -maxdepth 1 -type s -name 'wayland-*' -printf '%f\n' 2>/dev/null | sort | head -n 1)
+plasmashell_pid=$(pgrep -u micorid -x plasmashell 2>/dev/null | head -n 1)
+display=""
+xauthority=""
+if [ -n "$plasmashell_pid" ] && [ -r "/proc/$plasmashell_pid/environ" ]; then
+    session_env=$(tr '\0' '\n' < "/proc/$plasmashell_pid/environ")
+    display=$(printf '%s\n' "$session_env" | sed -n 's/^DISPLAY=//p' | head -n 1)
+    xauthority=$(printf '%s\n' "$session_env" | sed -n 's/^XAUTHORITY=//p' | head -n 1)
+fi
+
+# SDDM/KWin can keep the XWayland cookie path on the Xwayland command line
+# even when it is not exported to plasmashell's environment.
+if [ -z "$xauthority" ]; then
+    xwayland_pid=$(pgrep -u micorid -x Xwayland 2>/dev/null | head -n 1)
+    if [ -n "$xwayland_pid" ] && [ -r "/proc/$xwayland_pid/cmdline" ]; then
+        xauthority=$(tr '\0' '\n' < "/proc/$xwayland_pid/cmdline" |
+            awk 'previous == "-auth" { print; exit } { previous = $0 }')
+    fi
+fi
+if [ -z "$xauthority" ] && [ -r /home/micorid/.Xauthority ]; then
+    xauthority=/home/micorid/.Xauthority
+fi
+if [ -z "$display" ]; then
+    display=:0
+fi
+
+report() {
+    printf '%s\n' "$1" >> /run/micorid-qemu-bootcheck.log
+    printf '%s\n' "$1" >/dev/ttyS0 2>/dev/null || true
+    logger -t micorid-qemu-appcheck -- "$1" 2>/dev/null || true
+}
+
+check_package() {
+    label=$1
+    package=$2
+    if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q '^install ok installed$'; then
+        report "PASS: $label package is installed"
+    else
+        report "FAIL: $label package is not installed ($package)"
+        FAILED=1
+    fi
+}
+
+if [ -z "$wayland_display" ]; then
+    report "FAIL: no Wayland socket exists for the live user"
+    exit 1
+fi
+if [ -z "$xauthority" ] || [ ! -r "$xauthority" ]; then
+    report "FAIL: the live user's XWayland authentication file could not be located or read"
+    report "XWayland display detected: $display"
+    report "XWayland auth path: ${xauthority:-<not found>}"
+    exit 1
+fi
+report "PASS: XWayland display and readable authentication file were discovered"
+
+check_package "Micorid Horizon" micorid-horizon
+check_package "VLC Qt interface" vlc-plugin-qt
+check_package "Qt 5 Wayland platform plugin" qtwayland5
+check_package "KDE KCM launcher" libkf6kcmutils-bin
+check_package "LibreOffice Qt 6 integration" libreoffice-qt6
+
+if grep -q '^ColorScheme=Micorid-Horizon-Dark$' /home/micorid/.config/kdeglobals &&
+   grep -q '^Theme=Micorid-Horizon$' /home/micorid/.config/kdeglobals; then
+    report "PASS: live user's Micorid Horizon colour and icon defaults are applied"
+else
+    report "FAIL: live user's Micorid Horizon colour or icon defaults are missing"
+    FAILED=1
+fi
+
+if [ -f /usr/share/color-schemes/Micorid-Horizon-Dark.colors ] &&
+   [ -d /usr/share/icons/Micorid-Horizon ] &&
+   [ -f /usr/share/wallpapers/MicoridHorizon/metadata.json ]; then
+    report "PASS: Micorid Horizon theme assets are installed"
+else
+    report "FAIL: one or more Micorid Horizon theme assets are missing"
+    FAILED=1
+fi
+
+if grep -q '^SAL_USE_VCLPLUGIN=qt6$' /etc/environment.d/90-micorid-libreoffice.conf &&
+   runuser -u micorid -- env \
+       XDG_RUNTIME_DIR="$runtime" \
+       DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+       systemctl --user show-environment 2>/dev/null | grep -q '^SAL_USE_VCLPLUGIN=qt6$'; then
+    report "PASS: LibreOffice Qt 6 backend is enabled in the Plasma user environment"
+else
+    report "FAIL: LibreOffice Qt 6 backend is not present in the Plasma user environment"
+    FAILED=1
+fi
+
+launch_check() {
+    label=$1
+    shift
+    log="/run/micorid-appcheck-$(printf '%s' "$label" | tr '[:upper:] ' '[:lower:]-').log"
+
+    if ! command -v "$1" >/dev/null 2>&1; then
+        report "FAIL: $label executable is missing ($1)"
+        FAILED=1
+        return
+    fi
+
+    setsid runuser -u micorid -- env \
+        HOME=/home/micorid \
+        XDG_RUNTIME_DIR="$runtime" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        DISPLAY="$display" \
+        XAUTHORITY="$xauthority" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
+        QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
+        MOZ_ENABLE_WAYLAND=1 \
+        SAL_USE_VCLPLUGIN=qt6 \
+        "$@" >"$log" 2>&1 &
+    app_pid=$!
+
+    sleep 12
+    if /usr/bin/kill -0 "$app_pid" 2>/dev/null && /usr/bin/kill -0 -- "-$app_pid" 2>/dev/null; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol|Failed to open display|no suitable interface module' "$log"; then
+            report "FAIL: $label reported a fatal GUI startup error"
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+            FAILED=1
+        else
+            report "PASS: $label opened and remained running"
+        fi
+        /usr/bin/kill -TERM -- "-$app_pid" 2>/dev/null || true
+        sleep 1
+        /usr/bin/kill -KILL -- "-$app_pid" 2>/dev/null || true
+        wait "$app_pid" 2>/dev/null || true
+    else
+        wait "$app_pid"
+        status=$?
+        report "FAIL: $label exited during startup (status $status)"
+        if [ -s "$log" ]; then
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+        fi
+        FAILED=1
+    fi
+}
+
+launch_check_detached() {
+    label=$1
+    process_name=$2
+    shift 2
+    log="/run/micorid-appcheck-$(printf '%s' "$label" | tr '[:upper:] ' '[:lower:]-').log"
+
+    if ! command -v "$1" >/dev/null 2>&1; then
+        report "FAIL: $label executable is missing ($1)"
+        FAILED=1
+        return
+    fi
+
+    setsid runuser -u micorid -- env \
+        HOME=/home/micorid \
+        XDG_RUNTIME_DIR="$runtime" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        DISPLAY="$display" \
+        XAUTHORITY="$xauthority" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
+        QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
+        SAL_USE_VCLPLUGIN=qt6 \
+        "$@" >"$log" 2>&1 &
+    app_pid=$!
+
+    sleep 12
+    if pgrep -u micorid -x "$process_name" >/dev/null 2>&1; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
+            report "FAIL: $label reported a fatal GUI startup error"
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+            FAILED=1
+        else
+            report "PASS: $label opened and remained running"
+        fi
+        pkill -TERM -u micorid -x "$process_name" 2>/dev/null || true
+        sleep 1
+        pkill -KILL -u micorid -x "$process_name" 2>/dev/null || true
+        wait "$app_pid" 2>/dev/null || true
+    else
+        wait "$app_pid"
+        status=$?
+        report "FAIL: $label did not leave a running GUI process (launcher status $status)"
+        if [ -s "$log" ]; then
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+        fi
+        ps -eo user,pid,ppid,args 2>&1 | grep -i '[k]ate' |
+            while IFS= read -r line; do report "Kate process diagnostic: $line"; done
+        FAILED=1
+    fi
+}
+
+launch_check "Firefox ESR" firefox-esr --no-remote --new-instance
+launch_check "Dolphin" dolphin --new-window
+launch_check "Okular" okular
+launch_check "Gwenview" gwenview
+# Force a separate Kate process so the smoke test does not only forward a
+# request to an existing D-Bus instance and then observe the short-lived client.
+launch_check_detached "Kate" kate kate --new
+# Keep VLC on the native Wayland path. Forcing XCB starts a separate
+# XWayland dependency that can disappear when the last X11 client exits.
+launch_check "VLC" vlc --intf qt --no-video --no-video-title-show --no-qt-privacy-ask
+
+# Give each LibreOffice component a private profile so its single-instance
+# launcher cannot forward a later test to an earlier process being stopped.
+launch_check "LibreOffice Writer" libreoffice --writer --norestore --nofirststartwizard -env:UserInstallation=file:///tmp/micorid-qemu-lo-writer
+launch_check "LibreOffice Calc" libreoffice --calc --norestore --nofirststartwizard -env:UserInstallation=file:///tmp/micorid-qemu-lo-calc
+launch_check "LibreOffice Impress" libreoffice --impress --norestore --nofirststartwizard -env:UserInstallation=file:///tmp/micorid-qemu-lo-impress
+launch_check "Micorid Store" micorid-store
+launch_check "Micorid System Information" micorid-system-information
+launch_check "Micorid Storage Overview" micorid-storage-overview
+launch_check "Micorid Horizon Appearance Settings" kcmshell6 kcm_micorid_horizon
+
+engine=/usr/share/micorid-horizon/color-engine/horizon_palette.py
+engine_log=/run/micorid-horizon-engine-status.log
+if [ ! -f "$engine" ]; then
+    report "FAIL: Micorid Horizon palette engine is missing"
+    FAILED=1
+elif runuser -u micorid -- env HOME=/home/micorid python3 "$engine" status >"$engine_log" 2>&1; then
+    report "PASS: Micorid Horizon palette engine status command"
+else
+    report "FAIL: Micorid Horizon palette engine status command"
+    while IFS= read -r line; do report "Horizon engine: $line"; done < "$engine_log"
+    FAILED=1
+fi
+
+if [ "$FAILED" -eq 0 ]; then
+    report "MICORID_QEMU_APPCHECK:PASS"
+    exit 0
+fi
+report "MICORID_QEMU_APPCHECK:FAIL"
+exit 1

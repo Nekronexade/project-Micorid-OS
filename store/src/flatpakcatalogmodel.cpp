@@ -242,6 +242,11 @@ void FlatpakCatalogModel::finishQuery()
         setStatusMessage(QStringLiteral("The Flatpak catalogue could not be loaded."));
     } else if (m_remoteQueryFailed) {
         setStatusMessage(QStringLiteral("Installed Flatpak applications are shown, but remote listings could not be read."));
+    } else if (m_installedQueryFailed) {
+        if (m_errorMessage.isEmpty()) {
+            setErrorMessage(QStringLiteral("Installed Flatpak application status could not be read."));
+        }
+        setStatusMessage(QStringLiteral("Remote Flatpak applications are shown, but installed status could not be verified. Refresh before installing or removing apps."));
     } else if (m_entries.isEmpty()) {
         setStatusMessage(QStringLiteral("No Flatpak applications were found. Add a Flatpak software source to browse available apps."));
     } else {

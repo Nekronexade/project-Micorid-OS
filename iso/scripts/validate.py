@@ -36,6 +36,7 @@ def main() -> int:
         "live-boot", "live-config", "live-config-systemd", "user-setup", "plasma-desktop",
         "plasma-workspace", "kwin-wayland", "sddm", "network-manager",
         "firefox-esr", "dolphin", "packagekit", "libpackagekitqt6-1",
+        "vlc-plugin-qt", "libkf6kcmutils-bin",
     }
     missing = sorted(required - base - apps)
     if missing:
@@ -71,6 +72,7 @@ def main() -> int:
     qemu_test_files = (
         ISO / "tests/qemu/guest/micorid-qemu-bootcheck",
         ISO / "tests/qemu/guest/micorid-qemu-bootcheck.service",
+        ISO / "tests/qemu/guest/micorid-qemu-appcheck",
         ISO / "tests/qemu/boot-test.sh",
         ISO / "scripts/verify-live-desktop.hook.chroot",
     )

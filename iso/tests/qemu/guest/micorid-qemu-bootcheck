@@ -24,36 +24,29 @@ check() {
 dump_diagnostics() {
     uid=$(id -u micorid 2>/dev/null || echo 1000)
     report "----- Plasma session diagnostics begin -----"
-
     report "Plasma package status:"
     dpkg-query -s plasma-workspace plasma-desktop kwin-wayland 2>&1 |
         grep -E '^(Package|Version|Status):' |
         while IFS= read -r line; do report "$line"; done
-
     report "Plasma executables:"
     ls -l /usr/bin/startplasma-wayland /usr/bin/plasmashell 2>&1 |
         while IFS= read -r line; do report "$line"; done
-
     report "Session and process list:"
     ps -eo user,pid,ppid,args 2>&1 |
         grep -E '(^USER|startplasma|plasmashell|kwin_wayland|plasma_session|dbus-daemon)' |
         while IFS= read -r line; do report "$line"; done
-
     report "User systemd unit status:"
     runuser -u micorid -- env \
         XDG_RUNTIME_DIR="/run/user/$uid" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
         systemctl --user status plasma-workspace-wayland.target plasma-workspace.target plasma-core.target plasma-plasmashell.service --no-pager 2>&1 |
         while IFS= read -r line; do report "$line"; done
-
     report "User journal:"
     journalctl -b "_UID=$uid" --no-pager -n 100 2>&1 |
         while IFS= read -r line; do report "$line"; done
-
     report "Plasmashell unit journal:"
     journalctl -b "_UID=$uid" --no-pager -u plasma-plasmashell.service -n 80 2>&1 |
         while IFS= read -r line; do report "$line"; done
-
     report "----- Plasma session diagnostics end -----"
 }
 
@@ -64,8 +57,6 @@ check "Plasma Wayland session file exists" test -f /usr/share/wayland-sessions/p
 check "Plasmashell executable is installed" test -x /usr/bin/plasmashell
 check "SDDM is active" systemctl is-active --quiet sddm
 
-# QEMU's software renderer is slower than a physical GPU. Allow the session
-# manager time to start the Plasma shell before treating it as a boot failure.
 attempt=0
 while [ "$attempt" -lt 30 ] && ! pgrep -u micorid -x plasmashell >/dev/null 2>&1; do
     sleep 2
@@ -80,8 +71,11 @@ if [ "$FAILED" -ne 0 ]; then
 fi
 
 if [ "$FAILED" -eq 0 ]; then
-    report "MICORID_QEMU_BOOTCHECK:PASS"
-    exit 0
+    if /usr/libexec/micorid-qemu-appcheck; then
+        report "MICORID_QEMU_BOOTCHECK:PASS"
+        exit 0
+    fi
+    FAILED=1
 fi
 
 report "MICORID_QEMU_BOOTCHECK:FAIL"

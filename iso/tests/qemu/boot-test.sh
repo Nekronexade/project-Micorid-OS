@@ -24,18 +24,14 @@ cleanup() {
     rm -rf "$TMP"
 }
 trap cleanup EXIT
+
+# Validate the optical boot catalog, then let QEMU execute the ISO's own
+# El Torito bootloader. Do not inject a kernel/initrd: that would bypass
+# GRUB/ISOLINUX and would not test whether the ISO is actually bootable.
 xorriso -indev "$ISO" -report_el_torito as_mkisofs >"$TMP/el-torito.txt" 2>&1
 grep -qi "El Torito" "$TMP/el-torito.txt" || {
     cat "$TMP/el-torito.txt" >&2
     echo "ISO has no readable El Torito boot catalog." >&2
-    exit 1
-}
-xorriso -osirrox on -indev "$ISO" \
-    -extract /live/vmlinuz "$TMP/vmlinuz" \
-    -extract /live/initrd.img "$TMP/initrd.img" >"$TMP/xorriso.log" 2>&1
-[[ -s "$TMP/vmlinuz" && -s "$TMP/initrd.img" ]] || {
-    cat "$TMP/xorriso.log" >&2
-    echo "Could not extract the live kernel and initramfs from the ISO." >&2
     exit 1
 }
 if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then
@@ -45,8 +41,7 @@ else
     ACCEL=(-accel tcg,thread=multi)
     echo "QEMU acceleration: TCG"
 fi
-CMDLINE="boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us console=ttyS0,115200n8 micorid.qemu-test=1"
-echo "Starting Debian live kernel in QEMU..."
+echo "Booting the ISO through its El Torito optical bootloader in QEMU..."
 qemu-system-x86_64 \
     "${ACCEL[@]}" \
     -machine pc \
@@ -59,15 +54,13 @@ qemu-system-x86_64 \
     -monitor none \
     -no-reboot \
     -no-shutdown \
-    -cdrom "$ISO" \
-    -kernel "$TMP/vmlinuz" \
-    -initrd "$TMP/initrd.img" \
-    -append "$CMDLINE" &
+    -boot order=d,strict=on \
+    -cdrom "$ISO" &
 QEMU_PID=$!
-deadline=$((SECONDS + ${QEMU_TIMEOUT_SECONDS:-600}))
+deadline=$((SECONDS + ${QEMU_TIMEOUT_SECONDS:-900}))
 while (( SECONDS < deadline )); do
     if grep -q "MICORID_QEMU_BOOTCHECK:PASS" "$SERIAL" 2>/dev/null; then
-        echo "QEMU live desktop smoke test passed."
+        echo "QEMU optical ISO boot and live desktop smoke test passed."
         exit 0
     fi
     if grep -q "MICORID_QEMU_BOOTCHECK:FAIL" "$SERIAL" 2>/dev/null; then
@@ -82,6 +75,6 @@ while (( SECONDS < deadline )); do
     fi
     sleep 3
 done
-echo "Timed out waiting for the Micorid Plasma desktop in QEMU." >&2
+echo "Timed out waiting for the Micorid Plasma desktop after optical ISO boot." >&2
 [[ ! -f "$SERIAL" ]] || cat "$SERIAL" >&2
 exit 1

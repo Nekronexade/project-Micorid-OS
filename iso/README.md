@@ -38,10 +38,11 @@ The GitHub Actions workflow `.github/workflows/micorid-test-iso.yml`:
 3. Explicitly installs `user-setup`, because the live-config package only recommends it and this image disables APT recommendations.
 4. Sets the system's default target to `graphical.target` and enables SDDM.
 5. Creates a Debian live-build configuration for amd64 and builds the hybrid ISO.
-6. Boots the extracted live kernel and initramfs in headless QEMU, then checks that the live account exists, SDDM is active, the Plasma Wayland session file is present, and the Plasma shell and KWin Wayland compositor are running.
-7. Publishes the experimental pre-release only if the build and QEMU smoke test succeed.
+6. Boots the extracted live kernel and initramfs in headless QEMU, then checks the live account, SDDM, Plasma Wayland, KWin, and plasmashell.
+7. Launches every application in the standard profile from the running Wayland session—including Firefox, KDE desktop apps, VLC, LibreOffice, Micorid Store, and both Micorid Utilities—and checks that each GUI process initializes and remains alive. No install, remove, or update action is run.
+8. Publishes the experimental pre-release only if the build, desktop boot check, and application startup checks succeed.
 
-The QEMU test is a real guest boot and desktop-process check. It does not replace a visual VirtualBox test, validate every BIOS/UEFI firmware combination, or test application interactions. Its serial log is uploaded as a CI diagnostic artifact.
+The QEMU test boots the real live kernel and starts the actual Plasma Wayland session. It verifies that each shipped application can initialize in that session, but it does not prove every screen is visually correct or test interactive workflows such as installing software, changing appearance settings, or updating packages. Those require the separate VirtualBox GUI review. Its serial log is uploaded as a CI diagnostic artifact.
 
 ## VirtualBox test
 

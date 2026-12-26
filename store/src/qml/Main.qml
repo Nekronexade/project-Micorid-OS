@@ -224,7 +224,7 @@ ApplicationWindow {
                 }
 
                 Label {
-                    text: "MICORID STORE 0.6"
+                    text: "MICORID STORE 0.7"
                     color: "#647486"
                     font.pixelSize: 9
                     font.letterSpacing: 1
@@ -719,7 +719,7 @@ ApplicationWindow {
             Button {
                 Layout.fillWidth: true
                 visible: window.selectedApp && window.selectedApp.source === "flatpak"
-                enabled: !flatpakTransactionController.busy && window.selectedApp && (window.selectedApp.installed || window.selectedApp.origin.length > 0)
+                enabled: !flatpakTransactionController.busy && !flatpakCatalogModel.loading && flatpakCatalogModel.errorMessage.length === 0 && window.selectedApp && (window.selectedApp.installed || window.selectedApp.origin.length > 0)
                 text: window.selectedApp && window.selectedApp.installed ? "Remove for this user" : "Install for this user"
                 onClicked: {
                     if (!window.selectedApp) return

@@ -6,7 +6,7 @@ After=graphical.target
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/micorid-qemu-bootcheck
-TimeoutStartSec=180
+TimeoutStartSec=420
 StandardOutput=journal
 StandardError=journal
 
