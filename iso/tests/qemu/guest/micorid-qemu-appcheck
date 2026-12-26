@@ -8,6 +8,14 @@ FAILED=0
 uid=$(id -u micorid 2>/dev/null || echo 1000)
 runtime="/run/user/$uid"
 wayland_display=$(find "$runtime" -maxdepth 1 -type s -name 'wayland-*' -printf '%f\n' 2>/dev/null | sort | head -n 1)
+plasmashell_pid=$(pgrep -u micorid -x plasmashell 2>/dev/null | head -n 1)
+display=""
+if [ -n "$plasmashell_pid" ] && [ -r "/proc/$plasmashell_pid/environ" ]; then
+    display=$(tr '\0' '\n' < "/proc/$plasmashell_pid/environ" | sed -n 's/^DISPLAY=//p' | head -n 1)
+fi
+if [ -z "$display" ]; then
+    display=:0
+fi
 
 report() {
     printf '%s\n' "$1" >> /run/micorid-qemu-bootcheck.log
@@ -80,6 +88,7 @@ launch_check() {
         XDG_RUNTIME_DIR="$runtime" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
         WAYLAND_DISPLAY="$wayland_display" \
+        DISPLAY="$display" \
         XDG_SESSION_TYPE=wayland \
         XDG_CURRENT_DESKTOP=KDE \
         KDE_FULL_SESSION=true \
@@ -132,6 +141,7 @@ launch_check_detached() {
         XDG_RUNTIME_DIR="$runtime" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
         WAYLAND_DISPLAY="$wayland_display" \
+        DISPLAY="$display" \
         XDG_SESSION_TYPE=wayland \
         XDG_CURRENT_DESKTOP=KDE \
         KDE_FULL_SESSION=true \
@@ -173,7 +183,7 @@ launch_check "Dolphin" dolphin --new-window
 launch_check "Okular" okular
 launch_check "Gwenview" gwenview
 launch_check_detached "Kate" kate kate --startanon
-launch_check "VLC" vlc --no-video-title-show --no-qt-privacy-ask
+launch_check "VLC" env QT_QPA_PLATFORM=xcb vlc --no-video-title-show --no-qt-privacy-ask
 launch_check "LibreOffice Writer" libreoffice --writer --norestore --nofirststartwizard
 launch_check "LibreOffice Calc" libreoffice --calc --norestore --nofirststartwizard
 launch_check "LibreOffice Impress" libreoffice --impress --norestore --nofirststartwizard
