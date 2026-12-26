@@ -82,6 +82,20 @@ launch_check "LibreOffice Impress" libreoffice --impress --norestore --nofirstst
 launch_check "Micorid Store" micorid-store
 launch_check "Micorid System Information" micorid-system-information
 launch_check "Micorid Storage Overview" micorid-storage-overview
+launch_check "Micorid Horizon Appearance Settings" kcmshell6 kcm_micorid_horizon
+
+engine=/usr/share/micorid-horizon/color-engine/horizon_palette.py
+engine_log=/run/micorid-horizon-engine-status.log
+if [ ! -f "$engine" ]; then
+    report "FAIL: Micorid Horizon palette engine is missing"
+    FAILED=1
+elif runuser -u micorid -- env HOME=/home/micorid python3 "$engine" status >"$engine_log" 2>&1; then
+    report "PASS: Micorid Horizon palette engine status command"
+else
+    report "FAIL: Micorid Horizon palette engine status command"
+    while IFS= read -r line; do report "Horizon engine: $line"; done < "$engine_log"
+    FAILED=1
+fi
 
 if [ "$FAILED" -eq 0 ]; then
     report "MICORID_QEMU_APPCHECK:PASS"
