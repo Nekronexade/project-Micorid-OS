@@ -40,7 +40,7 @@ FlatpakTransactionController::FlatpakTransactionController(QObject *parent)
         } else if (exitCode != 0) {
             setErrorMessage(details.isEmpty()
                 ? QStringLiteral("Flatpak could not complete the operation. Check the selected remote and try again.")
-                : details.left(1200));
+                : details.right(1200));
             setStatusMessage(QStringLiteral("Flatpak operation did not complete."));
         } else {
             setStatusMessage(QStringLiteral("Flatpak operation stopped."));
