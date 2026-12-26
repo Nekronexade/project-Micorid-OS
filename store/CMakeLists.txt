@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(micorid-store VERSION 0.6.0 LANGUAGES CXX)
+project(micorid-store VERSION 0.7.0 LANGUAGES CXX)
 
 include(CTest)
 
