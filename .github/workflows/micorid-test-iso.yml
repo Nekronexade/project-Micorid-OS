@@ -156,7 +156,14 @@ jobs:
               # The live user is created at boot by live-config's user-setup
               # component. Install it explicitly because APT recommendations
               # are disabled for this image.
-              chroot chroot dpkg-query -s user-setup | grep -q '^Status: install ok installed                /usr/lib/micorid/applications/generate-defaults.py \
+              chroot chroot dpkg-query -s user-setup | grep -q "^Status: install ok installed$"
+              test -x chroot/usr/lib/user-setup/user-setup-apply
+              # Force the graphical boot path and enable the selected display manager.
+              systemctl --root="$PWD/chroot" set-default graphical.target
+              systemctl --root="$PWD/chroot" enable sddm.service
+              test -f chroot/usr/share/wayland-sessions/plasma.desktop
+              chroot chroot /usr/bin/python3 \
+                /usr/lib/micorid/applications/generate-defaults.py \
                 --manifest /usr/lib/micorid/applications/defaults.json \
                 --output /etc/xdg/mimeapps.list
               if chroot chroot dpkg-query -W calamares >/dev/null 2>&1; then
@@ -177,6 +184,15 @@ jobs:
           mkdir -p iso/dist
           QEMU_TEST_LOG="$GITHUB_WORKSPACE/iso/dist/qemu-serial.log" \
             bash iso/tests/qemu/boot-test.sh iso/live-image-amd64.hybrid.iso
+
+      - name: Upload QEMU boot diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: micorid-qemu-boot-diagnostics-${{ github.run_number }}
+          path: iso/dist/qemu-serial.log
+          if-no-files-found: ignore
+          retention-days: 5
 
       - name: Prepare ISO, checksum, and release notes
         run: |
