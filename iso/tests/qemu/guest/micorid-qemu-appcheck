@@ -19,6 +19,277 @@ if [ -z "$wayland_display" ]; then
     exit 1
 fi
 
+if dpkg-query -W -f='${Status}' micorid-horizon 2>/dev/null | grep -q '^install ok installed    label=$1
+    shift
+    log="/run/micorid-appcheck-$(printf '%s' "$label" | tr '[:upper:] ' '[:lower:]-').log"
+
+    if ! command -v "$1" >/dev/null 2>&1; then
+        report "FAIL: $label executable is missing ($1)"
+        FAILED=1
+        return
+    fi
+
+    setsid runuser -u micorid -- env \
+        HOME=/home/micorid \
+        XDG_RUNTIME_DIR="$runtime" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
+        QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
+        MOZ_ENABLE_WAYLAND=1 \
+        "$@" >"$log" 2>&1 &
+    app_pid=$!
+
+    # Give the app time to load its libraries, QML, and first window under QEMU TCG.
+    sleep 12
+    if /usr/bin/kill -0 "$app_pid" 2>/dev/null && /usr/bin/kill -0 -- "-$app_pid" 2>/dev/null; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
+            report "FAIL: $label reported a fatal GUI startup error"
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+            FAILED=1
+        else
+            report "PASS: $label opened and remained running"
+        fi
+        /usr/bin/kill -TERM -- "-$app_pid" 2>/dev/null || true
+        sleep 1
+        /usr/bin/kill -KILL -- "-$app_pid" 2>/dev/null || true
+        wait "$app_pid" 2>/dev/null || true
+    else
+        wait "$app_pid"
+        status=$?
+        report "FAIL: $label exited during startup (status $status)"
+        if [ -s "$log" ]; then
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+        fi
+        FAILED=1
+    fi
+}
+
+launch_check "Firefox ESR" firefox-esr --no-remote --new-instance
+launch_check "Dolphin" dolphin --new-window
+launch_check "Okular" okular
+launch_check "Gwenview" gwenview
+launch_check "Kate" kate --new
+launch_check "VLC" vlc --no-video-title-show --no-qt-privacy-ask
+launch_check "LibreOffice Writer" libreoffice --writer --norestore --nofirststartwizard
+launch_check "LibreOffice Calc" libreoffice --calc --norestore --nofirststartwizard
+launch_check "LibreOffice Impress" libreoffice --impress --norestore --nofirststartwizard
+launch_check "Micorid Store" micorid-store
+launch_check "Micorid System Information" micorid-system-information
+launch_check "Micorid Storage Overview" micorid-storage-overview
+launch_check "Micorid Horizon Appearance Settings" kcmshell6 kcm_micorid_horizon
+
+engine=/usr/share/micorid-horizon/color-engine/horizon_palette.py
+engine_log=/run/micorid-horizon-engine-status.log
+if [ ! -f "$engine" ]; then
+    report "FAIL: Micorid Horizon palette engine is missing"
+    FAILED=1
+elif runuser -u micorid -- env HOME=/home/micorid python3 "$engine" status >"$engine_log" 2>&1; then
+    report "PASS: Micorid Horizon palette engine status command"
+else
+    report "FAIL: Micorid Horizon palette engine status command"
+    while IFS= read -r line; do report "Horizon engine: $line"; done < "$engine_log"
+    FAILED=1
+fi
+
+if [ "$FAILED" -eq 0 ]; then
+    report "MICORID_QEMU_APPCHECK:PASS"
+    exit 0
+fi
+report "MICORID_QEMU_APPCHECK:FAIL"
+exit 1
+; then
+    report "PASS: Micorid Horizon package is installed"
+else
+    report "FAIL: Micorid Horizon package is not installed"
+    FAILED=1
+fi
+if grep -q '^ColorScheme=Micorid-Horizon-Dark    label=$1
+    shift
+    log="/run/micorid-appcheck-$(printf '%s' "$label" | tr '[:upper:] ' '[:lower:]-').log"
+
+    if ! command -v "$1" >/dev/null 2>&1; then
+        report "FAIL: $label executable is missing ($1)"
+        FAILED=1
+        return
+    fi
+
+    setsid runuser -u micorid -- env \
+        HOME=/home/micorid \
+        XDG_RUNTIME_DIR="$runtime" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
+        QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
+        MOZ_ENABLE_WAYLAND=1 \
+        "$@" >"$log" 2>&1 &
+    app_pid=$!
+
+    # Give the app time to load its libraries, QML, and first window under QEMU TCG.
+    sleep 12
+    if /usr/bin/kill -0 "$app_pid" 2>/dev/null && /usr/bin/kill -0 -- "-$app_pid" 2>/dev/null; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
+            report "FAIL: $label reported a fatal GUI startup error"
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+            FAILED=1
+        else
+            report "PASS: $label opened and remained running"
+        fi
+        /usr/bin/kill -TERM -- "-$app_pid" 2>/dev/null || true
+        sleep 1
+        /usr/bin/kill -KILL -- "-$app_pid" 2>/dev/null || true
+        wait "$app_pid" 2>/dev/null || true
+    else
+        wait "$app_pid"
+        status=$?
+        report "FAIL: $label exited during startup (status $status)"
+        if [ -s "$log" ]; then
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+        fi
+        FAILED=1
+    fi
+}
+
+launch_check "Firefox ESR" firefox-esr --no-remote --new-instance
+launch_check "Dolphin" dolphin --new-window
+launch_check "Okular" okular
+launch_check "Gwenview" gwenview
+launch_check "Kate" kate --new
+launch_check "VLC" vlc --no-video-title-show --no-qt-privacy-ask
+launch_check "LibreOffice Writer" libreoffice --writer --norestore --nofirststartwizard
+launch_check "LibreOffice Calc" libreoffice --calc --norestore --nofirststartwizard
+launch_check "LibreOffice Impress" libreoffice --impress --norestore --nofirststartwizard
+launch_check "Micorid Store" micorid-store
+launch_check "Micorid System Information" micorid-system-information
+launch_check "Micorid Storage Overview" micorid-storage-overview
+launch_check "Micorid Horizon Appearance Settings" kcmshell6 kcm_micorid_horizon
+
+engine=/usr/share/micorid-horizon/color-engine/horizon_palette.py
+engine_log=/run/micorid-horizon-engine-status.log
+if [ ! -f "$engine" ]; then
+    report "FAIL: Micorid Horizon palette engine is missing"
+    FAILED=1
+elif runuser -u micorid -- env HOME=/home/micorid python3 "$engine" status >"$engine_log" 2>&1; then
+    report "PASS: Micorid Horizon palette engine status command"
+else
+    report "FAIL: Micorid Horizon palette engine status command"
+    while IFS= read -r line; do report "Horizon engine: $line"; done < "$engine_log"
+    FAILED=1
+fi
+
+if [ "$FAILED" -eq 0 ]; then
+    report "MICORID_QEMU_APPCHECK:PASS"
+    exit 0
+fi
+report "MICORID_QEMU_APPCHECK:FAIL"
+exit 1
+ /home/micorid/.config/kdeglobals &&
+   grep -q '^Theme=Micorid-Horizon    label=$1
+    shift
+    log="/run/micorid-appcheck-$(printf '%s' "$label" | tr '[:upper:] ' '[:lower:]-').log"
+
+    if ! command -v "$1" >/dev/null 2>&1; then
+        report "FAIL: $label executable is missing ($1)"
+        FAILED=1
+        return
+    fi
+
+    setsid runuser -u micorid -- env \
+        HOME=/home/micorid \
+        XDG_RUNTIME_DIR="$runtime" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
+        QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
+        MOZ_ENABLE_WAYLAND=1 \
+        "$@" >"$log" 2>&1 &
+    app_pid=$!
+
+    # Give the app time to load its libraries, QML, and first window under QEMU TCG.
+    sleep 12
+    if /usr/bin/kill -0 "$app_pid" 2>/dev/null && /usr/bin/kill -0 -- "-$app_pid" 2>/dev/null; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
+            report "FAIL: $label reported a fatal GUI startup error"
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+            FAILED=1
+        else
+            report "PASS: $label opened and remained running"
+        fi
+        /usr/bin/kill -TERM -- "-$app_pid" 2>/dev/null || true
+        sleep 1
+        /usr/bin/kill -KILL -- "-$app_pid" 2>/dev/null || true
+        wait "$app_pid" 2>/dev/null || true
+    else
+        wait "$app_pid"
+        status=$?
+        report "FAIL: $label exited during startup (status $status)"
+        if [ -s "$log" ]; then
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+        fi
+        FAILED=1
+    fi
+}
+
+launch_check "Firefox ESR" firefox-esr --no-remote --new-instance
+launch_check "Dolphin" dolphin --new-window
+launch_check "Okular" okular
+launch_check "Gwenview" gwenview
+launch_check "Kate" kate --new
+launch_check "VLC" vlc --no-video-title-show --no-qt-privacy-ask
+launch_check "LibreOffice Writer" libreoffice --writer --norestore --nofirststartwizard
+launch_check "LibreOffice Calc" libreoffice --calc --norestore --nofirststartwizard
+launch_check "LibreOffice Impress" libreoffice --impress --norestore --nofirststartwizard
+launch_check "Micorid Store" micorid-store
+launch_check "Micorid System Information" micorid-system-information
+launch_check "Micorid Storage Overview" micorid-storage-overview
+launch_check "Micorid Horizon Appearance Settings" kcmshell6 kcm_micorid_horizon
+
+engine=/usr/share/micorid-horizon/color-engine/horizon_palette.py
+engine_log=/run/micorid-horizon-engine-status.log
+if [ ! -f "$engine" ]; then
+    report "FAIL: Micorid Horizon palette engine is missing"
+    FAILED=1
+elif runuser -u micorid -- env HOME=/home/micorid python3 "$engine" status >"$engine_log" 2>&1; then
+    report "PASS: Micorid Horizon palette engine status command"
+else
+    report "FAIL: Micorid Horizon palette engine status command"
+    while IFS= read -r line; do report "Horizon engine: $line"; done < "$engine_log"
+    FAILED=1
+fi
+
+if [ "$FAILED" -eq 0 ]; then
+    report "MICORID_QEMU_APPCHECK:PASS"
+    exit 0
+fi
+report "MICORID_QEMU_APPCHECK:FAIL"
+exit 1
+ /home/micorid/.config/kdeglobals; then
+    report "PASS: live user's Micorid Horizon colour and icon defaults are applied"
+else
+    report "FAIL: live user's Micorid Horizon colour or icon defaults are missing"
+    FAILED=1
+fi
+if [ -f /usr/share/color-schemes/Micorid-Horizon-Dark.colors ] &&
+   [ -d /usr/share/icons/Micorid-Horizon ] &&
+   [ -f /usr/share/wallpapers/MicoridHorizon/metadata.json ]; then
+    report "PASS: Micorid Horizon theme assets are installed"
+else
+    report "FAIL: one or more Micorid Horizon theme assets are missing"
+    FAILED=1
+fi
+
 launch_check() {
     label=$1
     shift
