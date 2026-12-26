@@ -10,8 +10,24 @@ runtime="/run/user/$uid"
 wayland_display=$(find "$runtime" -maxdepth 1 -type s -name 'wayland-*' -printf '%f\n' 2>/dev/null | sort | head -n 1)
 plasmashell_pid=$(pgrep -u micorid -x plasmashell 2>/dev/null | head -n 1)
 display=""
+xauthority=""
 if [ -n "$plasmashell_pid" ] && [ -r "/proc/$plasmashell_pid/environ" ]; then
-    display=$(tr '\0' '\n' < "/proc/$plasmashell_pid/environ" | sed -n 's/^DISPLAY=//p' | head -n 1)
+    session_env=$(tr '\0' '\n' < "/proc/$plasmashell_pid/environ")
+    display=$(printf '%s\n' "$session_env" | sed -n 's/^DISPLAY=//p' | head -n 1)
+    xauthority=$(printf '%s\n' "$session_env" | sed -n 's/^XAUTHORITY=//p' | head -n 1)
+fi
+
+# SDDM/KWin can keep the XWayland cookie path on the Xwayland command line
+# even when it is not exported to plasmashell's environment.
+if [ -z "$xauthority" ]; then
+    xwayland_pid=$(pgrep -u micorid -x Xwayland 2>/dev/null | head -n 1)
+    if [ -n "$xwayland_pid" ] && [ -r "/proc/$xwayland_pid/cmdline" ]; then
+        xauthority=$(tr '\0' '\n' < "/proc/$xwayland_pid/cmdline" |
+            awk 'previous == "-auth" { print; exit } { previous = $0 }')
+    fi
+fi
+if [ -z "$xauthority" ] && [ -r /home/micorid/.Xauthority ]; then
+    xauthority=/home/micorid/.Xauthority
 fi
 if [ -z "$display" ]; then
     display=:0
@@ -38,6 +54,13 @@ if [ -z "$wayland_display" ]; then
     report "FAIL: no Wayland socket exists for the live user"
     exit 1
 fi
+if [ -z "$xauthority" ] || [ ! -r "$xauthority" ]; then
+    report "FAIL: the live user's XWayland authentication file could not be located or read"
+    report "XWayland display detected: $display"
+    report "XWayland auth path: ${xauthority:-<not found>}"
+    exit 1
+fi
+report "PASS: XWayland display and readable authentication file were discovered"
 
 check_package "Micorid Horizon" micorid-horizon
 check_package "VLC Qt interface" vlc-plugin-qt
@@ -89,6 +112,7 @@ launch_check() {
         DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
         WAYLAND_DISPLAY="$wayland_display" \
         DISPLAY="$display" \
+        XAUTHORITY="$xauthority" \
         XDG_SESSION_TYPE=wayland \
         XDG_CURRENT_DESKTOP=KDE \
         KDE_FULL_SESSION=true \
@@ -142,6 +166,7 @@ launch_check_detached() {
         DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
         WAYLAND_DISPLAY="$wayland_display" \
         DISPLAY="$display" \
+        XAUTHORITY="$xauthority" \
         XDG_SESSION_TYPE=wayland \
         XDG_CURRENT_DESKTOP=KDE \
         KDE_FULL_SESSION=true \
