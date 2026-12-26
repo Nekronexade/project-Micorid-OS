@@ -70,7 +70,7 @@ launch_check() {
     fi
 }
 
-launch_check "Firefox ESR" firefox-esr --no-remote --new-instance --disable-background-networking
+launch_check "Firefox ESR" firefox-esr --no-remote --new-instance
 launch_check "Dolphin" dolphin --new-window
 launch_check "Okular" okular
 launch_check "Gwenview" gwenview
