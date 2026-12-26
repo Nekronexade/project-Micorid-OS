@@ -35,7 +35,12 @@ launch_check() {
         XDG_RUNTIME_DIR="$runtime" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
         WAYLAND_DISPLAY="$wayland_display" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
         QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
         MOZ_ENABLE_WAYLAND=1 \
         "$@" >"$log" 2>&1 &
     app_pid=$!
