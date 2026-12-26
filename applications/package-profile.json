@@ -15,7 +15,8 @@
         "okular",
         "gwenview",
         "kate",
-        "vlc"
+        "vlc",
+        "vlc-plugin-qt"
       ]
     },
     {
