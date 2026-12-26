@@ -105,6 +105,8 @@ jobs:
         run: |
           install -D -m 0755 iso/tests/qemu/guest/micorid-qemu-bootcheck \
             iso/config/includes.chroot/usr/libexec/micorid-qemu-bootcheck
+          install -D -m 0755 iso/tests/qemu/guest/micorid-qemu-appcheck \
+            iso/config/includes.chroot/usr/libexec/micorid-qemu-appcheck
           install -D -m 0644 iso/tests/qemu/guest/micorid-qemu-bootcheck.service \
             iso/config/includes.chroot/usr/lib/systemd/system/micorid-qemu-bootcheck.service
           install -D -m 0755 iso/scripts/verify-live-desktop.hook.chroot \
@@ -117,6 +119,7 @@ jobs:
           python3 iso/scripts/validate.py
           sh -n iso/scripts/verify-live-desktop.hook.chroot
           sh -n iso/tests/qemu/guest/micorid-qemu-bootcheck
+          sh -n iso/tests/qemu/guest/micorid-qemu-appcheck
           bash -n iso/tests/qemu/boot-test.sh
           test -s iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
           dpkg-deb --info iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
