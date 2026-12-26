@@ -20,6 +20,7 @@ FlatpakTransactionController::FlatpakTransactionController(QObject *parent)
         const QString output = QString::fromLocal8Bit(m_process.readAllStandardError()).trimmed();
         if (!output.isEmpty()) {
             m_errorOutput += output + QLatin1Char('\n');
+            if (m_errorOutput.size() > 8192) m_errorOutput = m_errorOutput.right(8192);
             setStatusMessage(output.split(QLatin1Char('\n')).last().left(240));
         }
     });
@@ -78,7 +79,7 @@ void FlatpakTransactionController::installForCurrentUser(const QString &remote, 
     }
     m_process.setProgram(executable);
     start({QStringLiteral("install"), QStringLiteral("--user"), QStringLiteral("--noninteractive"),
-           cleanRemote, cleanId}, QStringLiteral("Preparing per-user Flatpak installation…"));
+           QStringLiteral("--assumeyes"), cleanRemote, cleanId}, QStringLiteral("Preparing per-user Flatpak installation…"));
 }
 
 void FlatpakTransactionController::removeForCurrentUser(const QString &appId)
@@ -96,7 +97,7 @@ void FlatpakTransactionController::removeForCurrentUser(const QString &appId)
     }
     m_process.setProgram(executable);
     start({QStringLiteral("uninstall"), QStringLiteral("--user"), QStringLiteral("--noninteractive"),
-           cleanId}, QStringLiteral("Preparing per-user Flatpak removal…"));
+           QStringLiteral("--assumeyes"), cleanId}, QStringLiteral("Preparing per-user Flatpak removal…"));
 }
 
 void FlatpakTransactionController::start(const QStringList &arguments, const QString &status)
