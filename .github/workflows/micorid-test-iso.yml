@@ -101,11 +101,23 @@ jobs:
           install -D -m 0644 applications/scripts/generate-defaults.py \
             iso/config/includes.chroot/usr/lib/micorid/applications/generate-defaults.py
 
+      - name: Stage live desktop verification and QEMU smoke test
+        run: |
+          install -D -m 0755 iso/tests/qemu/guest/micorid-qemu-bootcheck \
+            iso/config/includes.chroot/usr/libexec/micorid-qemu-bootcheck
+          install -D -m 0644 iso/tests/qemu/guest/micorid-qemu-bootcheck.service \
+            iso/config/includes.chroot/usr/lib/systemd/system/micorid-qemu-bootcheck.service
+          install -D -m 0755 iso/scripts/verify-live-desktop.hook.chroot \
+            iso/config/hooks/live/9999-verify-live-desktop.hook.chroot
+
       - name: Revalidate the completed live-build configuration
         run: |
           python3 iso/scripts/generate-package-list.py \
             --output iso/config/package-lists/micorid-applications.list.chroot
           python3 iso/scripts/validate.py
+          sh -n iso/scripts/verify-live-desktop.hook.chroot
+          sh -n iso/tests/qemu/guest/micorid-qemu-bootcheck
+          bash -n iso/tests/qemu/boot-test.sh
           test -s iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
           dpkg-deb --info iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
           test -x iso/config/includes.chroot/usr/bin/micorid-store
@@ -143,20 +155,28 @@ jobs:
                 --iso-volume "MICORID_HORIZON_TEST"
               lb bootstrap
               lb chroot
-              chroot chroot /usr/bin/python3 \
-                /usr/lib/micorid/applications/generate-defaults.py \
-                --manifest /usr/lib/micorid/applications/defaults.json \
-                --output /etc/xdg/mimeapps.list
-              if chroot chroot dpkg-query -W calamares >/dev/null 2>&1; then
-                echo "Calamares must not be present in the live-only test image." >&2
-                exit 1
-              fi
-              if chroot chroot dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
-                echo "Debian Installer launcher must not be present in the live-only test image." >&2
-                exit 1
-              fi
+              # The 9999 live-build hook performs all in-chroot checks and
+              # application-default generation before live-build tears down
+              # its temporary chroot mounts.
               lb binary
             '
+
+      - name: Boot the live system and verify Plasma in QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso
+          mkdir -p iso/dist
+          QEMU_TEST_LOG="$GITHUB_WORKSPACE/iso/dist/qemu-serial.log" \
+            bash iso/tests/qemu/boot-test.sh iso/live-image-amd64.hybrid.iso
+
+      - name: Upload QEMU boot diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: micorid-qemu-boot-diagnostics-${{ github.run_number }}
+          path: iso/dist/qemu-serial.log
+          if-no-files-found: ignore
+          retention-days: 5
 
       - name: Prepare ISO, checksum, and release notes
         run: |
@@ -231,6 +251,7 @@ jobs:
             iso/dist/micorid-horizon-test-amd64.iso.sha256
             iso/dist/build-info.txt
             iso/dist/release-notes.md
+            iso/dist/qemu-serial.log
           if-no-files-found: error
           retention-days: 5
           compression-level: 0

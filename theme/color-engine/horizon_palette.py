@@ -106,7 +106,7 @@ def write_scheme(palette):
 def apply_palette(palette):
     path=write_scheme(palette); command=shutil.which("plasma-apply-colorscheme")
     if not command: raise RuntimeError(f"Palette was saved to {path}, but plasma-apply-colorscheme is unavailable.")
-    result=subprocess.run([command,"--scheme",SCHEME_NAME],capture_output=True,text=True,check=False)
+    result=subprocess.run([command,SCHEME_NAME],capture_output=True,text=True,check=False)
     if result.returncode: raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "KDE did not apply the generated colour scheme.")
 def wallpaper_update_allowed(state):
     """Only wallpaper mode with the explicit toggle may react to wallpaper changes."""
@@ -133,8 +133,10 @@ def main(argv=None):
     p=sub.add_parser("auto-update"); p.add_argument("value",choices=("on","off"))
     p=sub.add_parser("wallpaper-changed"); p.add_argument("path",type=Path)
     sub.add_parser("status")
+    sub.add_parser("presets")
     args=parser.parse_args(argv)
     try:
+        if args.command=="presets": print(json.dumps(PRESETS,indent=2)); return 0
         state=load_state()
         if args.command=="status": print(json.dumps(state,indent=2)); return 0
         if args.command=="mode": state["mode"]=args.name; save_state(state); print(f"Palette source set to {args.name}."); return 0

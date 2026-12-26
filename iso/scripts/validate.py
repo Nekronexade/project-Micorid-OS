@@ -33,7 +33,7 @@ def main() -> int:
     base = read_packages(ISO / "config/package-lists/base.list.chroot")
     apps = read_packages(ISO / "config/package-lists/micorid-applications.list.chroot")
     required = {
-        "live-boot", "live-config", "live-config-systemd", "plasma-desktop",
+        "live-boot", "live-config", "live-config-systemd", "user-setup", "plasma-desktop",
         "plasma-workspace", "kwin-wayland", "sddm", "network-manager",
         "firefox-esr", "dolphin", "packagekit", "libpackagekitqt6-1",
     }
@@ -46,12 +46,38 @@ def main() -> int:
     if present:
         error("Installer packages must not be included in the live-only image: " + ", ".join(present))
 
-    if not (ISO / "config/includes.chroot/etc/micorid-release").is_file():
+    includes = ISO / "config/includes.chroot"
+    if not (includes / "etc/micorid-release").is_file():
         error("Missing experimental release marker.")
-    if not (ISO / "config/includes.chroot/usr/share/applications/org.micorid.store.desktop").is_file():
+    if not (includes / "usr/share/applications/org.micorid.store.desktop").is_file():
         error("Missing Micorid Store desktop launcher.")
-    if not (ISO / "config/includes.chroot/etc/skel/.config/kdeglobals").is_file():
+    if not (includes / "etc/skel/.config/kdeglobals").is_file():
         error("Missing safe KDE user defaults.")
+
+    # A live user alone does not guarantee that SDDM opens the desktop.
+    # Keep an explicit autologin config in the image and validate it so a
+    # future build cannot regress to an unusable graphical login prompt.
+    autologin = includes / "etc/sddm.conf.d/99-micorid-live-autologin.conf"
+    if not autologin.is_file():
+        error("Missing SDDM live-session autologin configuration.")
+    else:
+        settings = autologin.read_text(encoding="utf-8")
+        for setting in ("[Autologin]", "User=micorid", "Session=plasma.desktop"):
+            if setting not in settings:
+                error(f"SDDM live-session autologin is missing {setting!r}.")
+
+    # Keep the QEMU guest-side smoke test in source control. The workflow
+    # stages these files into the live filesystem before building the ISO.
+    qemu_test_files = (
+        ISO / "tests/qemu/guest/micorid-qemu-bootcheck",
+        ISO / "tests/qemu/guest/micorid-qemu-bootcheck.service",
+        ISO / "tests/qemu/boot-test.sh",
+        ISO / "scripts/verify-live-desktop.hook.chroot",
+    )
+    for path in qemu_test_files:
+        if not path.is_file():
+            error(f"Missing QEMU live-boot test component: {path.relative_to(ROOT)}")
+
     profile = ROOT / "applications/package-profile.json"
     try:
         data = json.loads(profile.read_text(encoding="utf-8"))
@@ -66,6 +92,9 @@ def main() -> int:
         for key in ("installer_enabled", "calamares_enabled", "custom_sddm_enabled", "custom_grub_enabled", "custom_plymouth_enabled"):
             if metadata.get(key) is not False:
                 error(f"metadata must explicitly keep {key}=false")
+        for key in ("live_user_setup_enabled", "sddm_autologin_enabled", "qemu_boot_test_enabled"):
+            if metadata.get(key) is not True:
+                error(f"metadata must explicitly set {key}=true")
     except (OSError, json.JSONDecodeError) as exc:
         error(f"Cannot read ISO metadata: {exc}")
 
@@ -80,7 +109,7 @@ def main() -> int:
             print(f"- {item}")
         return 1
     print(f"Validated {len(base)} base packages and {len(apps)} profile packages.")
-    print("Installer, custom login theme, and custom boot artwork remain disabled.")
+    print("Live user setup and SDDM autologin are configured; QEMU runtime smoke test is available.")
     return 0
 
 

@@ -2,11 +2,13 @@
 
 **Status:** Experimental. Not for production use.
 
-This is the first live desktop test image for Micorid OS. It is based on Debian 13 (Trixie) and is intended for VirtualBox evaluation.
+This is the Micorid OS live desktop test image based on Debian 13 (Trixie), intended for disposable virtual-machine evaluation.
 
 ## Included
 
 - KDE Plasma Wayland live desktop.
+- Explicit Debian `user-setup` support to create the `micorid` live account at boot.
+- SDDM autologin into the Plasma Wayland session.
 - Micorid Horizon 0.3 desktop package.
 - Standard application profile, including Firefox ESR and LibreOffice Writer, Calc, and Impress.
 - Micorid Store.
@@ -17,12 +19,14 @@ This is the first live desktop test image for Micorid OS. It is based on Debian 
 
 - A working operating-system installer.
 - Calamares or Debian Installer.
-- Custom SDDM, GRUB, or Plymouth activation.
+- Custom SDDM greeter, GRUB theme, or Plymouth activation.
 - Stable-release support or hardware compatibility guarantees.
 
-## Testing status
+## Automated testing
 
-CI build success is not a VirtualBox boot test. Boot, display, networking, audio, application startup, and shutdown must be checked and recorded separately.
+The GitHub Actions workflow builds the ISO and boots its live kernel/initramfs in QEMU. The smoke test verifies live-user creation, SDDM startup, the Debian Plasma Wayland session file, and running Plasma/KWin processes. A successful QEMU test is required before the workflow publishes this pre-release.
+
+This headless QEMU test does not replace a visual VirtualBox test. Display quality, networking, audio, application interactions, shutdown, and separate UEFI/BIOS boot paths still need manual evaluation.
 
 See [the live ISO testing guide](README.md) before starting.
 

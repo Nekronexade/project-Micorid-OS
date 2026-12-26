@@ -2,9 +2,9 @@
 
 #include <KPluginFactory>
 #include <KLocalizedString>
-#include <QMap>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QJsonParseError>
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
@@ -13,16 +13,6 @@
 
 K_PLUGIN_CLASS_WITH_JSON(AppearanceModule, "kcm_micorid_horizon.json")
 
-namespace
-{
-const QMap<QString, QString> presetColours{
-    {QStringLiteral("midnight-aurora"), QStringLiteral("#4E91C4")},
-    {QStringLiteral("warm-pearl"), QStringLiteral("#C58B55")},
-    {QStringLiteral("copper-night"), QStringLiteral("#C77B55")},
-    {QStringLiteral("ocean-glass"), QStringLiteral("#3EAAA3")},
-    {QStringLiteral("violet-dusk"), QStringLiteral("#9277C8")},
-};
-}
 
 AppearanceModule::AppearanceModule(QObject *parent, const KPluginMetaData &metaData)
     : KQuickConfigModule(parent, metaData)
@@ -140,11 +130,17 @@ QVariantMap AppearanceModule::currentState() const
 
 QVariantMap AppearanceModule::presets() const
 {
-    QVariantMap result;
-    for (auto it = presetColours.cbegin(); it != presetColours.cend(); ++it) {
-        result.insert(it.key(), it.value());
+    QString output;
+    const QString error = runEngine({QStringLiteral("presets")}, &output);
+    if (!error.isEmpty()) {
+        return {{QStringLiteral("error"), error}};
     }
-    return result;
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(output.toUtf8(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        return {{QStringLiteral("error"), i18n("The palette engine returned invalid preset data.")}};
+    }
+    return document.object().toVariantMap();
 }
 
 QString AppearanceModule::applyDefault()
@@ -160,7 +156,11 @@ QString AppearanceModule::applyDefault()
 
 QString AppearanceModule::applyPreset(const QString &name)
 {
-    if (!presetColours.contains(name)) {
+    const QVariantMap availablePresets = presets();
+    if (availablePresets.contains(QStringLiteral("error"))) {
+        return availablePresets.value(QStringLiteral("error")).toString();
+    }
+    if (!availablePresets.contains(name)) {
         return i18n("Unknown Horizon colour preset.");
     }
     if (const QString error = disableWatcherIfActive(); !error.isEmpty()) {

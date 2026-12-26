@@ -38,6 +38,7 @@ private:
     void setErrorMessage(const QString &value);
 
     QProcess m_process;
+    QString m_errorOutput;
     bool m_busy = false;
     bool m_canCancel = false;
     QString m_statusMessage;

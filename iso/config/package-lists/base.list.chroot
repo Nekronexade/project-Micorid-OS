@@ -4,6 +4,9 @@
 live-boot
 live-config
 live-config-systemd
+# live-config's user-setup component is only a Recommends dependency;
+# install it explicitly because this image disables APT recommendations.
+user-setup
 locales
 console-setup
 keyboard-configuration

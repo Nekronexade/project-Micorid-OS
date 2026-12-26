@@ -3,7 +3,8 @@ source/systemd/user/micorid-horizon-wallpaper.path	/usr/lib/systemd/user/micorid
 source/systemd/user/micorid-horizon-wallpaper.service	/usr/lib/systemd/user/micorid-horizon-wallpaper.service
 source/color-schemes/Micorid-Horizon-Dark.colors	/usr/share/color-schemes/Micorid-Horizon-Dark.colors
 source/color-schemes/Micorid-Horizon-Light.colors	/usr/share/color-schemes/Micorid-Horizon-Light.colors
-color-engine	/usr/share/micorid-horizon/color-engine
+color-engine/horizon_palette.py	/usr/share/micorid-horizon/color-engine/horizon_palette.py
+color-engine/wallpaper_watch.py	/usr/share/micorid-horizon/color-engine/wallpaper_watch.py
 source/color-schemes/Micorid-Horizon-0.1-Dark.colors	/usr/share/color-schemes/Micorid-Horizon-0.1-Dark.colors
 source/color-schemes/Micorid-Horizon-0.1-Light.colors	/usr/share/color-schemes/Micorid-Horizon-0.1-Light.colors
 source/plasma/look-and-feel/org.micorid.horizon	/usr/share/plasma/look-and-feel/org.micorid.horizon

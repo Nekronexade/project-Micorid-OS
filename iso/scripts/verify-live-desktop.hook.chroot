@@ -1,0 +1,40 @@
+#!/bin/sh
+# Runs inside live-build's chroot, while the image filesystem is available.
+set -eu
+
+dpkg-query -s user-setup | grep -q '^Status: install ok installed$'
+test -x /usr/lib/user-setup/user-setup-apply
+test -f /usr/lib/systemd/system/graphical.target
+test -f /usr/lib/systemd/system/sddm.service
+test -f /usr/lib/systemd/system/micorid-qemu-bootcheck.service
+test -f /usr/share/wayland-sessions/plasma.desktop
+
+# Apply these after package post-install scripts have completed.
+mkdir -p /etc/systemd/system/graphical.target.wants
+ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
+ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
+ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.target.wants/sddm.service
+ln -sfn /usr/lib/systemd/system/micorid-qemu-bootcheck.service /etc/systemd/system/graphical.target.wants/micorid-qemu-bootcheck.service
+
+test "$(readlink /etc/systemd/system/default.target)" = "/usr/lib/systemd/system/graphical.target"
+test "$(readlink /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/sddm.service"
+test "$(readlink /etc/systemd/system/graphical.target.wants/sddm.service)" = "/usr/lib/systemd/system/sddm.service"
+test "$(readlink /etc/systemd/system/graphical.target.wants/micorid-qemu-bootcheck.service)" = "/usr/lib/systemd/system/micorid-qemu-bootcheck.service"
+
+# Generate the safe application defaults while the live-build chroot is mounted.
+test -f /usr/lib/micorid/applications/generate-defaults.py
+test -f /usr/lib/micorid/applications/defaults.json
+/usr/bin/python3 /usr/lib/micorid/applications/generate-defaults.py \
+    --manifest /usr/lib/micorid/applications/defaults.json \
+    --output /etc/xdg/mimeapps.list
+
+if dpkg-query -W calamares >/dev/null 2>&1; then
+    echo "Calamares must not be present in the live-only test image." >&2
+    exit 1
+fi
+if dpkg-query -W debian-installer-launcher >/dev/null 2>&1; then
+    echo "Debian Installer launcher must not be present in the live-only test image." >&2
+    exit 1
+fi
+
+echo "Micorid live-user, SDDM, Plasma, and application defaults verified."

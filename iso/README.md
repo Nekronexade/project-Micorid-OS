@@ -1,6 +1,6 @@
 # Micorid Horizon Experimental Live ISO
 
-This directory defines the first Micorid OS live test image. It is an **experimental desktop preview**, not a finished or installable operating system.
+This directory defines the Micorid OS live test image. It is an **experimental desktop preview**, not a finished or installable operating system.
 
 The image is built from Debian 13 (Trixie) with Debian's `live-build` tooling. It is intended for disposable virtual-machine testing, beginning with VirtualBox.
 
@@ -8,6 +8,8 @@ The image is built from Debian 13 (Trixie) with Debian's `live-build` tooling. I
 
 - Debian 13 live boot environment.
 - KDE Plasma Wayland desktop.
+- Explicitly installed Debian `user-setup` support so `live-config` creates the `micorid` account at boot.
+- SDDM configured to log the live user into the Plasma Wayland session automatically.
 - Micorid Horizon 0.3 package and safe default colour/icon preferences.
 - The default application set from [applications/package-profile.json](../applications/package-profile.json), including the basic LibreOffice suite.
 - Micorid Store, built from this repository.
@@ -21,24 +23,25 @@ The Store's package operations, Horizon controller, and utilities are included b
 
 - No Calamares installer or Debian Installer.
 - No disk partitioning, formatting, installation, or bootloader-writing workflow.
-- No custom SDDM greeter activation.
-- No custom GRUB or Plymouth theme activation.
+- No custom SDDM greeter activation; the live session automatically enters Plasma.
+- No custom GRUB or Plymouth theme activation. The current Plymouth theme is still a prototype and its encrypted-disk prompt, keyboard-input, shutdown, and fallback behavior have not been validated.
 - No promise of stable hardware compatibility or production readiness.
 
-The standard Debian SDDM theme is used for the live session. The live image is not intended to install itself onto a computer.
+The standard Debian boot menu and boot messages may still be visible. That is separate from the live desktop startup: after boot, SDDM should automatically open the Micorid live user's Plasma Wayland session.
 
-## Build overview
+## Build and automated runtime test
 
 The GitHub Actions workflow `.github/workflows/micorid-test-iso.yml`:
 
 1. Builds Micorid Horizon, Store, and Utilities using Debian 13 build dependencies.
 2. Generates the application package list from the reviewed package profile.
-3. Creates a Debian live-build configuration for amd64.
-4. Builds the live filesystem and hybrid ISO.
-5. Creates SHA-256 and build metadata files.
-6. Uploads a downloadable Actions artifact. After the PR is merged, a successful main-branch build automatically publishes an explicitly labelled GitHub pre-release. Manual dispatch is available for retries.
+3. Explicitly installs `user-setup`, because the live-config package only recommends it and this image disables APT recommendations.
+4. Sets the system's default target to `graphical.target` and enables SDDM.
+5. Creates a Debian live-build configuration for amd64 and builds the hybrid ISO.
+6. Boots the extracted live kernel and initramfs in headless QEMU, then checks that the live account exists, SDDM is active, the Plasma Wayland session file is present, and the Plasma shell and KWin Wayland compositor are running.
+7. Publishes the experimental pre-release only if the build and QEMU smoke test succeed.
 
-The ISO build runs on GitHub-hosted infrastructure. It does not run on or modify the maintainer's computer.
+The QEMU test is a real guest boot and desktop-process check. It does not replace a visual VirtualBox test, validate every BIOS/UEFI firmware combination, or test application interactions. Its serial log is uploaded as a CI diagnostic artifact.
 
 ## VirtualBox test
 
@@ -48,7 +51,7 @@ Suggested starting settings:
 
 - Type: Linux / Debian (64-bit).
 - Firmware: start with the default BIOS setting; test EFI separately if the first boot succeeds.
-- Memory: 2 GB if the host can spare it; do not starve the host operating system.
+- Memory: 2–3 GB if the host can spare it; do not starve the host operating system.
 - CPUs: 2.
 - Storage: attach the ISO as a virtual optical disk. A virtual hard disk is not required for this live-only test.
 - Network: NAT is sufficient for basic connectivity checks.
@@ -57,8 +60,8 @@ If the host has only 4 GB RAM, close unnecessary applications first. The KDE liv
 
 ### What to check
 
-- Does the ISO reach the Debian live boot menu?
-- Does the live desktop start?
+- Does the ISO reach its boot menu and start the live system?
+- Does it automatically enter the Plasma desktop without asking for a username or password?
 - Are keyboard, mouse, display resolution, and networking working?
 - Does Horizon's colour scheme and icon theme appear?
 - Do Firefox, Dolphin, Kate, Okular, Gwenview, VLC, and LibreOffice launch?
@@ -75,7 +78,8 @@ The workflow produces:
 - `micorid-horizon-test-amd64.iso.sha256`
 - `build-info.txt`
 - `release-notes.md`
+- `qemu-serial.log` as a CI diagnostic artifact
 
-A successful CI build proves that the image was assembled. It does not prove that it boots or that the graphical applications work. Record VirtualBox results separately.
+A successful build and QEMU smoke test provide stronger evidence than image assembly alone, but a visual VirtualBox test is still required.
 
 GitHub limits each Release asset to under 2 GiB. If the ISO is larger, the workflow keeps the complete ISO in the Actions artifact and splits the Release copy into numbered parts under that limit. Download all parts into one folder, then join and verify them using the instructions in the Release's REASSEMBLE.txt file. The checksum file is for the complete reconstructed ISO.

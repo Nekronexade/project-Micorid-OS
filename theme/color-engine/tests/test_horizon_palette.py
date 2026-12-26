@@ -1,4 +1,6 @@
-import importlib.util, unittest
+import importlib.util, json, unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 from pathlib import Path
 MODULE=Path(__file__).resolve().parents[1]/"horizon_palette.py"
@@ -14,6 +16,12 @@ class PaletteTests(unittest.TestCase):
     def test_accent_foreground_has_readable_contrast(self):
         p=engine.derive_palette("#D9A675")
         self.assertGreaterEqual(engine.contrast(engine.rgb(p["accent"]),engine.rgb(p["on_accent"])),4.5)
+    def test_presets_cli_exports_the_engine_presets(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(engine.main(["presets"]), 0)
+        self.assertEqual(json.loads(output.getvalue()), engine.PRESETS)
+
     def test_presets_are_valid(self):
         for value in engine.PRESETS.values(): self.assertEqual(len(engine.rgb(value)),3)
     def test_explicit_wallpaper_preview_works_in_default_mode(self):
@@ -26,6 +34,20 @@ class PaletteTests(unittest.TestCase):
         self.assertFalse(engine.wallpaper_update_allowed({"mode":"default","auto_update":True}))
         self.assertFalse(engine.wallpaper_update_allowed({"mode":"wallpaper","auto_update":False}))
         self.assertTrue(engine.wallpaper_update_allowed({"mode":"wallpaper","auto_update":True}))
+    def test_apply_palette_uses_positional_scheme_argument(self):
+        palette = engine.derive_palette("#55D8C8")
+        with patch.object(engine, "write_scheme", return_value=Path("/tmp/Micorid-Horizon-User.colors")), \
+             patch.object(engine.shutil, "which", return_value="/usr/bin/plasma-apply-colorscheme"), \
+             patch.object(engine.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            engine.apply_palette(palette)
+        run.assert_called_once_with(
+            ["/usr/bin/plasma-apply-colorscheme", engine.SCHEME_NAME],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
     def test_scheme_template_is_transformed(self):
         source=Path(__file__).resolve().parents[2]/"source/color-schemes/Micorid-Horizon-Dark.colors"
         rendered=engine.make_scheme(engine.derive_palette("#4E91C4"),source)
