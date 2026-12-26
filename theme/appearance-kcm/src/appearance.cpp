@@ -4,6 +4,7 @@
 #include <KLocalizedString>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QJsonParseError>
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
