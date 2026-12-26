@@ -1,0 +1,27 @@
+#!/bin/sh
+set -u
+FAILED=0
+REPORT=/run/micorid-qemu-bootcheck.log
+report() {
+    printf '%s\n' "$1" | tee -a "$REPORT" >/dev/null
+    printf '%s\n' "$1" >/dev/ttyS0 2>/dev/null || true
+    logger -t micorid-qemu-bootcheck -- "$1" 2>/dev/null || true
+}
+check() {
+    label=$1
+    shift
+    if "$@"; then report "PASS: $label"; else report "FAIL: $label"; FAILED=1; fi
+}
+sleep 20
+check "live user account exists" getent passwd micorid
+check "Debian live user-setup helper is installed" test -x /usr/lib/user-setup/user-setup-apply
+check "Plasma Wayland session file exists" test -f /usr/share/wayland-sessions/plasma.desktop
+check "SDDM is active" systemctl is-active --quiet sddm
+check "Plasmashell is running for the live user" pgrep -u micorid -x plasmashell
+check "KWin Wayland compositor is running for the live user" pgrep -u micorid -x kwin_wayland
+if [ "$FAILED" -eq 0 ]; then
+    report "MICORID_QEMU_BOOTCHECK:PASS"
+    exit 0
+fi
+report "MICORID_QEMU_BOOTCHECK:FAIL"
+exit 1
