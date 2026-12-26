@@ -31,6 +31,7 @@ class PaletteTests(unittest.TestCase):
         with patch.object(engine, "write_scheme", return_value=Path("/tmp/Micorid-Horizon-User.colors")), \
              patch.object(engine.shutil, "which", return_value="/usr/bin/plasma-apply-colorscheme"), \
              patch.object(engine.subprocess, "run") as run:
+            run.return_value.returncode = 0
             engine.apply_palette(palette)
         run.assert_called_once_with(
             ["/usr/bin/plasma-apply-colorscheme", engine.SCHEME_NAME],
