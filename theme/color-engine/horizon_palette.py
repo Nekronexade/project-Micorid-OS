@@ -133,8 +133,10 @@ def main(argv=None):
     p=sub.add_parser("auto-update"); p.add_argument("value",choices=("on","off"))
     p=sub.add_parser("wallpaper-changed"); p.add_argument("path",type=Path)
     sub.add_parser("status")
+    sub.add_parser("presets")
     args=parser.parse_args(argv)
     try:
+        if args.command=="presets": print(json.dumps(PRESETS,indent=2)); return 0
         state=load_state()
         if args.command=="status": print(json.dumps(state,indent=2)); return 0
         if args.command=="mode": state["mode"]=args.name; save_state(state); print(f"Palette source set to {args.name}."); return 0
