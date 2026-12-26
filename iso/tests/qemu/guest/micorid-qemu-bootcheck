@@ -1,5 +1,6 @@
 #!/bin/sh
 set -u
+
 FAILED=0
 REPORT=/run/micorid-qemu-bootcheck.log
 report() {
@@ -12,13 +13,56 @@ check() {
     shift
     if "$@"; then report "PASS: $label"; else report "FAIL: $label"; FAILED=1; fi
 }
+dump_diagnostics() {
+    uid=$(id -u micorid 2>/dev/null || echo 1000)
+    report "----- Plasma session diagnostics begin -----"
+    report "Plasma packages:"
+    dpkg-query -W -f='\${binary:Package} \${Version} \${Status}\n' plasma-workspace plasma-desktop kwin-wayland 2>&1 |
+        while IFS= read -r line; do report "$line"; done
+    report "Plasma executables:"
+    ls -l /usr/bin/startplasma-wayland /usr/bin/plasmashell 2>&1 |
+        while IFS= read -r line; do report "$line"; done
+    report "Session and process list:"
+    ps -eo user,pid,ppid,args 2>&1 |
+        grep -E '(^USER|startplasma|plasmashell|kwin_wayland|plasma_session|dbus-daemon)' |
+        while IFS= read -r line; do report "$line"; done
+    report "User systemd unit status:"
+    runuser -u micorid -- env \
+        XDG_RUNTIME_DIR="/run/user/$uid" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        systemctl --user status plasma-workspace-wayland.target plasma-workspace.target plasma-core.target plasma-plasmashell.service --no-pager 2>&1 |
+        while IFS= read -r line; do report "$line"; done
+    report "User journal:"
+    journalctl -b "_UID=$uid" --no-pager -n 100 2>&1 |
+        while IFS= read -r line; do report "$line"; done
+    report "Plasmashell unit journal:"
+    journalctl -b "_UID=$uid" --no-pager -u plasma-plasmashell.service -n 80 2>&1 |
+        while IFS= read -r line; do report "$line"; done
+    report "----- Plasma session diagnostics end -----"
+}
+
 sleep 20
 check "live user account exists" getent passwd micorid
 check "Debian live user-setup helper is installed" test -x /usr/lib/user-setup/user-setup-apply
 check "Plasma Wayland session file exists" test -f /usr/share/wayland-sessions/plasma.desktop
+check "Plasmashell executable is installed" test -x /usr/bin/plasmashell
 check "SDDM is active" systemctl is-active --quiet sddm
-check "Plasmashell is running for the live user" pgrep -u micorid -x plasmashell
+
+# QEMU's software renderer is slower than a physical GPU. Allow the session
+# manager time to start the Plasma shell before treating it as a boot failure.
+attempt=0
+while [ "$attempt" -lt 30 ] && ! pgrep -u micorid -x plasmashell >/dev/null 2>&1; do
+    sleep 2
+    attempt=$((attempt + 1))
+done
+
 check "KWin Wayland compositor is running for the live user" pgrep -u micorid -x kwin_wayland
+check "Plasmashell is running for the live user" pgrep -u micorid -x plasmashell
+
+if [ "$FAILED" -ne 0 ]; then
+    dump_diagnostics
+fi
+
 if [ "$FAILED" -eq 0 ]; then
     report "MICORID_QEMU_BOOTCHECK:PASS"
     exit 0
