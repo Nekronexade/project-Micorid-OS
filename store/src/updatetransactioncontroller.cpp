@@ -123,6 +123,7 @@ void UpdateTransactionController::updateFlatpakApp(const QString &ref)
         QStringLiteral("update"),
         QStringLiteral("--user"),
         QStringLiteral("--noninteractive"),
+        QStringLiteral("--assumeyes"),
         QStringLiteral("--app"),
         cleanRef
     });

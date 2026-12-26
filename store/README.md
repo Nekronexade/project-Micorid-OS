@@ -8,7 +8,7 @@ You do not need to know Linux commands to understand the Store.
 
 ## What is new in version 0.7?
 
-Version 0.7 adds explicit per-application update actions to the Updates page. Debian package updates run through PackageKit and its normal system permission flow. Flatpak updates are limited to the current user's installation and target the exact application reference discovered by Flatpak. Each update requires a confirmation. The Store does not run automatic bulk updates. Update actions are offered one application at a time after the user confirms. Debian package installation and removal are handled through PackageKit. Flatpak applications can be installed or removed for the current user.
+Version 0.7 adds explicit per-application update actions to the Updates page. Debian package updates run through PackageKit and its normal system permission flow. Flatpak updates are limited to the current user's installation and target the exact application reference discovered by Flatpak. The confirmation dialog is the user's approval; the confirmed operation then runs non-interactively. Each update requires a confirmation. The Store does not run automatic bulk updates. Update actions are offered one application at a time after the user confirms. Debian package installation and removal are handled through PackageKit. Flatpak applications can be installed or removed for the current user.
 
 - Choose **Debian APT** to browse applications supplied by Debian through PackageKit.
 - Choose **Flatpak** to browse applications from Flatpak software sources already configured on the computer.

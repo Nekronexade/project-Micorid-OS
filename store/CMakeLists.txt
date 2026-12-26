@@ -76,4 +76,17 @@ if(BUILD_TESTING)
         Qt6::Test
     )
     add_test(NAME flatpak-catalog-model COMMAND tst_flatpakcatalogmodel)
+
+    qt_add_executable(tst_updatetransactioncontroller
+        tests/tst_updatetransactioncontroller.cpp
+        src/updatetransactioncontroller.cpp
+        src/updatetransactioncontroller.h
+    )
+    target_include_directories(tst_updatetransactioncontroller PRIVATE src)
+    target_link_libraries(tst_updatetransactioncontroller PRIVATE
+        Qt6::Core
+        Qt6::Test
+        PK::packagekitqt6
+    )
+    add_test(NAME update-transaction-controller COMMAND tst_updatetransactioncontroller)
 endif()
