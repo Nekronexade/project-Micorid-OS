@@ -27,6 +27,12 @@ class StandardPackageProfileTests(unittest.TestCase):
             ],
         )
 
+    def test_vlc_has_its_qt_gui_plugin_in_standard_install_profile(self):
+        groups = {group["id"]: group for group in self.profile["groups"]}
+        everyday = groups["everyday-desktop"]["packages"]
+        self.assertIn("vlc", everyday)
+        self.assertIn("vlc-plugin-qt", everyday)
+
     def test_full_suite_metapackage_and_extras_are_not_default(self):
         packages = {
             package
