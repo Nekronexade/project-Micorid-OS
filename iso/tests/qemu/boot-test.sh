@@ -30,14 +30,6 @@ grep -qi "El Torito" "$TMP/el-torito.txt" || {
     echo "ISO has no readable El Torito boot catalog." >&2
     exit 1
 }
-xorriso -osirrox on -indev "$ISO" \
-    -extract /live/vmlinuz "$TMP/vmlinuz" \
-    -extract /live/initrd.img "$TMP/initrd.img" >"$TMP/xorriso.log" 2>&1
-[[ -s "$TMP/vmlinuz" && -s "$TMP/initrd.img" ]] || {
-    cat "$TMP/xorriso.log" >&2
-    echo "Could not extract the live kernel and initramfs from the ISO." >&2
-    exit 1
-}
 if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then
     ACCEL=(-enable-kvm)
     echo "QEMU acceleration: KVM"
@@ -45,8 +37,7 @@ else
     ACCEL=(-accel tcg,thread=multi)
     echo "QEMU acceleration: TCG"
 fi
-CMDLINE="boot=live components username=micorid hostname=micorid live-config.user-default-groups=sudo,audio,video,plugdev,netdev locales=en_US.UTF-8 keyboard-layouts=us console=ttyS0,115200n8 micorid.qemu-test=1"
-echo "Starting Debian live kernel in QEMU..."
+echo "Booting the ISO through its El Torito optical bootloader in QEMU..."
 qemu-system-x86_64 \
     "${ACCEL[@]}" \
     -machine pc \
