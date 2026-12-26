@@ -124,6 +124,9 @@ jobs:
           python3 iso/scripts/generate-package-list.py \
             --output iso/config/package-lists/micorid-applications.list.chroot
           python3 iso/scripts/validate.py
+          sh -n iso/scripts/verify-live-desktop.hook.chroot
+          sh -n iso/tests/qemu/guest/micorid-qemu-bootcheck
+          bash -n iso/tests/qemu/boot-test.sh
           test -s iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
           dpkg-deb --info iso/config/packages.chroot/micorid-horizon_0.3.0_amd64.deb
           test -x iso/config/includes.chroot/usr/bin/micorid-store
