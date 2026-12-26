@@ -1,7 +1,7 @@
 #!/bin/sh
 # Launch every application shipped in the standard Micorid live profile from
-# the real Plasma Wayland session. Each app must remain alive long enough to
-# initialize its GUI; no package-management action is performed.
+# the real Plasma Wayland session. Each app must initialize its GUI; no
+# package-management action is performed.
 set -u
 
 FAILED=0
@@ -15,17 +15,26 @@ report() {
     logger -t micorid-qemu-appcheck -- "$1" 2>/dev/null || true
 }
 
+check_package() {
+    label=$1
+    package=$2
+    if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q '^install ok installed$'; then
+        report "PASS: $label package is installed"
+    else
+        report "FAIL: $label package is not installed ($package)"
+        FAILED=1
+    fi
+}
+
 if [ -z "$wayland_display" ]; then
     report "FAIL: no Wayland socket exists for the live user"
     exit 1
 fi
 
-if dpkg-query -W -f='${Status}' micorid-horizon 2>/dev/null | grep -q '^install ok installed$'; then
-    report "PASS: Micorid Horizon package is installed"
-else
-    report "FAIL: Micorid Horizon package is not installed"
-    FAILED=1
-fi
+check_package "Micorid Horizon" micorid-horizon
+check_package "VLC Qt interface" vlc-plugin-qt
+check_package "KDE KCM launcher" libkf6kcmutils-bin
+check_package "LibreOffice Qt 6 integration" libreoffice-qt6
 
 if grep -q '^ColorScheme=Micorid-Horizon-Dark$' /home/micorid/.config/kdeglobals &&
    grep -q '^Theme=Micorid-Horizon$' /home/micorid/.config/kdeglobals; then
@@ -41,6 +50,17 @@ if [ -f /usr/share/color-schemes/Micorid-Horizon-Dark.colors ] &&
     report "PASS: Micorid Horizon theme assets are installed"
 else
     report "FAIL: one or more Micorid Horizon theme assets are missing"
+    FAILED=1
+fi
+
+if grep -q '^SAL_USE_VCLPLUGIN=qt6$' /etc/environment.d/90-micorid-libreoffice.conf &&
+   runuser -u micorid -- env \
+       XDG_RUNTIME_DIR="$runtime" \
+       DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+       systemctl --user show-environment 2>/dev/null | grep -q '^SAL_USE_VCLPLUGIN=qt6$'; then
+    report "PASS: LibreOffice Qt 6 backend is enabled in the Plasma user environment"
+else
+    report "FAIL: LibreOffice Qt 6 backend is not present in the Plasma user environment"
     FAILED=1
 fi
 
@@ -67,13 +87,13 @@ launch_check() {
         QT_QPA_PLATFORM=wayland \
         QT_QUICK_BACKEND=software \
         MOZ_ENABLE_WAYLAND=1 \
+        SAL_USE_VCLPLUGIN=qt6 \
         "$@" >"$log" 2>&1 &
     app_pid=$!
 
-    # Give the app time to load its libraries, QML, and first window under QEMU TCG.
     sleep 12
     if /usr/bin/kill -0 "$app_pid" 2>/dev/null && /usr/bin/kill -0 -- "-$app_pid" 2>/dev/null; then
-        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol|Failed to open display|no suitable interface module' "$log"; then
             report "FAIL: $label reported a fatal GUI startup error"
             while IFS= read -r line; do report "$label: $line"; done < "$log"
             FAILED=1
@@ -95,11 +115,64 @@ launch_check() {
     fi
 }
 
+launch_check_detached() {
+    label=$1
+    process_name=$2
+    shift 2
+    log="/run/micorid-appcheck-$(printf '%s' "$label" | tr '[:upper:] ' '[:lower:]-').log"
+
+    if ! command -v "$1" >/dev/null 2>&1; then
+        report "FAIL: $label executable is missing ($1)"
+        FAILED=1
+        return
+    fi
+
+    setsid runuser -u micorid -- env \
+        HOME=/home/micorid \
+        XDG_RUNTIME_DIR="$runtime" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        XDG_SESSION_TYPE=wayland \
+        XDG_CURRENT_DESKTOP=KDE \
+        KDE_FULL_SESSION=true \
+        KDE_SESSION_VERSION=6 \
+        QT_QPA_PLATFORM=wayland \
+        QT_QUICK_BACKEND=software \
+        SAL_USE_VCLPLUGIN=qt6 \
+        "$@" >"$log" 2>&1 &
+    app_pid=$!
+
+    sleep 12
+    if pgrep -u micorid -x "$process_name" >/dev/null 2>&1; then
+        if grep -Eiq 'QQmlApplicationEngine failed to load component|module .* is not installed|Type .* unavailable|Could not load the Qt platform plugin|This application failed to start|Segmentation fault|undefined symbol' "$log"; then
+            report "FAIL: $label reported a fatal GUI startup error"
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+            FAILED=1
+        else
+            report "PASS: $label opened and remained running"
+        fi
+        pkill -TERM -u micorid -x "$process_name" 2>/dev/null || true
+        sleep 1
+        pkill -KILL -u micorid -x "$process_name" 2>/dev/null || true
+        wait "$app_pid" 2>/dev/null || true
+    else
+        wait "$app_pid"
+        status=$?
+        report "FAIL: $label did not leave a running GUI process (launcher status $status)"
+        if [ -s "$log" ]; then
+            while IFS= read -r line; do report "$label: $line"; done < "$log"
+        fi
+        ps -eo user,pid,ppid,args 2>&1 | grep -i '[k]ate' |
+            while IFS= read -r line; do report "Kate process diagnostic: $line"; done
+        FAILED=1
+    fi
+}
+
 launch_check "Firefox ESR" firefox-esr --no-remote --new-instance
 launch_check "Dolphin" dolphin --new-window
 launch_check "Okular" okular
 launch_check "Gwenview" gwenview
-launch_check "Kate" kate --new
+launch_check_detached "Kate" kate kate --startanon
 launch_check "VLC" vlc --no-video-title-show --no-qt-privacy-ask
 launch_check "LibreOffice Writer" libreoffice --writer --norestore --nofirststartwizard
 launch_check "LibreOffice Calc" libreoffice --calc --norestore --nofirststartwizard
