@@ -46,12 +46,26 @@ def main() -> int:
     if present:
         error("Installer packages must not be included in the live-only image: " + ", ".join(present))
 
-    if not (ISO / "config/includes.chroot/etc/micorid-release").is_file():
+    includes = ISO / "config/includes.chroot"
+    if not (includes / "etc/micorid-release").is_file():
         error("Missing experimental release marker.")
-    if not (ISO / "config/includes.chroot/usr/share/applications/org.micorid.store.desktop").is_file():
+    if not (includes / "usr/share/applications/org.micorid.store.desktop").is_file():
         error("Missing Micorid Store desktop launcher.")
-    if not (ISO / "config/includes.chroot/etc/skel/.config/kdeglobals").is_file():
+    if not (includes / "etc/skel/.config/kdeglobals").is_file():
         error("Missing safe KDE user defaults.")
+
+    # A live user alone does not guarantee that SDDM opens the desktop.
+    # Keep an explicit autologin config in the image and validate it so a
+    # future build cannot regress to an unusable graphical login prompt.
+    autologin = includes / "etc/sddm.conf.d/99-micorid-live-autologin.conf"
+    if not autologin.is_file():
+        error("Missing SDDM live-session autologin configuration.")
+    else:
+        settings = autologin.read_text(encoding="utf-8")
+        for setting in ("[Autologin]", "User=micorid", "Session=plasma.desktop"):
+            if setting not in settings:
+                error(f"SDDM live-session autologin is missing {setting!r}.")
+
     profile = ROOT / "applications/package-profile.json"
     try:
         data = json.loads(profile.read_text(encoding="utf-8"))
@@ -80,7 +94,7 @@ def main() -> int:
             print(f"- {item}")
         return 1
     print(f"Validated {len(base)} base packages and {len(apps)} profile packages.")
-    print("Installer, custom login theme, and custom boot artwork remain disabled.")
+    print("Live-user autologin is configured; installer and custom boot artwork remain disabled.")
     return 0
 
 
