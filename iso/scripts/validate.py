@@ -91,6 +91,9 @@ def main() -> int:
         for key in ("installer_enabled", "calamares_enabled", "custom_sddm_enabled", "custom_grub_enabled", "custom_plymouth_enabled"):
             if metadata.get(key) is not False:
                 error(f"metadata must explicitly keep {key}=false")
+        for key in ("live_user_setup_enabled", "sddm_autologin_enabled", "qemu_boot_test_enabled"):
+            if metadata.get(key) is not True:
+                error(f"metadata must explicitly set {key}=true")
     except (OSError, json.JSONDecodeError) as exc:
         error(f"Cannot read ISO metadata: {exc}")
 
