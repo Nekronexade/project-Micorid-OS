@@ -107,15 +107,6 @@ jobs:
             iso/config/includes.chroot/usr/libexec/micorid-qemu-bootcheck
           install -D -m 0644 iso/tests/qemu/guest/micorid-qemu-bootcheck.service \
             iso/config/includes.chroot/usr/lib/systemd/system/micorid-qemu-bootcheck.service
-          mkdir -p iso/config/includes.chroot/etc/systemd/system/graphical.target.wants
-          ln -sfn /usr/lib/systemd/system/graphical.target \
-            iso/config/includes.chroot/etc/systemd/system/default.target
-          ln -sfn /usr/lib/systemd/system/sddm.service \
-            iso/config/includes.chroot/etc/systemd/system/display-manager.service
-          ln -sfn /usr/lib/systemd/system/sddm.service \
-            iso/config/includes.chroot/etc/systemd/system/graphical.target.wants/sddm.service
-          ln -sfn /usr/lib/systemd/system/micorid-qemu-bootcheck.service \
-            iso/config/includes.chroot/etc/systemd/system/graphical.target.wants/micorid-qemu-bootcheck.service
           install -D -m 0755 iso/scripts/verify-live-desktop.hook.chroot \
             iso/config/hooks/live/9999-verify-live-desktop.hook.chroot
 
