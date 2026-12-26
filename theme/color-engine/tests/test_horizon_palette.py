@@ -1,4 +1,6 @@
-import importlib.util, unittest
+import importlib.util, json, unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 from pathlib import Path
 MODULE=Path(__file__).resolve().parents[1]/"horizon_palette.py"
@@ -14,6 +16,12 @@ class PaletteTests(unittest.TestCase):
     def test_accent_foreground_has_readable_contrast(self):
         p=engine.derive_palette("#D9A675")
         self.assertGreaterEqual(engine.contrast(engine.rgb(p["accent"]),engine.rgb(p["on_accent"])),4.5)
+    def test_presets_cli_exports_the_engine_presets(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(engine.main(["presets"]), 0)
+        self.assertEqual(json.loads(output.getvalue()), engine.PRESETS)
+
     def test_presets_are_valid(self):
         for value in engine.PRESETS.values(): self.assertEqual(len(engine.rgb(value)),3)
     def test_explicit_wallpaper_preview_works_in_default_mode(self):
