@@ -6,11 +6,20 @@ dpkg-query -s user-setup | grep -q '^Status: install ok installed$'
 test -x /usr/lib/user-setup/user-setup-apply
 test -f /usr/lib/systemd/system/graphical.target
 test -f /usr/lib/systemd/system/sddm.service
+test -f /usr/lib/systemd/system/micorid-qemu-bootcheck.service
 test -f /usr/share/wayland-sessions/plasma.desktop
+
+# Apply these after package post-install scripts have completed.
+mkdir -p /etc/systemd/system/graphical.target.wants
+ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
+ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
+ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.target.wants/sddm.service
+ln -sfn /usr/lib/systemd/system/micorid-qemu-bootcheck.service /etc/systemd/system/graphical.target.wants/micorid-qemu-bootcheck.service
 
 test "$(readlink /etc/systemd/system/default.target)" = "/usr/lib/systemd/system/graphical.target"
 test "$(readlink /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/sddm.service"
 test "$(readlink /etc/systemd/system/graphical.target.wants/sddm.service)" = "/usr/lib/systemd/system/sddm.service"
+test "$(readlink /etc/systemd/system/graphical.target.wants/micorid-qemu-bootcheck.service)" = "/usr/lib/systemd/system/micorid-qemu-bootcheck.service"
 
 # Generate the safe application defaults while the live-build chroot is mounted.
 test -f /usr/lib/micorid/applications/generate-defaults.py
