@@ -12,16 +12,6 @@
 
 K_PLUGIN_CLASS_WITH_JSON(AppearanceModule, "kcm_micorid_horizon.json")
 
-namespace
-{
-const QMap<QString, QString> presetColours{
-    {QStringLiteral("midnight-aurora"), QStringLiteral("#4E91C4")},
-    {QStringLiteral("warm-pearl"), QStringLiteral("#C58B55")},
-    {QStringLiteral("copper-night"), QStringLiteral("#C77B55")},
-    {QStringLiteral("ocean-glass"), QStringLiteral("#3EAAA3")},
-    {QStringLiteral("violet-dusk"), QStringLiteral("#9277C8")},
-};
-}
 
 AppearanceModule::AppearanceModule(QObject *parent, const KPluginMetaData &metaData)
     : KQuickConfigModule(parent, metaData)
